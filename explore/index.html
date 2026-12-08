@@ -1,0 +1,22 @@
+---
+title: Explore my research
+permalink: /explore/
+lede: Interactive explainers you can play with. Each one turns a paper or a piece of teaching into something you can try, predict and test for yourself, in a few minutes and with nothing to install.
+---
+<ul class="explore-grid">
+  {% for e in site.data.explainers %}
+  <li class="game-card">
+    <p class="game-kind">{{ e.kind }} · {{ e.minutes }} min</p>
+    <h3><a href="{{ e.url | relative_url }}">{{ e.title }}</a></h3>
+    <p>{{ e.blurb }}</p>
+    <p class="game-meta">{{ e.source }}</p>
+    <p class="game-for">{% for a in e.for %}<span>{{ a }}</span>{% endfor %}</p>
+    <a class="play" href="{{ e.url | relative_url }}">Play</a>
+  </li>
+  {% endfor %}
+</ul>
+
+<section class="band">
+  <h2>Coming next</h2>
+  <p class="coming">What the voice gave away: can you hear what an earnings call transcript misses? And What the satellite saw: seven years of North Sea air quality, from space. Want to use this research in your organisation? <a href="{{ '/knowledge-exchange/' | relative_url }}">See how to work with me</a>.</p>
+</section>
