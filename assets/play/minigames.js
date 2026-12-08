@@ -10,6 +10,7 @@
   function btn(text, cls) { var b = el('button', 'lg-btn' + (cls ? ' ' + cls : '')); b.type = 'button'; b.textContent = text; return b; }
   function link(G, text, href) { var ext = /^https?:/.test(href); return '<a href="' + G.esc(G.url(href)) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + G.esc(text) + '</a>'; }
   function finish(G, root, close, win, title, html, links) {
+    if (G.track && G.currentGame) G.track('game-' + G.currentGame + (win ? '-win' : '-tried'), 'Mini-game ' + G.currentGame + (win ? ' won' : ' tried'));
     root.innerHTML = '';
     root.appendChild(el('p', 'lg-kicker', win ? 'Well done' : 'Nearly'));
     var h = el('h2', null, G.esc(title)); h.setAttribute('tabindex', '-1'); root.appendChild(h);
@@ -724,6 +725,7 @@
         if (chunks.length) audioUrl = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || 'audio/webm' }));
         a.audio = audioUrl;
         attempts.push(a); if (attempts.length > 2) attempts.shift();
+        G.track('voice-recorded', 'Voice recorded and analysed');
         G.sfx(a.voiced > 0.6 ? 'pickup' : 'nope');
         intro(a.voiced > 0.6 ? null : 'I barely heard anything. Try again a little closer to the microphone.');
       };
@@ -843,7 +845,7 @@
         if (!blob) return;
         var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'out-of-office-hours-certificate.png';
         document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-        G.sfx('stamp');
+        G.sfx('stamp'); G.track('certificate-download', 'Certificate downloaded');
       });
     });
     draw();

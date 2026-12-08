@@ -272,7 +272,7 @@
           { text: 'I\'m a student, or thinking of becoming one.', value: 'student' },
           { text: 'Just curious, honestly.', value: 'curious' }
         ], 'Who are you?');
-        S.who = w;
+        S.who = w; G.track('visitor-' + w, 'Visitor type: ' + w);
         var lines = {
           industry: ['Industry, eh? Then it\'s the Boardroom ye want. There\'s a founder in there wi\' a list of problems as long as yer arm.', 'Mind the coffee machine. It\'s louder than it looks.'],
           policy: ['Policy! The Boardroom\'s where the policy folk end up. Ground floor.', 'He had the Treasury Committee round last year. I made the tea. Nobody mentions that bit.'],
@@ -418,7 +418,7 @@
       { id: 'gram', name: 'Call Archive gramophone', rect: [266, 82, 32, 60], at: [276, 150], face: 'right', highlight: function (S) { return !S.stamps.library; },
         verbs: {
           play: async function (G) { await toneScene(G); },
-          listen: async function (G) { await G.minigame('myvoice'); },
+          listen: async function (G) { G.track('voice-opened', 'Voice recorder opened'); await G.minigame('myvoice'); },
           look: async function (G) { await G.say('player', 'An old gramophone, rewired to play earnings calls. There\'s a microphone on a curly wire, too.'); }
         }, labels: { play: 'Play: Who is hiding bad news?', listen: 'Record and analyse your own voice' } },
       { id: 'lps', name: 'Crate of LPs', rect: [226, 110, 40, 42], at: [246, 162], face: 'up',
@@ -577,6 +577,7 @@
         verbs: {
           play: async function (G) {
             await G.say('player', 'Let\'s see what this talk is about.');
+            G.track('talk-opened', 'Pitch Perfect talk opened');
             await G.frame('/talks/pitch-perfect/', 'Pitch Perfect? The talk', 'Projector · use the arrow keys or the on-screen controls');
             await G.say('player', 'Same words, different voices, different meaning. Clever stuff.');
           },
@@ -593,8 +594,9 @@
             await G.say('player', 'Thank you. And that concludes my paper. Are there any questions?');
             await G.say('narrator', 'A chair creaks in the back row. Someone stands, holding a red pen.');
             await G.say('player', 'Oh no. It\'s Reviewer 2.');
+            G.track('reviewer2-start', 'Reviewer 2: started');
             var res = await G.minigame('reviewer2');
-            if (res && res.win) { G.flag('beatReviewer2', true); await G.say('player', 'Minor revisions! I\'ll take it.'); }
+            if (res && res.win) { G.flag('beatReviewer2', true); G.track('reviewer2-win', 'Reviewer 2: won'); await G.say('player', 'Minor revisions! I\'ll take it.'); }
             else if (res) await G.say('player', 'Reject and resubmit. Classic Reviewer 2. I\'ll be back.');
           }
         }, labels: { use: 'Give a lecture', talk: 'Present a paper (duel Reviewer 2)' } },
@@ -802,7 +804,7 @@
     }
   }
   async function giveChoc(G) {
-    G.take('choc'); G.flag('fedJames', true);
+    G.take('choc'); G.flag('fedJames', true); G.track('quest-irnbru', 'Side quest: Irn-Bru given');
     await G.say('player', 'I got you this from the machine downstairs.');
     await G.say('james', 'An Irn-Bru! Ha! You know me far too well. Fergus has been talking, hasn\'t he?');
     await G.say('james', 'Don\'t think you\'ll be getting an extra mark for this, mind.');
@@ -811,7 +813,7 @@
   }
 
   async function usbSecret(G) {
-    G.take('usb'); G.flag('usbReturned', true);
+    G.take('usb'); G.flag('usbReturned', true); G.track('quest-usb', 'Side quest: USB returned');
     await G.say('james', 'My USB stick! Was it the seagull? It was the seagull, wasn\'t it.');
     await G.say('james', 'That\'s all my lecture slides for tomorrow. You\'ve saved a room full of students from me improvising.');
     await G.card({ kicker: 'USB stick · J.B. LECTURE SLIDES', title: 'Lecture slides and research notes',
@@ -881,7 +883,7 @@
 
   async function finale(G) {
     var S = G.state;
-    G.flag('certified', true);
+    G.flag('certified', true); G.track('certificate', 'Certificate awarded');
     await G.say('james', 'Four stamps! Library, roof, Lecture 1 and the Boardroom. You\'ve seen more of this building than most of my colleagues.');
     await G.say('james', 'By the powers vested in me by absolutely nobody...');
     G.confetti(); G.sfx('win');

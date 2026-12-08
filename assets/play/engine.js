@@ -218,7 +218,7 @@
   /* ---------- Rooms ---------- */
   function enterRoom(id, entry) {
     room = ROOMS[id];
-    S.room = id; S.visited[id] = true;
+    S.room = id; S.visited[id] = true; track('room-' + id, 'Reached room: ' + id);
     var st = (room.entries && room.entries[entry || 'default']) || room.entries.default;
     player.x = st[0]; player.y = st[1]; player.face = st[2] || 'right'; player.tx = null;
     S.x = player.x; S.y = player.y; S.face = player.face;
@@ -340,10 +340,22 @@
     { id: 'lecture', label: 'Lecture 1', what: 'a module taster' },
     { id: 'boardroom', label: 'Boardroom', what: 'the boardroom challenge' }
   ];
+  /* Visitor stats: each event counts once per browser session, and nothing is sent unless GoatCounter is set up. */
+  var tracked = {};
+  function track(name, title) {
+    try {
+      var key = 'ooh-t-' + name;
+      if (tracked[name] || sessionStorage.getItem(key)) return;
+      tracked[name] = true; sessionStorage.setItem(key, '1');
+    } catch (e) { if (tracked[name]) return; tracked[name] = true; }
+    var send = function () { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'game/' + name, title: title || name, event: true }); };
+    if (window.goatcounter && window.goatcounter.count) send(); else setTimeout(send, 3000);
+  }
   function stamp(id) {
     if (S.stamps[id]) return false;
     S.stamps[id] = true; save(); sfx('stamp'); refreshUI();
     var n = Object.keys(S.stamps).length;
+    track('stamp-' + id, 'Stamp won: ' + id); if (n === 4) track('stamps-all-four', 'All four stamps');
     announce('Visitor card stamped: ' + id + '. ' + n + ' of 4.');
     var el = stampsEl.querySelector('[data-stamp="' + id + '"]');
     if (el) { el.classList.add('lg-thunk'); setTimeout(function () { el.classList.remove('lg-thunk'); }, 900); }
@@ -441,6 +453,7 @@
   function minigame(id, opts) {
     var game = window.LedgerGames && window.LedgerGames[id];
     if (!game) return Promise.resolve(null);
+    G.currentGame = id;
     return openModal(function (el, close) { return game(el, close, G, opts || {}); }, { wide: true, kind: 'game' });
   }
 
@@ -654,6 +667,7 @@
     if (resume && saved) S = saved; else { S = fresh(); }
     S.started = true;
     titleScreen.hidden = true;
+    track(resume ? 'continue' : 'start', resume ? 'Game continued' : 'Game started');
     if (soundPref() && !audio.on) setSound(true);
     started = true;
     document.getElementById('ledger').classList.add('lg-playing');
@@ -666,7 +680,7 @@
 
   /* ---------- The API rooms and games use ---------- */
   var G = {
-    say: say, walk: walkTo, go: go, choose: choose, card: card, frame: showFrame, minigame: minigame, give: give, take: takeAway, has: has,
+    track: track, say: say, walk: walkTo, go: go, choose: choose, card: card, frame: showFrame, minigame: minigame, give: give, take: takeAway, has: has,
     stamp: stamp, stamps: stampCount, sfx: sfx, confetti: confetti, esc: esc, url: url, data: DATA,
     get state() { return S; },
     flag: function (k, v) { if (v === undefined) return S.flags[k]; S.flags[k] = v; save(); refreshUI(); return v; },
