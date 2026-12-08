@@ -22,8 +22,8 @@
       icon: function (g) { A.Disc(g, C.yellowD, 8, 8, 6); A.Disc(g, C.yellow, 8, 8, 5); A.R(g, C.yellowL, 6, 5, 3, 2); A.Text(g, C.yellowD, '£1', 4, 6); } },
     wafer: { name: 'Caramel wafer', desc: 'A caramel wafer in a foil wrapper. Glasgow\'s second currency.',
       icon: function (g) { A.R(g, C.ink, 1, 5, 14, 7); A.R(g, C.red, 2, 6, 12, 5); A.R(g, C.yellow, 2, 8, 12, 1); A.R(g, C.paper, 5, 6, 6, 2); } },
-    choc: { name: 'Chocolate bar', desc: 'A large chocolate bar. Purple wrapper. Dangerously close to a whole day\'s sugar.',
-      icon: function (g) { A.R(g, C.ink, 1, 4, 14, 8); A.R(g, C.purpleL, 2, 5, 12, 6); A.R(g, C.paper, 4, 7, 8, 2); A.R(g, '#5a3a22', 12, 5, 2, 6); } },
+    choc: { name: 'Can of Irn-Bru', desc: 'A cold can of Irn-Bru. Bright orange, and so is your tongue afterwards.',
+      icon: function (g) { A.R(g, C.ink, 4, 1, 8, 14); A.R(g, C.orange, 5, 2, 6, 12); A.R(g, C.greyL, 5, 2, 6, 1); A.R(g, '#2c6fb0', 5, 6, 6, 4); A.R(g, C.paper, 6, 7, 4, 1); } },
     usb: { name: 'USB stick', desc: 'Slightly beaked. A label reads "J.B. LECTURE SLIDES".',
       icon: function (g) { A.R(g, C.ink, 3, 5, 10, 6); A.R(g, C.tealL, 4, 6, 8, 4); A.R(g, C.greyL, 13, 6, 3, 4); A.R(g, C.paper, 5, 7, 4, 1); } },
     thesis: { name: 'Signed PhD thesis', desc: 'Dr J. Bowden\'s PhD thesis, hardback, signed. Weighs about as much as a small dog. Excellent door stop.',
@@ -102,7 +102,7 @@
   }
   function contactCard(G) {
     return G.card({ kicker: 'Speakerphone', title: 'Get in touch',
-      html: '<p>The phone crackles. "You have reached James Bowden. I\'m probably in a lecture, out on my bike, or negotiating bedtime with a small person. Email is quickest, or find me on LinkedIn."</p>',
+      html: '<p>The phone crackles. "You have reached James Bowden. I\'m probably in a lecture or out on my bike. Email is quickest, or find me on LinkedIn."</p>',
       links: contactLinks().concat([{ text: 'Strathclyde profile', href: DATA.pure || 'https://pureportal.strath.ac.uk/en/persons/james-bowden/' }]) });
   }
   function phdCard(G) {
@@ -141,7 +141,7 @@
   /* STREET */
   rooms.street = {
     name: 'Outside the Business School, Glasgow', map: 'The front door, Fergus and the seagull',
-    desc: 'A rainy Glasgow street at night. The Business School glows ahead. Fergus the porter stands by his lodge, a seagull guards a bin, and a statue wears a traffic cone.',
+    desc: 'A rainy Glasgow street at night. The Business School glows ahead. Fergus the porter stands by his lodge, and a seagull guards a bin.',
     walk: { y0: 138, y1: 168, xl0: 6, xr0: 314, xl1: 6, xr1: 314 }, scale: [0.95, 1.12],
     entries: { default: [150, 158, 'right'], atrium: [210, 142, 'down'] },
     npcs: [{ id: 'fergus', x: 132, y: 147, face: function (p) { return p.x < 132 ? 'left' : 'right'; } }],
@@ -165,13 +165,8 @@
         } },
       { id: 'fergus', npc: 'fergus', name: 'Fergus the porter', at: [152, 152],
         useItem: {
-          choc: async function (G) {
-            G.take('choc'); G.flag('fedFergus', true);
-            await G.say('player', 'From James. Well, sort of.');
-            await G.say('fergus', 'Ach, ye\'re a star. He turned it down? Is he feeling all right?');
-            await G.say('fergus', 'Tell ye what, I\'ll keep the kettle on for ye. That\'s the highest honour this lodge can give.');
-          },
-          any: async function (G) { await G.say('fergus', 'Ye can keep that, pal. Unless it\'s a caramel wafer.'); }
+          choc: async function (G) { await G.say('fergus', 'Irn-Bru? Kind of ye, but I\'m more of a tea man. Dr Bowden, though... third floor.'); },
+          any: async function (G) { await G.say('fergus', 'Ye can keep that, pal.'); }
         },
         verbs: {
           talk: async function (G) { await fergusTalk(G); },
@@ -184,11 +179,6 @@
         } } },
       { id: 'board', name: 'Noticeboard', rect: [252, 100, 40, 26], at: [272, 142], face: 'up',
         verbs: { read: async function (G) { await noticeboard(G); } } },
-      { id: 'statue', name: 'Statue with a traffic cone', rect: [292, 74, 26, 62], at: [296, 150], face: 'right',
-        verbs: {
-          look: async function (G) { await G.say('player', 'A very serious statue wearing a traffic cone. In Glasgow this counts as formal dress.'); },
-          take: async function (G) { await G.say('player', 'Remove the cone? The council tried that once. The cone always comes back.'); }
-        }, labels: { take: 'Take the cone' } },
       { id: 'gull', name: 'Seagull outside', rect: [12, 120, 22, 18], at: [40, 150], face: 'left',
         verbs: {
           look: async function (G) {
@@ -207,7 +197,7 @@
             G.flag('usbDropped', true); G.give('usb');
             await G.say('player', '"J.B. LECTURE SLIDES". I bet James would like this back.');
           },
-          choc: async function (G) { await G.say('player', 'A whole chocolate bar for a seagull? No. I suspect somebody on the third floor has a prior claim.'); },
+          choc: async function (G) { await G.say('player', 'Irn-Bru for a seagull? It\'s wild enough already. Somebody on the third floor might appreciate it more.'); },
           coin: async function (G) { await G.say('player', 'Seagulls don\'t take cash. Strictly a barter economy.'); },
           pound: async function (G) { await G.say('player', 'Seagulls don\'t take cash. Strictly a barter economy.'); },
           any: async function (G) { await G.say('gull', 'SKRAAA!'); await G.say('player', 'Not interested. It wants food.'); }
@@ -350,9 +340,9 @@
       { id: 'vending', name: 'Vending machine', rect: [120, 72, 26, 54], at: [133, 138], face: 'up',
         verbs: {
           look: async function (G) {
-            await G.say('player', 'SNAX. Caramel wafer: 20p. Chocolate bar: £1. Prices last updated around 1987.');
+            await G.say('player', 'SNAX. Caramel wafer: 20p. Can of Irn-Bru: £1. Prices last updated around 1987.');
             await G.say('player', 'There\'s a sticker: "Customer of the month: J. BOWDEN, 3rd floor". It\'s been customer of the month every month since 2019.');
-            await G.say('player', 'The chocolate bar button is worn completely smooth.');
+            await G.say('player', 'The Irn-Bru button is worn completely smooth.');
           },
           use: async function (G) {
             if (G.has('coin')) { await buyWafer(G); return; }
@@ -394,7 +384,7 @@
   }
   async function buyChoc(G) {
     G.take('pound'); G.flag('gotChoc', true);
-    await G.say('narrator', 'Clunk. Whirr. The worn-smooth button clicks. A chocolate bar thuds into the tray.');
+    await G.say('narrator', 'Clunk. Whirr. The worn-smooth button clicks. A can of Irn-Bru thuds into the tray.');
     G.give('choc');
     await G.say('player', 'The machine seems surprised someone other than James pressed that button.');
   }
@@ -714,7 +704,7 @@
   /* OFFICE */
   rooms.office = {
     name: 'James\'s office, third floor', map: 'Meet James',
-    desc: 'A small office with a bookshelf, an award shelf, a crayon drawing, a small TV, a road bike, running trainers, a desk with a computer, a steaming mug and a PhD in-tray, and a window over Glasgow. James is here.',
+    desc: 'A small office with a bookshelf, an award shelf, a satellite photo, a road bike, running trainers, a desk with a computer, a mug of tea and a PhD in-tray, and a window over Glasgow. James is here.',
     walk: { y0: 142, y1: 174, xl0: 6, xr0: 312, xl1: 6, xr1: 312 }, scale: [1, 1.15],
     entries: { default: [288, 150, 'left'], atrium: [288, 150, 'left'] },
     npcs: [{ id: 'james', x: 238, y: 148, face: function (p) { return p.x < 238 ? 'left' : 'right'; } }],
@@ -730,8 +720,7 @@
         }[who(G.state)];
         await G.say('james', 'Oh! Sorry, I thought you were the seagull. It\'s been trying the door handle all week.');
         await G.say('james', hello);
-        await G.say('james', 'I\'m James. Senior Lecturer in Financial Technology, and keeper of the third floor\'s biscuit reserves.');
-        await G.say('james', 'I don\'t suppose you brought any snacks?');
+        await G.say('james', 'I\'m James. I don\'t suppose you brought any snacks?');
         await snackMoment(G, true);
       }
       if (G.stamps() === 4 && !G.flag('certified')) await G.say('james', 'Wait, is that a full visitor card? Come and talk to me!');
@@ -741,20 +730,18 @@
         verbs: { push: async function (G) { await G.say('narrator', 'Ding. Ground floor.'); await G.go('atrium', 'office'); } }, labels: { push: 'Take the lift' } },
       { id: 'james', npc: 'james', name: 'James Bowden', at: [214, 156], highlight: function (S) { return Object.keys(S.stamps).length === 4 && !S.flags.certified; },
         verbs: { talk: async function (G) { await jamesTalk(G); }, look: async function (G) {
-          var n = (G.flag('lookJames') || 0) % 4; G.flag('lookJames', n + 1);
+          var n = (G.flag('lookJames') || 0) % 3; G.flag('lookJames', n + 1);
           if (n === 0) {
             await G.say('player', 'Stubble: check. Lanyard: check. Faint smell of coffee: check. Fleece over a slightly creased shirt: check.');
             await G.say('player', 'Yep. The stereotypical academic checklist is complete.');
           } else if (n === 1) {
             await G.say('player', 'He has the thousand-yard stare of a man who has just marked his 80th essay on blockchain.');
-          } else if (n === 2) {
-            await G.say('player', 'He keeps glancing at the door, as if expecting someone to arrive with snacks.');
           } else {
-            await G.say('player', 'James Bowden, Senior Lecturer in Financial Technology. Mighty academic. Defeater of spreadsheets. Fears only the seagull outside.');
+            await G.say('player', 'James Bowden. Mighty academic. Defeater of spreadsheets. Fears only the seagull outside.');
           }
         } },
         useItem: {
-          choc: async function (G) { if (G.flag('fedJames')) await G.say('james', 'Get thee behind me! Fergus. Give it to Fergus.'); else await giveChoc(G); },
+          choc: function (G) { return giveChoc(G); },
           wafer: async function (G) { await G.say('james', 'A caramel wafer! Tempting... but I think someone outside needs that more than I do. Big fella. Feathers.'); },
           usb: function (G) { return usbSecret(G); },
           thesis: async function (G) { await G.say('james', 'No returns. It\'s yours now. Think of it as a door stop with footnotes.'); },
@@ -774,41 +761,25 @@
         verbs: { look: function (G) {
           return G.card({ kicker: 'Award shelf', title: 'A modest shelf of shiny things', html: '<ul>' +
             '<li><strong>2025: RegTech Innovation award</strong>, Scottish FinTech Awards, won by the Financial Regulation Innovation Lab, a project James worked on.</li>' +
-            '<li><strong>2021 and 2022:</strong> shortlisted for Best in Faculty (Business), Strathclyde Teaching Excellence Awards.</li>' +
-            '<li><strong>Undated:</strong> a "World\'s Best Daddy" medal, made of tinfoil. Clearly the one he is proudest of.</li></ul>',
+            '<li><strong>2021 and 2022:</strong> shortlisted for Best in Faculty (Business), Strathclyde Teaching Excellence Awards.</li></ul>',
             links: [{ text: 'Knowledge exchange and awards', href: '/knowledge-exchange/#awards' }] });
         } } },
-      { id: 'drawing', name: 'Crayon drawing', rect: [126, 22, 22, 18], at: [138, 150], face: 'up',
-        verbs: { look: async function (G) {
-          await G.say('player', 'A crayon drawing titled "DADDY AT WORK". Laptop, mug of tea, and a chocolate bar the size of a door.');
-          await G.say('player', 'Scientifically accurate.');
-        } } },
-      { id: 'tv', name: 'Small TV', rect: [126, 46, 30, 26], at: [140, 150], face: 'up',
-        verbs: {
-          play: async function (G) {
-            await G.say('player', 'It\'s paused on an old detective series. There\'s a sticky note: "DO NOT SPOIL THE ENDING".');
-            await G.say('james', 'Ah. The Case of the Cooked Books. I never guess the culprit. Fancy a go?');
-            var res = await G.minigame('benford');
-            if (res && res.win) { G.flag('caseClosed', true); await G.say('james', 'You solved it before the detective did! I\'m genuinely jealous.'); }
-            else if (res) await G.say('james', 'Don\'t worry. I\'ve watched that one four times and I still get it wrong.');
-          },
-          look: async function (G) { await G.say('player', 'A small telly, paused on a detective series from about 1978. Moustaches, trench coats, very dramatic zoom.'); }
-        }, labels: { play: 'Watch: The Case of the Cooked Books' } },
+      { id: 'photo', name: 'Satellite photo', rect: [124, 22, 34, 50], at: [140, 150], face: 'up',
+        verbs: { look: async function (G) { await G.say('player', 'A framed satellite image of the River Clyde. Even from space, it looks like it\'s raining.'); } } },
       { id: 'bike', name: 'Road bike', rect: [64, 94, 52, 30], at: [90, 150], face: 'up',
         verbs: { look: async function (G) {
-          await G.say('player', 'A road bike. He cycles in. In Glasgow. In this weather. That\'s either dedication or a cry for help.');
-          await G.say('player', 'The bottle cage holds an energy gel and, oddly, a caramel wafer.');
+          await G.say('player', 'A road bike. He cycles to work. In Glasgow. Brave, or he lost a bet.');
         } } },
       { id: 'trainers', name: 'Running trainers', rect: [252, 116, 20, 10], at: [262, 150], face: 'up', hidden: false,
-        verbs: { look: async function (G) { await G.say('player', 'Muddy running trainers, next to an empty biscuit wrapper. It\'s all about balance.'); } } },
+        verbs: { look: async function (G) { await G.say('player', 'Muddy running trainers. The mud says ambition. The empty wrapper beside them says otherwise.'); } } },
       { id: 'books', name: 'Bookshelf', rect: [10, 20, 52, 104], at: [40, 150], face: 'up',
-        verbs: { look: async function (G) { await G.say('player', 'Econometrics, natural language processing, a satellite remote sensing handbook, a box set guide to TV detectives, and one well-thumbed book about seagulls.'); } } },
+        verbs: { look: async function (G) { await G.say('player', 'Econometrics. Natural language processing. Remote sensing. And "A Field Guide to Seagulls", heavily annotated.'); } } },
       { id: 'tray', name: 'PhD in-tray', rect: [120, 100, 24, 14], at: [132, 152], face: 'up',
         verbs: { read: function (G) { return phdCard(G); } } },
       { id: 'window', name: 'Window', rect: [178, 16, 86, 66],
         verbs: { look: async function (G) { await G.say('player', 'Glasgow by night. Somewhere down there, a seagull is plotting.'); } } },
-      { id: 'mug', name: 'Steaming mug', rect: [188, 102, 12, 12],
-        verbs: { look: async function (G) { await G.say('player', 'A steaming mug of tea. It says "WORLD\'S OKAYEST DAD". By the tea bags in the bin, this is cup number six tonight.'); } } }
+      { id: 'mug', name: 'Mug of tea', rect: [188, 102, 12, 12],
+        verbs: { look: async function (G) { await G.say('player', 'A mug of tea, still steaming. Cup number six, judging by the bin.'); } } }
     ],
     anim: function (g, t) {
       g.save(); g.beginPath(); g.rect(180, 18, 82, 62); g.clip();
@@ -819,19 +790,13 @@
       for (var i = 0; i < 6; i++) A.R(g, i % 3 ? C.screenG : C.tealXL, 154 + Math.floor(r() * 4), 92 + i * 2, 4 + Math.floor(r() * 16), 1);
       var ph = (t / 1400) % 1;
       A.P(g, 'rgba(255,255,255,' + (0.6 - ph * 0.6) + ')', 193 + Math.sin(t / 250) * 1.5, 104 - ph * 10);
-      /* the paused detective show: a flickering trench coat silhouette */
-      A.R(g, '#38424a', 128, 48, 26, 20);
-      var fl = Math.floor(t / 180) % 7 === 0 ? 0.25 : 0;
-      A.R(g, '#7a8a8f', 128, 48, 26, 7); A.R(g, '#1c1c1c', 138, 52, 6, 14); A.R(g, '#1c1c1c', 136, 51, 10, 2); A.Disc(g, '#c99a76', 141, 53, 2);
-      if (fl) A.R(g, 'rgba(255,255,255,0.25)', 128, 48, 26, 20);
-      A.R(g, C.white, 129, 64, 2, 3); A.R(g, C.white, 132, 64, 2, 3);
     }
   };
 
   async function snackMoment(G, first) {
-    if (G.has('choc') && !G.flag('fedJames')) {
+    if (G.has('choc')) {
       var c = await G.choose([
-        { text: 'As it happens... (give the chocolate bar)', value: 'give' },
+        { text: 'As it happens... (give the Irn-Bru)', value: 'give' },
         { text: 'Sorry, no snacks.', value: 'no' }
       ], 'Snacks?');
       if (c === 'give') { await giveChoc(G); return; }
@@ -839,16 +804,16 @@
       await G.choose([{ text: 'Er... no. Sorry.', value: 'no' }], 'Snacks?');
     }
     if (first) {
-      await G.say('james', 'No bother. I\'ve got half a packet of raisins from my kids\' lunchboxes somewhere.');
-      await G.say('james', 'They\'re a bit warm. And slightly sticky. Anyway! What can I help you with?');
+      await G.say('james', 'No bother. I\'ll survive. Probably. Anyway! What can I help you with?');
     }
   }
   async function giveChoc(G) {
-    G.flag('fedJames', true);
+    G.take('choc'); G.flag('fedJames', true);
     await G.say('player', 'I got you this from the machine downstairs.');
-    await G.say('james', 'A chocolate bar! Ha! You know me far too well. Fergus has been talking, hasn\'t he?');
-    await G.say('james', 'But I have to decline. That would be my seventh of the day, and my dentist follows me on LinkedIn.');
-    await G.say('james', 'Also, it definitely wouldn\'t get you an extra mark. Give it to Fergus. He\'s been on shift since six.');
+    await G.say('james', 'An Irn-Bru! Ha! You know me far too well. Fergus has been talking, hasn\'t he?');
+    await G.say('james', 'Don\'t think you\'ll be getting an extra mark for this, mind.');
+    await G.say('narrator', 'Pssssht.');
+    await G.say('james', 'Ahh. That\'s the good stuff. Right, I\'m wide awake. Ask me anything.');
   }
 
   async function usbSecret(G) {
@@ -876,7 +841,7 @@
     if (G.stamps() === 4 && !G.flag('certified')) { await finale(G); return; }
     for (;;) {
       var c = await G.choose([
-        { text: 'I brought you a chocolate bar.', value: 'choc', show: function () { return G.has('choc') && !S.flags.fedJames; } },
+        { text: 'I brought you an Irn-Bru.', value: 'choc', show: function () { return G.has('choc'); } },
         { text: 'What do you work on?', value: 'what', seen: 'j-what' },
         { text: 'How could my organisation work with you?', value: 'work', seen: 'j-work' },
         { text: 'I\'m thinking about a PhD.', value: 'phd', seen: 'j-phd' },
@@ -884,7 +849,6 @@
         { text: 'What do you do when you\'re not working?', value: 'hobby', seen: 'j-hobby' },
         { text: 'Rod Stewart? Really?', value: 'rod', show: function () { return !!S.flags.sawLPs; }, seen: 'j-rod' },
         { text: 'What\'s the visitor card for?', value: 'card', show: function () { return G.stamps() < 4; } },
-        { text: 'Is this really how you spend your evenings?', value: 'eve', seen: 'j-eve' },
         { text: 'See you around.', value: 'bye' }
       ]);
       if (c === 'bye') { await G.say('james', 'Thanks for visiting! Mind the gull on the way out.'); return; }
@@ -909,21 +873,14 @@
         await G.say('james', 'The posters in Lecture 1 each have a little game. Have a go.');
       }
       if (c === 'hobby') {
-        await G.say('james', 'Running, cycling, and binge-watching old detective series. I know. Rock and roll.');
-        await G.say('james', 'I never work out who did it, which is a bit worrying for someone whose job is finding hidden signals in data.');
-        await G.say('james', 'Mostly, though, I\'m outnumbered by small children. My hobby is finding the other shoe.');
+        await G.say('james', 'Running and cycling. Mostly so I can justify the snacks.');
       }
       if (c === 'rod') {
-        await G.say('james', 'Don\'t knock it. Rod is a national treasure. Well, a Scottish-adjacent treasure.');
-        await G.say('james', 'If you want to know a secret, the kids know all the words. I\'m very proud. The neighbours are less so.');
+        await G.say('james', 'Don\'t knock it. Some of my best regressions were run to "Maggie May".');
       }
       if (c === 'card') {
         var miss = [['library', 'the Call Archive in the Library'], ['roof', 'the ground station on the roof'], ['lecture', 'a module poster in Lecture 1'], ['boardroom', 'Dee in the Boardroom']].filter(function (m) { return !S.stamps[m[0]]; }).map(function (m) { return m[1]; });
         await G.say('james', 'Fill it up and come back. You still need: ' + miss.join(', ') + '.');
-      }
-      if (c === 'eve') {
-        await G.say('james', 'With young kids at home? The office at midnight is the quiet bit.');
-        await G.say('james', 'Bedtime negotiations make dealing with a regulator look easy. "One more story" is a very aggressive opening position.');
       }
     }
   }
@@ -965,13 +922,11 @@
       if (!S.flags.usbDropped) return 'Seagulls only deal in snacks.';
       return 'James would like his USB stick back. Give it to him, or try it on his computer.';
     }
-    if (!S.flags.fedJames && !S.flags.fedFergus) {
+    if (!S.flags.fedJames) {
       if (!S.flags.poundFound) return 'Bonus: James asked about snacks. The squeaky third row in Lecture 1 might be hiding some change.';
-      if (!S.flags.gotChoc) return 'A pound buys the chocolate bar from the vending machine.';
-      return 'Offer James the chocolate bar.';
+      if (!S.flags.gotChoc) return 'A pound buys a can of Irn-Bru from the vending machine.';
+      return 'Give James the Irn-Bru.';
     }
-    if (S.inv.indexOf('choc') >= 0) return 'James said to give the chocolate bar to Fergus, out on the street.';
-    if (!S.flags.caseClosed) return 'Bonus: the TV in James\'s office has a detective case to solve.';
     if (!S.flags.beatReviewer2) return 'Bonus: present a paper at the lectern in Lecture 1, if you dare face Reviewer 2.';
     return 'You\'ve found everything. Try the microphone on the gramophone or the Pitch Perfect? talk if you haven\'t. Thanks for playing!';
   };

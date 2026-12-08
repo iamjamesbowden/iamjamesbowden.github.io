@@ -393,11 +393,6 @@
     Box(g, C.woodL, C.woodD, 252, 100, 40, 26);
     R(g, C.paper, 256, 103, 9, 11); R(g, C.yellowL, 267, 104, 10, 8); R(g, C.tealXL, 279, 103, 9, 12); R(g, C.pink, 258, 115, 12, 8); R(g, C.paper, 273, 114, 14, 9);
     P(g, C.red, 260, 103); P(g, C.red, 271, 104); P(g, C.red, 283, 103);
-    /* a statue that never seems to lose its traffic cone */
-    R(g, C.stoneDD, 294, 118, 22, 18); R(g, C.stoneD, 296, 120, 18, 16); R(g, C.stoneL, 294, 118, 22, 1);
-    R(g, '#3d5a4a', 300, 94, 10, 24); R(g, '#3d5a4a', 301, 86, 8, 9); R(g, '#4f7362', 301, 96, 2, 20); R(g, '#3d5a4a', 296, 98, 4, 10); R(g, '#3d5a4a', 310, 98, 4, 10);
-    for (var cn = 0; cn < 9; cn++) R(g, cn % 4 === 2 ? C.paper : C.orange, 305 - Math.floor(cn / 2), 77 + cn, 1 + Math.floor(cn / 2) * 2, 1);
-    R(g, C.orange, 300, 86, 10, 1);
     /* lamp post */
     R(g, C.ink, 38, 46, 4, 100); R(g, C.greyD, 39, 46, 1, 100);
     R(g, C.ink, 32, 40, 16, 6); R(g, C.lampL, 34, 46, 12, 3);
@@ -610,10 +605,10 @@
     R(g, C.yellow, 78, 46, 6, 8); R(g, C.yellowD, 79, 52, 4, 2); R(g, C.ink, 77, 54, 8, 2);
     R(g, C.tealL, 96, 48, 4, 8); R(g, C.paperD, 94, 54, 8, 2);
     R(g, C.stoneL, 108, 50, 8, 6);
-    /* a crayon masterpiece */
-    Box(g, C.paper, C.greyL, 126, 22, 22, 18); R(g, C.yellow, 129, 25, 4, 4); R(g, C.red, 136, 28, 3, 8); Disc(g, C.skin, 137, 26, 2); R(g, C.navyL, 141, 31, 5, 4); Line(g, C.green, 128, 37, 146, 37);
-    /* the telly, for detective series */
-    Box(g, '#2a2a2a', C.ink, 126, 46, 30, 24); R(g, '#1a1a1a', 138, 70, 6, 3); R(g, C.woodD, 124, 72, 34, 3);
+    /* a framed satellite image of the Clyde */
+    Box(g, C.paper, C.ink, 124, 22, 34, 48); R(g, '#2f5a3a', 127, 25, 28, 42); D4(g, '#3f6b3a', 127, 25, 28, 42);
+    for (var cy = 0; cy < 42; cy++) R(g, '#2c5f8a', 127 + 10 + Math.round(Math.sin(cy / 6) * 4), 25 + cy, 4, 1);
+    R(g, '#9aa3a8', 129, 30, 6, 4); R(g, '#9aa3a8', 145, 50, 7, 5); R(g, 'rgba(255,255,255,0.55)', 128, 27, 12, 4); R(g, 'rgba(255,255,255,0.45)', 140, 40, 14, 5);
     /* road bike */
     var wc = '#1a1a1a';
     for (var a = 0; a < 6.3; a += 0.25) { P(g, wc, 76 + Math.round(Math.cos(a) * 9), 114 + Math.round(Math.sin(a) * 9)); P(g, wc, 104 + Math.round(Math.cos(a) * 9), 114 + Math.round(Math.sin(a) * 9)); }

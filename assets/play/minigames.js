@@ -577,8 +577,7 @@
       ai: 'Responsible AI in financial services',
       space: 'Earth observation and spatial finance',
       multi: 'Applied multimodal AI',
-      open: 'Fintech adoption and open finance',
-      nature: 'Natural capital (the Nature Broking KTP)'
+      open: 'Fintech adoption and open finance'
     };
     var NOTES = [
       { q: 'Our lending model has to treat every customer fairly, and we need to explain its decisions to the regulator. Help!', a: 'ai',
@@ -588,9 +587,7 @@
       { q: 'We have thousands of hours of earnings calls, investor videos and presentations. Is there a signal in how management come across, not just what they say?', a: 'multi',
         why: 'That is multimodal analysis of financial content: combining the words with audio, images and video. The Pitch Perfect? talk gives a flavour.', href: '/talks/pitch-perfect/', ht: 'Watch the Pitch Perfect? talk' },
       { q: 'Will our customers actually share their bank data with us through open banking?', a: 'open',
-        why: 'The "Who shares?" paper found risk aversion, more than credit quality, holds people back. Reassurance beats better rates.', href: '/explore/who-shares/', ht: 'Who lets the lender in? (explainer)' },
-      { q: 'We want proper financial risk models for nature and biodiversity projects, but it is a brand new market.', a: 'nature',
-        why: 'That is the current Knowledge Transfer Partnership with Nature Broking (Innovate UK, 2026 to 2028): financial modelling, risk and scenario analysis and AI for the natural capital market.', href: '/knowledge-exchange/#partnerships', ht: 'About the KTP' }
+        why: 'The "Who shares?" paper found risk aversion, more than credit quality, holds people back. Reassurance beats better rates.', href: '/explore/who-shares/', ht: 'Who lets the lender in? (explainer)' }
     ];
     var i = 0, score = 0;
     function render() {
@@ -621,10 +618,10 @@
       h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
     }
     function done() {
-      var win = score >= 4;
+      var win = score >= 3;
       finish(G, root, close, win, score + ' of ' + NOTES.length + ' problems matched',
         '<p>Dee\'s problems are typical of what lands in James\'s inbox. The common thread: valuable information that sits in messy, unstructured data, and a business or policy question it could answer.</p>' +
-        '<p>Ways to work together include Knowledge Transfer Partnerships, joint projects, funded PhD studentships, MSc student projects, and talks or workshops for your team. A short message saying what you are trying to solve is the best start.</p>' + (win ? '' : '<p>Match four of the five to win the stamp.</p>'),
+        '<p>Ways to work together include Knowledge Transfer Partnerships, joint projects, funded PhD studentships, MSc student projects, and talks or workshops for your team. A short message saying what you are trying to solve is the best start.</p>' + (win ? '' : '<p>Match three of the four to win the stamp.</p>'),
         [{ text: 'Email James (' + (G.data.email || 'james@jwbowden.com') + ')', href: 'mailto:' + (G.data.email || 'james@jwbowden.com') }, { text: 'Connect on LinkedIn', href: G.data.linkedin || 'https://www.linkedin.com/in/james-bowden-51a28548/' }, { text: 'Knowledge exchange and partnerships', href: '/knowledge-exchange/' }]);
     }
     render();
@@ -784,64 +781,6 @@
   };
 
   /* =========================================================
-     8. The Case of the Cooked Books (office TV): Benford's law
-     ========================================================= */
-  games.benford = function (root, close, G) {
-    var r = A.rng(1978), SUSPECTS = [
-      { name: 'Morven', role: 'Sales' }, { name: 'Callum', role: 'IT' }, { name: 'Isla', role: 'Marketing' }
-    ];
-    var guilty = Math.floor(Math.random() * 3);
-    var EXP = [0, 30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
-    SUSPECTS.forEach(function (s, k) {
-      s.claims = [];
-      for (var i = 0; i < 80; i++) {
-        var v = Math.pow(10, r() * 2);
-        if (k === guilty && r() < 0.32) v = 40 + r() * 9.99;
-        s.claims.push(v);
-      }
-      s.counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-      s.claims.forEach(function (v) { s.counts[+String(Math.floor(v))[0]]++; });
-    });
-    function chart(s) {
-      var max = 50, h = '<div class="lg-benford" role="img" aria-label="Leading digits of ' + G.esc(s.name) + '\'s claims compared with Benford\'s law">';
-      for (var d = 1; d <= 9; d++) {
-        var act = s.counts[d] / s.claims.length * 100;
-        h += '<div style="height:100%"><div class="b-act" style="position:absolute;bottom:0;left:0;right:0;height:' + (act / max * 100) + '%"></div><div class="b-exp" style="bottom:' + (EXP[d] / max * 100) + '%"></div></div>';
-      }
-      return h + '</div><div class="lg-benford-x">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>';
-    }
-    function intro() {
-      root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', 'Small TV · An old detective series'));
-      var h = el('h2', null, 'The Case of the Cooked Books'); root.appendChild(h);
-      root.appendChild(el('p', null, '<em>Rain. A trench coat. A dramatic zoom.</em> “Somebody at Clydeside Widgets has been fiddling their expenses,” growls the inspector. “Any claim over <strong>£50</strong> needs a manager\'s signature. Three suspects. Eighty claims each. One of them is a crook.”'));
-      root.appendChild(el('div', 'lg-howto', '<p class="lg-howto-h">The clue: Benford\'s law</p><p style="margin:0">In lots of real-world numbers, such as expenses, invoices and populations, the <strong>first digit</strong> is far more often 1 than 9. About 30% of honest claims start with a 1 and under 5% start with a 9. The <strong>dashed line</strong> on each chart shows what honest claims usually look like. Find the suspect whose numbers do not fit.</p>'));
-      var grid = el('div', 'lg-tone');
-      SUSPECTS.forEach(function (s, k) {
-        var box = el('div', 'lg-tone-box');
-        box.innerHTML = '<p class="lg-tone-name">' + G.esc(s.name) + ' (' + G.esc(s.role) + ')</p><p class="lg-small" style="margin:0">First digit of each claim</p>' + chart(s);
-        var b = btn('Accuse ' + s.name); box.appendChild(el('p', 'lg-row')).appendChild(b);
-        b.addEventListener('click', function () { accuse(k); });
-        grid.appendChild(box);
-      });
-      root.appendChild(grid);
-      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
-    }
-    function accuse(k) {
-      var ok = k === guilty, s = SUSPECTS[guilty];
-      G.sfx(ok ? 'win' : 'nope');
-      var under = s.claims.filter(function (v) { return v >= 40 && v < 50; }).length;
-      finish(G, root, close, ok, ok ? 'Case closed: it was ' + s.name : 'The inspector shakes his head. It was ' + s.name,
-        '<p>' + G.esc(s.name) + ' had <strong>' + under + ' of 80 claims between £40 and £49.99</strong>, just under the £50 signature limit. That piles up far too many 4s. Honest numbers do not cluster like that.</p>' +
-        '<p>Forensic accountants and auditors really do use Benford\'s law as a first screen for invented or manipulated numbers. It is not proof on its own, but it tells you where to look. Checking whether data behaves the way real data should is a big part of the data analytics modules James teaches.</p>' +
-        '<p class="lg-small">All characters and claims are made up. No caramel wafers were expensed in the making of this episode.</p>',
-        [{ text: 'Modules on the teaching page', href: '/teaching/#modules' }]);
-    }
-    intro();
-    return null;
-  };
-
-  /* =========================================================
      9. The certificate: a prize you can download and share
      ========================================================= */
   games.certificate = function (root, close, G, opts) {
@@ -893,7 +832,7 @@
       });
       g.fillStyle = '#17222a'; g.font = 'italic 44px "Brush Script MT", "Segoe Script", cursive'; g.fillText('J. Bowden', W - 300, 712);
       g.fillStyle = '#17222a'; g.fillRect(W - 440, 728, 280, 2);
-      g.font = '20px Georgia, serif'; g.fillText('Dr James Bowden, Keeper of the Biscuits', W - 300, 756);
+      g.font = '20px Georgia, serif'; g.fillText('Dr James Bowden, Senior Lecturer', W - 300, 756);
       var d = new Date(); g.font = '20px Georgia, serif'; g.fillStyle = '#5a5a5a';
       g.fillText(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · jwbowden.com/play', W / 2, H - 76);
     }
@@ -928,7 +867,7 @@
           ['Have you tried turning it off and on again?', 0, 'Reviewer 2 has not, and will not.']] },
       { jab: 'Open banking will obviously help everyone with a thin credit file.',
         opts: [['Obviously! Great point. Can I go home now?', 0, 'Agreeing with Reviewer 2 is not a strategy. It only encourages them.'],
-          ['Ah, but have you considered... vibes?', 0, 'Reviewer 2 has considered vibes. Reviewer 2 rejects vibes.'],
+          ['Well, your open banking is... closed.', 0, 'Nobody knows what that means. Least of all you.'],
           ['Not obviously. Risk aversion matters more than credit quality, so the people who would gain most are often the least willing to share.', 1, 'Tetteh, Bowden and Cummins, The European Journal of Finance, 2026.']] },
       { jab: 'Your AI is a black box. No regulator will ever accept it.',
         opts: [['Which is why the work is on explainable AI and fairness testing, so the model can show its working to a compliance team.', 1, 'There are white papers on explainable AI for risk management and on fairness in lending.'],
