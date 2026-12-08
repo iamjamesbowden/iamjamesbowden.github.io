@@ -756,6 +756,7 @@
       { id: 'awards', name: 'Award shelf', rect: [70, 24, 52, 36], at: [96, 150], face: 'up',
         verbs: { look: function (G) {
           return G.card({ kicker: 'Award shelf', title: 'A modest shelf of shiny things', html: '<ul>' +
+            '<li><strong>2026: Stephen Young Entrepreneurship Award</strong> for an Outstanding Business Idea Research Paper, University of Strathclyde, for a multimodal AI project.</li>' +
             '<li><strong>2025: RegTech Innovation award</strong>, Scottish FinTech Awards, won by the Financial Regulation Innovation Lab, a project James worked on.</li>' +
             '<li><strong>2021 and 2022:</strong> shortlisted for Best in Faculty (Business), Strathclyde Teaching Excellence Awards.</li></ul>',
             links: [{ text: 'Knowledge exchange and awards', href: '/knowledge-exchange/#awards' }] });
