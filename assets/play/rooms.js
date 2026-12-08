@@ -313,7 +313,7 @@
   }
 
   /* ATRIUM */
-  var TICKER = ['BLOCKBUSTER v99.9%', 'CARAMEL WAFERS ^8.4%', 'GLASGOW SUNSHINE v100%', 'FAX MACHINES v12.0%', 'UMBRELLAS ^41.7%', 'SLEEP (PARENTS) v6.3%', 'ROD STEWART LPS ^2.2%', 'DAD JOKES ^3.1%', 'BUSES ON TIME v0.0%', 'SAUSAGE ROLLS ^5.5%'];
+  var TICKER = ['KLV 412.6 ^1.2%', 'TAY 88.4 v0.8%', 'FTH 133.0 ^0.4%', 'CLY 57.9 v2.1%', 'NES 902.3 ^3.3%', 'ARN 21.7 v0.5%', 'LMD 64.9 ^1.9%', 'BKR 37.5 v0.9%', 'MRY 245.1 ^0.7%', 'DEE 18.2 v1.4%'];
   rooms.atrium = {
     name: 'The atrium', map: 'Doors to everything',
     desc: 'A grand stone atrium. Doors lead to the Library, Lecture 1 and the Boardroom. There is a lift to the third floor, stairs to the roof, a vending machine, a stock ticker and a plant.',
