@@ -294,7 +294,7 @@
     var posts = DATA.posts || [];
     var html = '<p>Damp posters for a careers fair, a lost cat (Murdo, ginger, answers to "Murdo, get in"), a 10k running club sign-up sheet with one name on it (J. Bowden), and pinned in the middle, the latest from James\'s blog:</p>';
     if (posts.length) html += '<ul class="lg-pubs">' + posts.map(function (p) { return '<li><a href="' + G.esc(G.url(p.url)) + '">' + G.esc(p.title) + '</a> <span>' + G.esc(p.date) + '</span></li>'; }).join('') + '</ul>';
-    html += '<p class="lg-small">Rather skip the game? The <a href="' + G.esc(G.url('/')) + '">plain version of the site</a> has everything in ordinary pages.</p>';
+    html += '<p class="lg-small">Rather skip the game? The <a href="' + G.esc(G.url('/about/')) + '">plain version of the site</a> has everything in ordinary pages.</p>';
     await G.card({ kicker: 'Noticeboard', title: 'From the blog', html: html, links: [{ text: 'All blog posts', href: '/blog/' }] });
   }
 
@@ -896,7 +896,7 @@
       student: [{ text: 'Modules and supervision', href: '/teaching/' }],
       curious: [{ text: 'Interactive explainers', href: '/explore/' }]
     }[who(S)];
-    await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'The plain version of the site', href: '/' }]) });
+    await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'The plain version of the site', href: '/about/' }]) });
     if (!G.flag('usbReturned')) await G.say('james', 'Oh, and if you ever get my USB stick back from that seagull, there\'s a thank-you in it.');
   }
 
