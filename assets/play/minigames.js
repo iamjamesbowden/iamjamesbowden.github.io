@@ -327,7 +327,7 @@
     var rows = [
       ['Clydeside Widgets', '2023', '412.6', '980.1', '2,310'],
       ['Kelvin Analytics', '2023', '88.2', '140.9', '415'],
-      ['Tay Textiles', '2023', '-57.3', '210.4', '1,020', { bad: 2, why: 'Negative revenue. Revenue cannot be below zero: this is probably a loss typed into the wrong column, or a sign error.' }],
+      ['Tay Textiles', '2023', '', '210.4', '1,020', { bad: 2, why: 'A missing value. Some software quietly drops the whole row, and some treats the blank as zero, which is worse. Either way you need to notice it and decide how to handle it.' }],
       ['Forth Ferries', '2031', '133.0', '402.7', '860', { bad: 1, why: 'The year 2031 has not happened yet. A typo for 2021 or 2023? Either way it would wreck a time-series.' }],
       ['Kelvin Analytics', '2023', '88.2', '140.9', '415', { bad: 'row', why: 'A duplicate row. Kelvin Analytics 2023 appears twice, so it would be counted twice in every average.' }],
       ['Lomond Leisure', '2023', '64.9', '120.0', '700'],
@@ -347,7 +347,7 @@
     rows.forEach(function (r, ri) {
       var tr = el('tr'); var meta = r[5];
       for (var ci = 0; ci < 5; ci++) {
-        var td = el('td'); var b = el('button', 'lg-cell', G.esc(r[ci])); b.type = 'button';
+        var td = el('td'); var b = el('button', 'lg-cell', r[ci] === '' ? '&nbsp;' : G.esc(r[ci])); b.type = 'button'; if (r[ci] === '') { b.classList.add('lg-cell-empty'); b.setAttribute('aria-label', cols[ci] + ': empty cell'); }
         b.setAttribute('aria-label', cols[ci] + ' ' + r[ci] + ', row ' + (ri + 1));
         (function (ri, ci, b, meta) {
           b.addEventListener('click', function () {
