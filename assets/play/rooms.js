@@ -403,8 +403,20 @@
   rooms.library = {
     name: 'The Library', map: 'Every paper, shelved by theme',
     desc: 'Tall bookcases labelled by research theme. A reading desk holds a case file. In the corner, a gramophone labelled Call Archive, beside a crate of LPs. Morag the librarian is here.',
-    walk: { y0: 136, y1: 172, xl0: 10, xr0: 312, xl1: 10, xr1: 312, block: [[124, 136, 72, 20]] }, scale: [0.97, 1.15],
+    walk: { y0: 136, y1: 172, xl0: 10, xr0: 312, xl1: 10, xr1: 312, block: [[124, 136, 72, 20], [226, 132, 40, 20]] }, scale: [0.97, 1.15],
     entries: { default: [24, 150, 'right'], atrium: [24, 150, 'right'] },
+    props: [{ y: 150, draw: function (g) {
+      var x = 228, y = 128, cols = [C.pink, C.yellow, C.orange, C.tealL, C.purpleL, C.red, C.paper];
+      for (var i = 0; i < 7; i++) { A.R(g, C.ink, x + 2 + i * 5, y - 10 + (i % 3), 5, 14); A.R(g, cols[i], x + 3 + i * 5, y - 9 + (i % 3), 3, 13); }
+      /* the front sleeve: a rock star with very big hair */
+      A.R(g, C.ink, x + 6, y - 16, 20, 20); A.R(g, '#e86a92', x + 7, y - 15, 18, 18);
+      A.R(g, C.yellow, x + 11, y - 14, 10, 5); A.R(g, C.yellow, x + 10, y - 12, 2, 4); A.R(g, C.yellow, x + 20, y - 12, 2, 4); A.R(g, C.yellow, x + 13, y - 16, 2, 2); A.R(g, C.yellow, x + 18, y - 16, 2, 2);
+      A.R(g, C.skin, x + 13, y - 9, 6, 6); A.R(g, C.ink, x + 14, y - 7, 1, 1); A.R(g, C.ink, x + 17, y - 7, 1, 1);
+      A.R(g, C.ink, x + 12, y - 2, 8, 4);
+      /* crate */
+      A.R(g, C.ink, x, y + 2, 36, 18); A.R(g, C.woodL, x + 1, y + 3, 34, 16); A.R(g, C.wood, x + 1, y + 9, 34, 2); A.R(g, C.woodD, x + 1, y + 17, 34, 2);
+      A.Text(g, C.woodD, 'LPS', x + 12, y + 12);
+    } }],
     npcs: [{ id: 'morag', x: 82, y: 146, face: function (p) { return p.x < 82 ? 'left' : 'right'; } }],
     hotspots: [
       { id: 'door', name: 'Door to the atrium', exit: 'atrium', entry: 'library', rect: [0, 68, 14, 58], at: [14, 150] },
@@ -425,7 +437,7 @@
           listen: async function (G) { await G.minigame('myvoice'); },
           look: async function (G) { await G.say('player', 'An old gramophone, rewired to play earnings calls. There\'s a microphone on a curly wire, too.'); }
         }, labels: { play: 'Play: Who is hiding bad news?', listen: 'Record and analyse your own voice' } },
-      { id: 'lps', name: 'Crate of LPs', rect: [298, 120, 22, 28], at: [292, 154], face: 'right',
+      { id: 'lps', name: 'Crate of LPs', rect: [226, 110, 40, 42], at: [246, 162], face: 'up',
         verbs: { look: async function (G) {
           G.flag('sawLPs', true);
           await G.say('player', 'Rod Stewart. Rod Stewart. More Rod Stewart. A Rod Stewart Christmas album.');
