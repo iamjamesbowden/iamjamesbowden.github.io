@@ -102,6 +102,10 @@ main { padding-bottom: 4rem; }
 .hero-text > p:not(.role):not(.intro) { max-width: 34rem; }
 .hero-photo { margin: 0; justify-self: end; width: 100%; max-width: 320px; }
 .hero-photo img { aspect-ratio: 1; object-fit: cover; border-radius: 3px; }
+.play-cta-wrap { margin: 1.4rem 0 0; }
+.play-cta { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--sans); font-weight: 600; font-size: 0.98rem; color: #ffe27a; background: #10162e; text-decoration: none; padding: 0.6rem 1rem; border: 3px solid #000; box-shadow: 4px 4px 0 var(--loch); }
+.play-cta:hover { color: #fff; background: #18214d; text-decoration: none; }
+.play-cta-tag { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; background: #ffe27a; color: #10162e; padding: 0.1rem 0.4rem; }
 
 .contact {
   list-style: none; padding: 0; margin: 1.5rem 0 0;

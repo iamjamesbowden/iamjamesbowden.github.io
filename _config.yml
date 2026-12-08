@@ -9,6 +9,10 @@ url: "https://www.jwbowden.com"
 baseurl: ""
 lang: en-GB
 timezone: Europe/London
+
+# Visitor stats (GoatCounter, cookie-free). Put your GoatCounter code here, e.g. "jwbowden"
+# for https://jwbowden.goatcounter.com. Leave empty to turn stats off.
+goatcounter: "jwbowden"
 logo: /images/profile.jpg
 social:
   name: James Bowden
