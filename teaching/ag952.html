@@ -1,0 +1,157 @@
+---
+title: Textual Analytics for Accounting and Finance
+permalink: /teaching/ag952/
+redirect_from:
+  - /teaching/ag983/
+lede: "AG952 / AG983. How to turn text into data, and how to tell when the data is lying to you. Try a piece of the module now: it takes about two minutes."
+description: Play Fool the dictionary, a two-minute taste of AG952 / AG983 Textual Analytics for Accounting and Finance at Strathclyde Business School.
+---
+<p class="module-tag">MSc programmes in accounting and finance · September and January intakes</p>
+
+<section class="band ftd" aria-labelledby="r1">
+  <p class="kicker">Round 1 · Predict</p>
+  <h2 id="r1">Can you read like a machine?</h2>
+  <div class="prose">
+    <p>Analysts and funds score earnings calls and annual reports for tone automatically. The simplest way is a <strong>dictionary</strong>: count the positive words, count the negative words, and compare. For each line below, guess how a word-count dictionary scores it. Not what it means: what the counter says.</p>
+  </div>
+
+  <div class="ftd-cards">
+    <article class="ftd-predict" data-lesson="Every word a dictionary counts is checked on its own. &ldquo;Achieve&rdquo; and &ldquo;confident&rdquo; are positive, and the word &ldquo;not&rdquo; three words earlier is ignored. A person hears bad news; the counter hears good news.">
+      <p class="ftd-quote">&ldquo;We did not achieve the growth we promised, and we are not confident about next year.&rdquo;</p>
+      <div class="ftd-choice" role="group" aria-label="Your guess">
+        <button type="button" data-v="Upbeat">Upbeat</button><button type="button" data-v="Neutral">Neutral</button><button type="button" data-v="Gloomy">Gloomy</button>
+      </div>
+      <div class="ftd-reveal" aria-live="polite" hidden></div>
+    </article>
+
+    <article class="ftd-predict" data-general="true" data-lesson="This one is scored with a general-purpose word list, made for everyday English. It treats board, capital, costs, tax, liability and foreign as negative. In a company report they are just ordinary words. Loughran and McDonald (2011) found that most words a general list calls negative are not negative in finance, and built a finance dictionary to fix that.">
+      <p class="ftd-quote">&ldquo;The board approved new capital spending to cut costs and reduce the tax liability on foreign operations.&rdquo;</p>
+      <div class="ftd-choice" role="group" aria-label="Your guess">
+        <button type="button" data-v="Upbeat">Upbeat</button><button type="button" data-v="Neutral">Neutral</button><button type="button" data-v="Gloomy">Gloomy</button>
+      </div>
+      <div class="ftd-reveal" aria-live="polite" hidden></div>
+    </article>
+
+    <article class="ftd-predict" data-lesson="Four words signal uncertainty (may, volatility, uncertain, could), but uncertainty is counted separately and does not enter tone. One negative word, &ldquo;delay&rdquo;, decides the whole verdict. Short texts swing wildly, which is why researchers scale by length and look at many documents.">
+      <p class="ftd-quote">&ldquo;Demand may recover, although volatility and uncertain regulation could delay our plans.&rdquo;</p>
+      <div class="ftd-choice" role="group" aria-label="Your guess">
+        <button type="button" data-v="Upbeat">Upbeat</button><button type="button" data-v="Neutral">Neutral</button><button type="button" data-v="Gloomy">Gloomy</button>
+      </div>
+      <div class="ftd-reveal" aria-live="polite" hidden></div>
+    </article>
+    <article class="ftd-predict" data-lesson="This is <strong>polysemy</strong>: one word, several meanings. To an auditor, a &ldquo;going concern&rdquo; is a business expected to keep trading, which is good news. The dictionary only sees the word &ldquo;concern&rdquo;, which usually means worry, and counts it as negative. Finance is full of these: interest, charge, default, critical, liability. A word list gives each word one meaning, whatever the sentence around it.">
+      <p class="ftd-quote">&ldquo;After a full review, the auditors confirmed the business remains a going concern.&rdquo;</p>
+      <div class="ftd-choice" role="group" aria-label="Your guess">
+        <button type="button" data-v="Upbeat">Upbeat</button><button type="button" data-v="Neutral">Neutral</button><button type="button" data-v="Gloomy">Gloomy</button>
+      </div>
+      <div class="ftd-reveal" aria-live="polite" hidden></div>
+    </article>
+  </div>
+  <p id="ftd-tally" class="ftd-tally" aria-live="polite" hidden></p>
+</section>
+
+<section class="band ftd" aria-labelledby="r2">
+  <p class="kicker">Round 2 · Play</p>
+  <h2 id="r2">Fool the dictionary</h2>
+  <div class="prose">
+    <p>Now you have the counter's weak spots. Write your own sentence from an imaginary chief executive and see it scored live, word by word. Three challenges are listed below the box.</p>
+  </div>
+
+  <div class="ftd-lab">
+    <div class="ftd-input">
+      <label for="ftd-text">Your sentence</label>
+      <textarea id="ftd-text" rows="4" spellcheck="true">We delivered strong results and remain confident, although currency volatility could create challenges.</textarea>
+      <p class="ftd-try">Or start from:
+        <button type="button" data-try="Trading was weak and we expect further losses, although demand may stabilise.">a profit warning</button>
+        <button type="button" data-try="Results were good but could fluctuate given the uncertain outlook.">a cautious update</button>
+        <button type="button" data-try="Customer interest is critical, and we will not default on our going concern review.">a double meaning</button>
+        <button type="button" data-try="Despite the impairment and ongoing litigation, we achieved record efficiency.">a mixed bag</button>
+      </p>
+      <div class="ftd-toggles">
+        <label><input type="checkbox" id="ftd-general"> Use a general-purpose word list</label>
+        <label><input type="checkbox" id="ftd-negation"> Handle negation (flip a positive word after &ldquo;not&rdquo;, &ldquo;no&rdquo; or &ldquo;never&rdquo;)</label>
+      </div>
+    </div>
+
+    <div class="ftd-output">
+      <p class="ftd-hl" id="ftd-hl" aria-live="polite"></p>
+      <div class="ftd-meter" aria-hidden="true"><span>Gloomy</span><div class="ftd-scale"><i id="ftd-needle"></i></div><span>Upbeat</span></div>
+      <p class="ftd-v"><span id="ftd-v"></span></p>
+      <dl class="ftd-counts">
+        <div><dt><mark class="w-pos">Positive</mark></dt><dd id="ftd-pos">0</dd></div>
+        <div><dt><mark class="w-neg">Negative</mark></dt><dd id="ftd-neg">0</dd></div>
+        <div><dt><mark class="w-unc">Uncertain</mark></dt><dd id="ftd-unc">0</dd></div>
+      </dl>
+      <p class="ftd-formula">Tone = (positive &minus; negative) &divide; (positive + negative)</p>
+    </div>
+  </div>
+
+  <h3 class="ftd-goals-head">Challenges <span id="ftd-progress" class="ftd-progress">0 of 3 challenges done</span></h3>
+  <ol class="ftd-goals">
+    <li data-goal="spin"><strong>Spin doctor.</strong> Get a tone of +0.50 or more using at least three positive words. <span class="ftd-goal-msg"></span></li>
+    <li data-goal="negate"><strong>Hidden bad news.</strong> Write clearly bad news that still scores upbeat, with negation handling off. <span class="ftd-goal-msg"></span></li>
+    <li data-goal="domain"><strong>Lost in translation.</strong> Write a sentence the finance list finds neutral but the general-purpose list calls gloomy (two or more of its words). <span class="ftd-goal-msg"></span></li>
+  </ol>
+  <div id="ftd-finale" class="ftd-finale" hidden>
+    <p><strong>All three. You have just found the main weaknesses of word-count sentiment.</strong> Negation, the wrong domain and double meanings all come from the same thing: a word list reads each word on its own. Read on to see what reads words in context instead, and what that costs.</p>
+  </div>
+  <p class="ftd-note">The word lists here are short teaching lists in the spirit of the Loughran and McDonald finance dictionary, not the full dictionary, with UK spellings added. Everything runs in your browser and nothing you type is sent or stored.</p>
+</section>
+
+<section class="band ftd" aria-labelledby="r3">
+  <p class="kicker">Round 3 · Beyond the dictionary</p>
+  <h2 id="r3">Reading in context, and the price of it</h2>
+  <div class="ftd-two">
+    <div class="prose">
+      <p><strong>Transformer models</strong>, the technology behind tools such as ChatGPT and finance models such as FinBERT, do not look words up one at a time. Each word is read against every other word in the passage, a step called <em>attention</em>. So &ldquo;confident&rdquo; is read together with the &ldquo;not&rdquo; in front of it, and &ldquo;concern&rdquo; together with &ldquo;going&rdquo;.</p>
+      <p>Trained on large amounts of financial text, these models score tone far more accurately than word lists, and handle negation, domain language and double meanings with no hand-made rules.</p>
+      <p>The cost is <strong>explainability</strong>. With a dictionary you can point to every word that counted. A transformer's verdict comes out of millions of learned numbers, and it cannot simply tell you why. For a regulator, an auditor or an investment committee, &ldquo;the model said so&rdquo; is not good enough.</p>
+    </div>
+    <figure class="ftd-tradeoff">
+      <svg viewBox="0 0 360 300" role="img" aria-labelledby="tt-title tt-desc">
+        <title id="tt-title">Accuracy versus explainability</title>
+        <desc id="tt-desc">Illustrative chart. Word lists are easy to explain but less accurate. Transformer models are more accurate but hard to explain. An arrow points to the top right corner: explainable transformers, the aim of current research.</desc>
+        <line x1="48" y1="250" x2="340" y2="250" class="ax"/>
+        <line x1="48" y1="250" x2="48" y2="18" class="ax"/>
+        <text x="194" y="284" class="axl" text-anchor="middle">Easier to explain →</text>
+        <text x="16" y="134" class="axl" text-anchor="middle" transform="rotate(-90 16 134)">More accurate →</text>
+        <circle cx="300" cy="200" r="9" class="pt"/>
+        <text x="300" y="228" class="ptl" text-anchor="middle">Word lists</text>
+        <circle cx="178" cy="132" r="9" class="pt"/>
+        <text x="178" y="160" class="ptl" text-anchor="middle">Classic machine learning</text>
+        <circle cx="86" cy="58" r="9" class="pt"/>
+        <text x="86" y="40" class="ptl" text-anchor="middle">Transformers</text>
+        <path d="M104 62 C 190 40, 250 40, 300 52" class="goal"/>
+        <circle cx="312" cy="54" r="10" class="pt goal-pt"/>
+        <text x="312" y="86" class="ptl goal-l" text-anchor="middle">The goal</text>
+      </svg>
+      <figcaption>Illustrative, not to scale.</figcaption>
+    </figure>
+  </div>
+  <div class="ftd-finale ftd-research">
+    <p><strong>Where my research comes in.</strong> My current work builds explainability into finance-specific transformer models, so they can show which words, and in earnings calls which moments of the speaker's voice, drove a verdict. The aim is the top-right corner: the accuracy of a transformer with reasons a person can check. <a href="{{ '/research/' | relative_url }}">More on financial text and voice</a>.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="learn">
+  <h2 id="learn">What the module covers</h2>
+  <div class="ftd-two">
+    <div class="prose">
+      <h3>You will learn to</h3>
+      <ul>
+        <li>Turn reports, filings and transcripts into data you can analyse.</li>
+        <li>Use dictionary methods such as Loughran and McDonald, and know their limits.</li>
+        <li>Find themes with topic models and compare documents by similarity.</li>
+        <li>Apply transformer models to real corporate disclosures, including the risk factor sections of 10-K filings.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h3>Where it leads</h3>
+      <p>The same methods are used by asset managers screening thousands of earnings calls, by regulators scanning for greenwashing, and in my own research on what managers&rsquo; words and voices reveal.</p>
+      <p>See them in research: <a href="{{ '/explore/' | relative_url }}">Explore my research</a> · <a href="{{ '/research/' | relative_url }}">Financial text and voice</a></p>
+    </div>
+  </div>
+  <p class="more"><a href="{{ '/teaching/' | relative_url }}">All modules</a></p>
+</section>
+
+<script src="{{ '/assets/js/fool-the-dictionary.js' | relative_url }}" defer></script>
