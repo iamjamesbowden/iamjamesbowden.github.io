@@ -18,6 +18,6 @@ The more serious aim is to make my work easier to get into. A journal article is
 
 Collect enough stamps and you leave with a certificate. If you want the facts without the seagull, the "just show me the website" button on the title screen takes you straight to the [ordinary pages](/about/).
 
-I should also admit that the nerd in me loves testing what AI models can do. The game was built with a lot of help from Anthropic's Opus 5.5 model. That includes the pixel art, which is drawn entirely in code, and the voice analysis. It has been a good way to see where these tools are genuinely useful and where they still need a firm steer. That is not far from what my research asks about AI in finance.
+I should also admit that the nerd in me loves testing what AI models can do. The game was built with a lot of help from Anthropic's Opus 5.5 model. That includes the pixel art, which is drawn entirely in code, and the voice analysis.
 
 I would love to hear what you think, whether you finished it, got stuck on the roof, or just have opinions about seagulls. Get in touch by [email](mailto:james@jwbowden.com) or on [LinkedIn](https://www.linkedin.com/in/james-bowden-51a28548/).
