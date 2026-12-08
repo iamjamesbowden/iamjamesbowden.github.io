@@ -12,6 +12,10 @@ description: >-
 <!doctype html>
 <html lang="{{ site.lang | default: 'en-GB' }}">
 <head>
+<script>
+/* Returning visitors who chose the plain website go straight there. /?play always shows the game. */
+try { if (localStorage.getItem('ooh-plain') === '1' && !/[?&]play\b/.test(location.search)) location.replace({{ '/about/' | relative_url | jsonify }}); } catch (e) {}
+</script>
 {% include head.html %}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
 <link rel="stylesheet" href="{{ '/assets/play/game.css' | relative_url }}">
@@ -28,7 +32,7 @@ description: >-
       <button type="button" id="lg-hint">Hint</button>
       <button type="button" id="lg-sound" aria-pressed="true">Sound on</button>
       <button type="button" id="lg-new">New game</button>
-      <a href="{{ '/about/' | relative_url }}" class="lg-plain-link" data-goatcounter-click="game/menu-plain-site">Plain website</a>
+      <a href="{{ '/about/' | relative_url }}" class="lg-plain-link" data-remember-plain data-goatcounter-click="game/menu-plain-site">Plain website</a>
     </nav>
   </header>
 
@@ -40,16 +44,18 @@ description: >-
       <div class="lg-title-box">
         <p class="lg-title-kicker">A point-and-click adventure through the work of James Bowden</p>
         <h2 class="lg-title-name">Out of<br>Office Hours</h2>
+        <p class="lg-title-who"><span class="lg-who-long"><strong>Dr James Bowden</strong>, Senior Lecturer in Financial Technology at Strathclyde Business School, Glasgow. AI, text, voice and satellite data in finance.</span><span class="lg-who-short"><strong>Dr James Bowden</strong> · FinTech, Strathclyde</span></p>
         <p class="lg-title-blurb">It is nearly midnight in Glasgow. The Business School is closed, but a light is still on up on the third floor. Get a visitor card, explore the building, win four stamps from research, teaching and industry mini-games, and find out what James actually does.</p>
         <p class="lg-title-buttons">
           <button type="button" class="lg-btn lg-btn-big" id="lg-start">Start the adventure</button>
           <button type="button" class="lg-btn lg-btn-big lg-btn-ghost" id="lg-continue" hidden>Continue</button>
-          <a class="lg-btn lg-btn-big lg-btn-ghost" href="{{ '/about/' | relative_url }}" data-goatcounter-click="game/title-plain-site" data-goatcounter-title="Title screen: plain site">Just show me the website</a>
+          <a class="lg-btn lg-btn-big lg-btn-ghost" href="{{ '/about/' | relative_url }}" data-remember-plain data-goatcounter-click="game/title-plain-site" data-goatcounter-title="Title screen: plain site">Just show me the website</a>
         </p>
         <p class="lg-title-skip">About 10 to 20 minutes. Has sound (switch it off at the top). Works with a mouse, a finger or a keyboard. <a href="#lg-plain">Or jump to a list of pages</a>.</p>
       </div>
     </div>
   </div>
+  <div class="lg-subs" id="lg-subs" aria-hidden="true"></div>
 
   <div class="lg-panel">
     <div class="lg-status">
@@ -118,5 +124,12 @@ window.LEDGER_DATA = {
 <script src="{{ '/assets/play/rooms.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/play/minigames.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/play/engine.js' | relative_url }}" defer></script>
+<script>
+document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-remember-plain]');
+  try { if (t) localStorage.setItem('ooh-plain', '1'); else if (e.target.closest && e.target.closest('#lg-start, #lg-continue')) localStorage.removeItem('ooh-plain'); } catch (err) {}
+});
+document.getElementById('lg-subs').addEventListener('click', function () { var c = document.getElementById('lg-canvas'); if (c) c.dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true })); });
+</script>
 </body>
 </html>

@@ -122,7 +122,7 @@
     var m = MODULES[id];
     var go = await G.card({ kicker: 'Module poster', title: m.code + ': ' + m.title,
       html: '<p class="lg-meta">' + G.esc(m.meta) + '</p><p>' + G.esc(m.body) + '</p><p>Want a taste? The poster has a little game stapled to it: <strong>' + G.esc(m.gameName) + '</strong>.</p>',
-      links: [{ text: id === 'ag952' ? 'Full AG952 / AG983 taster page' : 'Module details on the teaching page', href: m.href }],
+      links: [{ text: id === 'ag952' ? 'Full AG952 / AG983 taster page' : 'Module details on the teaching page', href: m.href }, { text: 'Study with James: MSc Financial Technology, how to apply', href: 'https://www.strath.ac.uk/courses/postgraduatetaught/financialtechnology/' }],
       button: 'Try ' + m.gameName });
     if (go) await moduleGame(G, id);
   }
@@ -285,6 +285,13 @@
         G.give('badge'); G.flag('badgeGiven', true);
         await G.say('fergus', 'Get it stamped in four places and go see Dr Bowden. There\'s a certificate in it for ye.');
         await G.say('player', 'Thanks, Fergus.');
+        if (w === 'industry' || w === 'policy') {
+          var sc = await G.choose([
+            { text: 'Short on time? Show me how to work with James now.', value: 'now' },
+            { text: 'I\'ll explore first.', value: 'later' }
+          ], 'Skip ahead?');
+          if (sc === 'now') { G.track('visitor-shortcut', 'Work-with shortcut from Fergus'); await G.say('fergus', 'Here, take one of his leaflets. The Boardroom has the full story.'); await workWithCard(G); }
+        }
         return;
       }
     }
@@ -499,11 +506,6 @@
     },
     hotspots: [
       { id: 'door', name: 'Stairs down to the atrium', exit: 'atrium', entry: 'roof', rect: [18, 80, 26, 50], at: [32, 140] },
-      { id: 'scary', name: 'Wooden door', rect: [100, 94, 22, 38], at: [111, 142], face: 'up',
-        verbs: {
-          open: async function (G) { await scaryDoor(G); },
-          look: async function (G) { await scaryDoor(G); }
-        } },
       { id: 'console', name: 'Ground station console', rect: [218, 70, 72, 70], at: [250, 152], face: 'up', highlight: function (S) { return !S.stamps.roof; },
         verbs: {
           use: async function (G) { await plumeScene(G); },
@@ -536,25 +538,6 @@
       for (var i = 0; i < 3; i++) { var an = a + i * 2.09; A.Line(g, C.greyL, 151, 91, 151 + Math.round(Math.cos(an) * 6), 91 + Math.round(Math.sin(an) * 2)); }
     }
   };
-
-  async function scaryDoor(G) {
-    if (!document.getElementById('sd-font')) {
-      var lk = document.createElement('link'); lk.id = 'sd-font'; lk.rel = 'stylesheet';
-      lk.href = 'https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap';
-      document.head.appendChild(lk);
-    }
-    var t1 = 'THE', t2 = 'SCARY', t3 = 'DOOR';
-    function wobble(w) { return w.split('').map(function (c, i) { return '<span style="--i:' + i + '">' + c + '</span>'; }).join(''); }
-    G.track('scary-door', 'The Scary Door');
-    await G.card({
-      kind: 'scary', title: 'The Scary Door', button: 'Back away slowly',
-      html: '<div class="sd-stage" aria-hidden="true"><div class="sd-door"></div>' +
-        '<p class="sd-logo"><span class="sd-the">' + wobble(t1) + '</span><span class="sd-big">' + wobble(t2) + '</span><span class="sd-big sd-door-word">' + wobble(t3) + '</span></p></div>' +
-        '<p class="sd-text">You are entering the vicinity of an area adjacent to a location. The kind of place where there might be a monster, or some kind of weird mirror.</p>' +
-        '<p class="sd-text sd-last">Prepare to enter&hellip; The Scary Door.</p>'
-    });
-    await G.say('player', 'No thanks. I know a Futurama reference when I see one.');
-  }
 
   async function plumeScene(G) {
     var res = await G.minigame('plume');
@@ -914,7 +897,7 @@
       student: [{ text: 'Modules and supervision', href: '/teaching/' }],
       curious: [{ text: 'Interactive explainers', href: '/explore/' }]
     }[who(S)];
-    await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'The plain version of the site', href: '/about/' }]) });
+    await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'Study with James: MSc Financial Technology', href: 'https://www.strath.ac.uk/courses/postgraduatetaught/financialtechnology/' }, { text: 'The plain version of the site', href: '/about/' }]) });
     if (!G.flag('usbReturned')) await G.say('james', 'Oh, and if you ever get my USB stick back from that seagull, there\'s a thank-you in it.');
   }
 

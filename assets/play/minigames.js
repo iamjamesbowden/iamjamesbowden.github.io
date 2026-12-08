@@ -307,7 +307,7 @@
           '<p>The game is a toy, but the pattern is real. James and colleagues tracked <strong>seven years of satellite nitrogen dioxide readings over more than 200 platforms</strong> in UK North Sea waters.</p>' +
           '<p>The finding: <strong>platforms run by privately-owned firms emitted more than those run by publicly-listed firms.</strong> One plausible reason is scrutiny. Listed companies answer to shareholders, analysts and disclosure rules. Private owners face far less of that, so their environmental performance is harder to see from the outside.</p>' +
           '<p>That is where satellites come in. They do not care who owns the platform. For investors, insurers and regulators, it means checking claims against what can be seen from space. With Callala Ltd and UK Space Agency funding, this is being developed into a satellite-based environmental rating for offshore assets.</p>' + (win ? '' : '<p>Catch at least three of the four, with no more than one false alarm, to win the stamp. Tip: start with the privately-owned platforms.</p>'),
-          [{ text: 'Earth observation research', href: '/research/' }, { text: 'A taxonomy of earth observation data for sustainable finance (2024)', href: 'https://strathprints.strath.ac.uk/87684/' }, { text: 'Industry partnerships', href: '/knowledge-exchange/#partnerships' }]);
+          [{ text: 'Earth observation research', href: '/research/' }, { text: 'A taxonomy of earth observation data for sustainable finance (2024)', href: 'https://strathprints.strath.ac.uk/87684/' }, { text: 'Researchers: ask James for the working paper', href: 'mailto:james@jwbowden.com?subject=Satellite%20emissions%20working%20paper' }, { text: 'Industry partnerships', href: '/knowledge-exchange/#partnerships' }]);
       });
       foot.appendChild(b);
       root.insertBefore(res, foot);
@@ -381,7 +381,7 @@
       finish(G, root, close, win, win ? 'Data cleaned' + (misses ? '' : ', first time') : 'Here is what was wrong',
         '<ul>' + rows.filter(function (r) { return r[5]; }).map(function (r) { return '<li><strong>' + G.esc(r[0]) + ':</strong> ' + G.esc(r[5].why) + '</li>'; }).join('') + '</ul>' +
         '<p>AG443 builds exactly this habit: working with both structured financial data and unstructured text, and questioning it before you trust it. Real datasets are bigger, so you learn to find these problems with code, not by eye.</p>',
-        [{ text: 'AG443 on the teaching page', href: '/teaching/#modules' }]);
+        [{ text: 'AG443 on the teaching page', href: '/teaching/#modules' }, { text: 'Study with James: MSc Financial Technology', href: 'https://www.strath.ac.uk/courses/postgraduatetaught/financialtechnology/' }]);
     }
     h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
     return null;
@@ -928,7 +928,7 @@
       finish(G, root, close, win, win ? 'Verdict: minor revisions' : 'Verdict: reject and resubmit',
         (win ? '<p>Reviewer 2 caps the red pen. "Minor revisions," they mutter. "Very minor. Don\'t let it go to your head."</p>' : '<p>Reviewer 2 recommends "reject and resubmit", which is academic for "come back when you have evidence".</p>') +
         '<p>You won ' + score + ' of ' + ROUNDS.length + ' rounds. Every winning comeback was a real finding or project from James\'s work, which is the point: in research, the evidence does the arguing.</p>',
-        [{ text: 'Research themes', href: '/research/' }, { text: 'All publications', href: '/publications/' }]);
+        [{ text: 'Research themes', href: '/research/' }, { text: 'All publications', href: '/publications/' }, { text: 'Google Scholar profile', href: 'https://scholar.google.com/citations?user=M6UaBy4AAAAJ' }]);
     }
     intro();
     return null;
