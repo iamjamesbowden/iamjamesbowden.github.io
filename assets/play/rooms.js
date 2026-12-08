@@ -491,7 +491,7 @@
   /* ROOF */
   rooms.roof = {
     name: 'The roof', map: 'Satellites and the ground station',
-    desc: 'The roof at night, under a rare clear sky full of stars and passing satellites. A ground station dish is wired to a console. There is a door marked SCARY DOOR.',
+    desc: 'The roof at night, under a rare clear sky full of stars and passing satellites. A ground station dish is wired to a console. There is a door marked THE SCARY DOOR.',
     walk: { y0: 136, y1: 172, xl0: 10, xr0: 312, xl1: 10, xr1: 312 }, scale: [0.95, 1.12],
     entries: { default: [44, 146, 'right'], atrium: [44, 146, 'right'] },
     onEnter: async function (G) {
@@ -499,10 +499,10 @@
     },
     hotspots: [
       { id: 'door', name: 'Stairs down to the atrium', exit: 'atrium', entry: 'roof', rect: [18, 80, 26, 50], at: [32, 140] },
-      { id: 'scary', name: 'Scary door', rect: [92, 78, 38, 54], at: [111, 142], face: 'up',
+      { id: 'scary', name: 'The Scary Door', rect: [92, 78, 38, 54], at: [111, 142], face: 'up',
         verbs: {
-          open: async function (G) { await G.say('player', 'I know a Futurama reference when I see one.'); await G.say('player', 'I am not opening that.'); },
-          look: async function (G) { await G.say('player', 'A door labelled SCARY DOOR. I know a Futurama reference when I see one.'); }
+          open: async function (G) { await scaryDoor(G); },
+          look: async function (G) { await scaryDoor(G); }
         } },
       { id: 'console', name: 'Ground station console', rect: [218, 70, 72, 70], at: [250, 152], face: 'up', highlight: function (S) { return !S.stamps.roof; },
         verbs: {
@@ -538,6 +538,25 @@
       if (Math.floor(t / 1600) % 3 === 0) A.R(g, 'rgba(201,160,255,0.5)', 103, 131, 16, 1);
     }
   };
+
+  async function scaryDoor(G) {
+    if (!document.getElementById('sd-font')) {
+      var lk = document.createElement('link'); lk.id = 'sd-font'; lk.rel = 'stylesheet';
+      lk.href = 'https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap';
+      document.head.appendChild(lk);
+    }
+    var t1 = 'THE', t2 = 'SCARY', t3 = 'DOOR';
+    function wobble(w) { return w.split('').map(function (c, i) { return '<span style="--i:' + i + '">' + c + '</span>'; }).join(''); }
+    G.track('scary-door', 'The Scary Door');
+    await G.card({
+      kind: 'scary', title: 'The Scary Door', button: 'Back away slowly',
+      html: '<div class="sd-stage" aria-hidden="true"><div class="sd-door"></div>' +
+        '<p class="sd-logo"><span class="sd-the">' + wobble(t1) + '</span><span class="sd-big">' + wobble(t2) + '</span><span class="sd-big sd-door-word">' + wobble(t3) + '</span></p></div>' +
+        '<p class="sd-text">You are entering the vicinity of an area adjacent to a location. The kind of place where there might be a monster, or some kind of weird mirror.</p>' +
+        '<p class="sd-text sd-last">Prepare to enter&hellip; The Scary Door.</p>'
+    });
+    await G.say('player', 'No thanks. I know a Futurama reference when I see one.');
+  }
 
   async function plumeScene(G) {
     var res = await G.minigame('plume');

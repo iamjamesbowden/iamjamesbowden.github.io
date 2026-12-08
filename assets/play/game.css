@@ -283,3 +283,23 @@ input.lg-input { font: inherit; padding: 0.45rem 0.6rem; border: 2px solid var(-
 .lg-meter2-bar { flex: 1; height: 0.9rem; border: 2px solid var(--lg-edge); background: rgba(255,255,255,0.05); }
 .lg-meter2-bar i { display: block; height: 100%; background: #d9534f; transition: width 0.4s; }
 .lg-jab { border-left-color: #d9534f !important; font-size: 1.1rem; }
+
+/* The Scary Door */
+.lg-scary .lg-modal-box { background: #000; color: #e8e6dc; border-color: #8d9483; box-shadow: 8px 8px 0 #1d1022; text-align: center; }
+.lg-scary h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sd-stage { position: relative; height: 15rem; margin: 0.5rem auto 1rem; max-width: 22rem; }
+.sd-door { position: absolute; left: 50%; top: 0.5rem; width: 7.5rem; height: 13.5rem; margin-left: -3.75rem; background: #8d9483; border: 3px solid #2a2e26; transform: perspective(30rem) rotateY(-28deg) rotate(-6deg); transform-origin: left center; box-shadow: -10px 0 0 #000, -14px 4px 0 #3a3f35; animation: sd-creak 6s ease-in-out infinite; }
+.sd-door::before, .sd-door::after { content: ''; position: absolute; left: 12%; right: 12%; border: 3px solid #6f7667; }
+.sd-door::before { top: 8%; height: 34%; }
+.sd-door::after { bottom: 8%; height: 40%; }
+.sd-logo { position: absolute; inset: 2.6rem 0 auto; margin: 0; font-family: 'Cinzel Decorative', 'Times New Roman', serif; font-weight: 700; color: #f2f0e6; line-height: 0.95; text-shadow: 3px 3px 0 #000, -1px -1px 0 #000; transform: rotate(-4deg); }
+.sd-logo > span { display: block; }
+.sd-the { font-size: 1.5rem; letter-spacing: 0.05em; margin-left: -6rem; }
+.sd-big { font-size: 3.1rem; }
+.sd-door-word { margin-left: 3.5rem; }
+.sd-logo span span { display: inline-block; transform: translateY(calc(sin(var(--i) * 1.7) * 0.18em)) rotate(calc(sin(var(--i) * 2.3) * 6deg)); }
+.sd-text { font-family: var(--serif); font-style: italic; font-size: 1.08rem; max-width: 30rem; margin: 0 auto 0.8rem; }
+.sd-last { font-style: normal; font-weight: 700; letter-spacing: 0.04em; }
+.lg-scary .lg-btn { background: #8d9483; color: #000; }
+@keyframes sd-creak { 0%, 100% { transform: perspective(30rem) rotateY(-28deg) rotate(-6deg); } 50% { transform: perspective(30rem) rotateY(-36deg) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .sd-door { animation: none; } }
