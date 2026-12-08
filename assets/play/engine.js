@@ -639,7 +639,7 @@
         var r = ROOMS[id], v = S.visited[id];
         h += '<li><button type="button" class="lg-btn lg-btn-ghost" data-room="' + id + '"' + (v ? '' : ' disabled') + '>' + (v ? esc(r.name) : '???') + '</button>' + (v ? '<span>' + esc(r.map) + '</span>' : '') + '</li>';
       });
-      h += '</ul><p class="lg-small">Rather read the normal pages? <a href="' + url('/') + '">Home</a> · <a href="' + url('/research/') + '">Research</a> · <a href="' + url('/publications/') + '">Publications</a> · <a href="' + url('/teaching/') + '">Teaching</a> · <a href="' + url('/knowledge-exchange/') + '">Knowledge exchange</a></p>';
+      h += '</ul><p class="lg-small">Rather read the normal pages? <a href="' + url('/about/') + '">About</a> · <a href="' + url('/research/') + '">Research</a> · <a href="' + url('/publications/') + '">Publications</a> · <a href="' + url('/teaching/') + '">Teaching</a> · <a href="' + url('/knowledge-exchange/') + '">Knowledge exchange</a></p>';
       el.innerHTML = h;
       el.querySelectorAll('[data-room]').forEach(function (b) {
         b.addEventListener('click', function () {

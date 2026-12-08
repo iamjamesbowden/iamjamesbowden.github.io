@@ -800,7 +800,7 @@
     var row = el('p', 'lg-row');
     var dl = btn('⬇ Download certificate (PNG)');
     var share = el('a', 'lg-btn lg-btn-ghost', 'Share the game on LinkedIn');
-    share.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://www.jwbowden.com/play/');
+    share.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://www.jwbowden.com/');
     share.target = '_blank'; share.rel = 'noopener';
     row.appendChild(dl); row.appendChild(share); root.appendChild(row);
     root.appendChild(el('div', 'lg-card-body', '<p>Thanks for playing. If any of it was useful, the quickest next step is an email or a LinkedIn message.</p>'));
@@ -836,7 +836,7 @@
       g.fillStyle = '#17222a'; g.fillRect(W - 440, 728, 280, 2);
       g.font = '20px Georgia, serif'; g.fillText('Dr James Bowden, Senior Lecturer', W - 300, 756);
       var d = new Date(); g.font = '20px Georgia, serif'; g.fillStyle = '#5a5a5a';
-      g.fillText(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · jwbowden.com/play', W / 2, H - 76);
+      g.fillText(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · jwbowden.com', W / 2, H - 76);
     }
     inp.addEventListener('input', function () { try { localStorage.setItem('ooh-name', inp.value); } catch (e) { /* ignore */ } draw(); });
     dl.addEventListener('click', function () {
