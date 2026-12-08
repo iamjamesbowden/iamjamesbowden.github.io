@@ -276,7 +276,7 @@ main { padding-bottom: 4rem; }
 /* Module teaser: Fool the dictionary */
 .module-tag { font-family: var(--sans); font-size: 0.95rem; color: var(--muted); margin: -1rem 0 0; }
 .ftd h2 { margin-bottom: 0.8rem; }
-.ftd-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+.ftd-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
 .ftd-predict { background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; }
 .ftd-predict.right { border-color: var(--loch); }
 .ftd-quote { font-size: 1.05rem; line-height: 1.5; margin: 0 0 0.9rem; }
@@ -328,6 +328,17 @@ mark.w-unc { background: #f5e7bf; box-shadow: inset 0 -2px #a57a12; }
 .ftd-note { font-size: 0.88rem; color: var(--muted); max-width: 48rem; margin-top: 1.5rem; }
 .ftd-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; }
 .ftd-two h3 { margin-top: 0; }
+.ftd-tradeoff { margin: 0; background: #fff; border: 1px solid var(--rule); border-radius: 4px; padding: 1rem 1rem 0.6rem; align-self: start; }
+.ftd-tradeoff svg { width: 100%; height: auto; display: block; font-family: var(--sans); }
+.ftd-tradeoff .ax { stroke: var(--muted); stroke-width: 1.2; }
+.ftd-tradeoff .axl { font-size: 12px; fill: var(--muted); }
+.ftd-tradeoff .pt { fill: var(--muted); }
+.ftd-tradeoff .ptl { font-size: 12.5px; fill: var(--ink); }
+.ftd-tradeoff .goal { fill: none; stroke: var(--loch); stroke-width: 2; stroke-dasharray: 5 4; }
+.ftd-tradeoff .goal-pt { fill: var(--loch); }
+.ftd-tradeoff .goal-l { fill: var(--loch); font-weight: 700; }
+.ftd-tradeoff figcaption { font-family: var(--sans); font-size: 0.8rem; color: var(--muted); text-align: right; }
+.ftd-research { margin-top: 1.8rem; }
 @media (prefers-reduced-motion: reduce) { .ftd-scale i { transition: none; } }
 
 /* Footer */
