@@ -506,14 +506,10 @@
     Box(g, C.greyD, C.ink, 252, 114, 34, 24); Box(g, C.screen, C.ink, 255, 117, 28, 14);
     R(g, C.ink, 256, 138, 3, 8); R(g, C.ink, 279, 138, 3, 8);
     sign(g, 'GROUND STN', 268, 104, C.ink, C.tealXL);
-    /* a door nobody should open */
-    R(g, C.ink, 92, 82, 38, 50); R(g, '#4a3a4f', 94, 84, 34, 48); for (var by = 88; by < 132; by += 5) R(g, '#3a2c40', 94, by, 34, 1);
-    /* the doorway, with the door itself standing slightly ajar */
-    R(g, '#000', 101, 95, 20, 37);
-    for (var dy = 0; dy < 37; dy++) { var lean = Math.round(dy / 12); R(g, '#8d9483', 103 + lean, 95 + dy, 17 - lean, 1); }
-    R(g, '#6f7667', 106, 99, 5, 12); R(g, '#6f7667', 113, 99, 5, 12); R(g, '#6f7667', 107, 115, 5, 13); R(g, '#6f7667', 114, 115, 5, 13);
-    R(g, '#c9cfbd', 103, 95, 1, 37); P(g, C.yellow, 105, 114);
-    sign(g, 'THE SCARY DOOR', 111, 86, '#000', '#e8e6dc');
+    /* an ordinary wooden door (nothing to see here) */
+    R(g, C.ink, 101, 95, 20, 37); R(g, '#6b4a2e', 102, 96, 18, 36);
+    for (var dx = 105; dx < 120; dx += 4) R(g, '#5a3d25', dx, 96, 1, 36);
+    P(g, '#c9a24a', 117, 114);
     /* weather station */
     R(g, C.greyD, 150, 92, 2, 40); R(g, C.grey, 145, 130, 12, 3);
   };
