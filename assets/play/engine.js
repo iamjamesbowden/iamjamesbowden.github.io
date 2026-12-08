@@ -137,10 +137,19 @@
       var b = document.createElement('div');
       b.className = 'lg-say' + (who === 'narrator' ? ' lg-narr' : '');
       b.style.color = COLOURS[who] || '#fff';
-      b.textContent = text;
-      overlay.appendChild(b);
-      var pos = who === 'narrator' ? { x: W / 2, y: H * 0.42, centre: true } : actorPos(who);
-      placeBubble(b, pos);
+      var subs = document.getElementById('lg-subs');
+      var useSubs = subs && window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+      if (useSubs) {
+        b.className += ' lg-sub';
+        if (NAMES[who]) { var nmEl = document.createElement('span'); nmEl.className = 'lg-sub-name'; nmEl.textContent = NAMES[who] + ':'; b.appendChild(nmEl); }
+        b.appendChild(document.createTextNode(text));
+        subs.innerHTML = ''; subs.appendChild(b);
+      } else {
+        b.textContent = text;
+        overlay.appendChild(b);
+        var pos = who === 'narrator' ? { x: W / 2, y: H * 0.42, centre: true } : actorPos(who);
+        placeBubble(b, pos);
+      }
       speaking[who] = true;
       if (who === 'player') player.talk = true;
       var nm = NAMES[who];
