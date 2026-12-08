@@ -1,0 +1,119 @@
+---
+layout: null
+title: The Midnight Ledger
+permalink: /play/
+description: >-
+  A point-and-click adventure through the work of James Bowden: explore a pixel-art
+  Glasgow business school at midnight, play mini-games about his research and modules,
+  and find out how to work with him.
+---
+<!doctype html>
+<html lang="{{ site.lang | default: 'en-GB' }}">
+<head>
+{% include head.html %}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="{{ '/assets/play/game.css' | relative_url }}">
+</head>
+<body class="lg-body">
+<a class="skip" href="#lg-plain">Skip the game and go to a plain list of pages</a>
+
+<div class="lg" id="ledger">
+  <header class="lg-top">
+    <a class="lg-home" href="{{ '/' | relative_url }}">James Bowden</a>
+    <h1 class="lg-name">The Midnight Ledger</h1>
+    <nav class="lg-menu" aria-label="Game">
+      <button type="button" id="lg-map">Map</button>
+      <button type="button" id="lg-hint">Hint</button>
+      <button type="button" id="lg-sound" aria-pressed="false">Sound off</button>
+      <button type="button" id="lg-new">New game</button>
+      <a href="{{ '/' | relative_url }}" class="lg-plain-link">Plain site</a>
+    </nav>
+  </header>
+
+  <div class="lg-stage" id="lg-stage">
+    <canvas id="lg-canvas" width="320" height="180" tabindex="0" role="img" aria-label="Game scene"></canvas>
+    <div class="lg-overlay" id="lg-overlay"></div>
+    <div class="lg-tip" id="lg-tip" hidden aria-hidden="true"></div>
+    <div class="lg-title" id="lg-title">
+      <div class="lg-title-box">
+        <p class="lg-title-kicker">A point-and-click adventure through the work of James Bowden</p>
+        <p class="lg-title-name" aria-hidden="true">The Midnight<br>Ledger</p>
+        <p class="lg-title-blurb">It is midnight in Glasgow. The Business School is closed, but the lights are on. Get a visitor card, explore the building, and win four stamps from research, teaching and industry mini-games.</p>
+        <p class="lg-title-buttons">
+          <button type="button" class="lg-btn lg-btn-big" id="lg-start">Start the adventure</button>
+          <button type="button" class="lg-btn lg-btn-big lg-btn-ghost" id="lg-continue" hidden>Continue</button>
+        </p>
+        <p class="lg-title-skip">About 10 to 20 minutes. Works with a mouse, a finger or a keyboard. <a href="#lg-plain">Prefer to just browse?</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg-panel">
+    <div class="lg-status">
+      <p class="lg-where" id="lg-where">Outside the Business School</p>
+      <p class="lg-line" id="lg-line" aria-hidden="true">Walk to</p>
+    </div>
+    <div class="lg-here">
+      <h2 class="lg-h">Things here</h2>
+      <div class="lg-choices" id="lg-choices" hidden></div>
+      <div class="lg-chips" id="lg-chips" role="group" aria-label="Things you can interact with here"></div>
+    </div>
+    <div class="lg-side">
+      <div class="lg-pockets">
+        <h2 class="lg-h">Pockets</h2>
+        <ul class="lg-inv" id="lg-inv"></ul>
+      </div>
+      <div class="lg-stamps" id="lg-stamps" hidden>
+        <h2 class="lg-h">Visitor card <span class="lg-count">0 / 4</span></h2>
+        <ul>
+          <li data-stamp="library"><span aria-hidden="true">LIB</span></li>
+          <li data-stamp="lecture"><span aria-hidden="true">LT1</span></li>
+          <li data-stamp="boardroom"><span aria-hidden="true">BRD</span></li>
+          <li data-stamp="roof"><span aria-hidden="true">SAT</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="lg-help">Click or tap to walk. Click things to look, talk or use them, or use the buttons under <em>Things here</em>. Arrow keys walk, Tab moves between buttons, Space skips speech, number keys pick dialogue.</p>
+
+  <div class="lg-modal" id="lg-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lg-modal-title">
+    <div class="lg-modal-box">
+      <button type="button" class="lg-close" aria-label="Close">×</button>
+      <div id="lg-modal-body"></div>
+    </div>
+  </div>
+  <div class="lg-sr" aria-live="polite" id="lg-live"></div>
+</div>
+
+<section class="lg-plain" id="lg-plain">
+  <h2>Prefer to browse?</h2>
+  <p>Everything in the game is also on ordinary pages.</p>
+  <ul>
+    <li><a href="{{ '/' | relative_url }}">Home</a>: who I am and what I work on</li>
+    <li><a href="{{ '/research/' | relative_url }}">Research</a>: text and voice, satellites, responsible AI, open finance, markets</li>
+    <li><a href="{{ '/publications/' | relative_url }}">Publications</a>: papers and white papers</li>
+    <li><a href="{{ '/explore/who-shares/' | relative_url }}">Who lets the lender in?</a>: an interactive explainer of the open banking paper</li>
+    <li><a href="{{ '/teaching/' | relative_url }}">Teaching</a>: AG443, AG945, AG952 and AG983, and PhD supervision</li>
+    <li><a href="{{ '/knowledge-exchange/' | relative_url }}">Knowledge exchange</a>: how industry and policy can work with me</li>
+    <li><a href="mailto:{{ site.author.email }}">Email me</a></li>
+  </ul>
+</section>
+
+<noscript><p class="lg-noscript">The adventure needs JavaScript. Everything it contains is in the list above.</p></noscript>
+
+<script>
+window.LEDGER_DATA = {
+  base: {{ '/' | relative_url | jsonify }},
+  email: {{ site.author.email | jsonify }},
+  linkedin: {{ site.author.linkedin | jsonify }},
+  pure: {{ site.author.pure | jsonify }},
+  pubs: {{ site.data.publications | jsonify }},
+  posts: [{% for post in site.posts limit: 3 %}{ "title": {{ post.title | jsonify }}, "url": {{ post.url | jsonify }}, "date": {{ post.date | date: '%-d %B %Y' | jsonify }} }{% unless forloop.last %},{% endunless %}{% endfor %}]
+};
+</script>
+<script src="{{ '/assets/play/art.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/play/rooms.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/play/minigames.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/play/engine.js' | relative_url }}" defer></script>
+</body>
+</html>
