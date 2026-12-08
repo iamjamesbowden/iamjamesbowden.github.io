@@ -21,3 +21,5 @@ Collect enough stamps and you leave with a certificate. If you want the facts wi
 I should also admit that the nerd in me loves testing what AI models can do. The game was built with a lot of help from Anthropic's Opus 5.5 model. That includes the pixel art, which is drawn entirely in code, and the voice analysis.
 
 I would love to hear what you think, whether you finished it, got stuck on the roof, or just have opinions about seagulls. Get in touch by [email](mailto:james@jwbowden.com) or on [LinkedIn](https://www.linkedin.com/in/james-bowden-51a28548/).
+
+Most of all, I love what I do, and I hope this experiment with new ways of sharing my research shows it.

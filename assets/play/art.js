@@ -506,10 +506,6 @@
     Box(g, C.greyD, C.ink, 252, 114, 34, 24); Box(g, C.screen, C.ink, 255, 117, 28, 14);
     R(g, C.ink, 256, 138, 3, 8); R(g, C.ink, 279, 138, 3, 8);
     sign(g, 'GROUND STN', 268, 104, C.ink, C.tealXL);
-    /* an ordinary wooden door (nothing to see here) */
-    R(g, C.ink, 101, 95, 20, 37); R(g, '#6b4a2e', 102, 96, 18, 36);
-    for (var dx = 105; dx < 120; dx += 4) R(g, '#5a3d25', dx, 96, 1, 36);
-    P(g, '#c9a24a', 117, 114);
     /* weather station */
     R(g, C.greyD, 150, 92, 2, 40); R(g, C.grey, 145, 130, 12, 3);
   };
