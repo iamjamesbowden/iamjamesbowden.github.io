@@ -491,7 +491,7 @@
   /* ROOF */
   rooms.roof = {
     name: 'The roof', map: 'Satellites and the ground station',
-    desc: 'The roof at night, under a rare clear sky full of stars and passing satellites. A ground station dish is wired to a console. There is a door marked THE SCARY DOOR.',
+    desc: 'The roof at night, under a rare clear sky full of stars and passing satellites. A ground station dish is wired to a console.',
     walk: { y0: 136, y1: 172, xl0: 10, xr0: 312, xl1: 10, xr1: 312 }, scale: [0.95, 1.12],
     entries: { default: [44, 146, 'right'], atrium: [44, 146, 'right'] },
     onEnter: async function (G) {
@@ -499,7 +499,7 @@
     },
     hotspots: [
       { id: 'door', name: 'Stairs down to the atrium', exit: 'atrium', entry: 'roof', rect: [18, 80, 26, 50], at: [32, 140] },
-      { id: 'scary', name: 'The Scary Door', rect: [92, 78, 38, 54], at: [111, 142], face: 'up',
+      { id: 'scary', name: 'Wooden door', rect: [100, 94, 22, 38], at: [111, 142], face: 'up',
         verbs: {
           open: async function (G) { await scaryDoor(G); },
           look: async function (G) { await scaryDoor(G); }
@@ -534,8 +534,6 @@
       A.Text(g, C.screenG, 'NO2', 258, 120);
       var a = t / 120;
       for (var i = 0; i < 3; i++) { var an = a + i * 2.09; A.Line(g, C.greyL, 151, 91, 151 + Math.round(Math.cos(an) * 6), 91 + Math.round(Math.sin(an) * 2)); }
-      /* a faint glow under the scary door */
-      if (Math.floor(t / 1600) % 3 === 0) A.R(g, 'rgba(201,160,255,0.5)', 103, 131, 16, 1);
     }
   };
 
