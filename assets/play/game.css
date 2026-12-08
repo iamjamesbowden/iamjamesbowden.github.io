@@ -303,3 +303,5 @@ input.lg-input { font: inherit; padding: 0.45rem 0.6rem; border: 2px solid var(-
 .lg-scary .lg-btn { background: #8d9483; color: #000; }
 @keyframes sd-creak { 0%, 100% { transform: perspective(30rem) rotateY(-28deg) rotate(-6deg); } 50% { transform: perspective(30rem) rotateY(-36deg) rotate(-6deg); } }
 @media (prefers-reduced-motion: reduce) { .sd-door { animation: none; } }
+
+.lg-cell-empty { min-width: 4.5rem; min-height: 1.8em; }
