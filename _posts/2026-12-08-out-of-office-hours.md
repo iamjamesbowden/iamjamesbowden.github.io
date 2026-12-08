@@ -3,7 +3,7 @@ title: "Out of Office Hours: this site as a point-and-click adventure"
 description: Why I turned my website into a small adventure game, and what I hope it does for my research and teaching.
 ---
 
-If you would rather explore this site than scroll through it, there is now a second way in. [Out of Office Hours](/play/) is a short point-and-click adventure set in a slightly fictional version of my building in Glasgow. You wander from the street to the library, the roof and the lecture theatre, chat to the people you meet, and play small games built on my research. You might eventually find me in my office on the third floor.
+If you visit this site now, you will land in a game. [Out of Office Hours](/) is a short point-and-click adventure set in a slightly fictional version of my building in Glasgow. You wander from the street to the library, the roof and the lecture theatre, chat to the people you meet, and play small games built on my research. You might eventually find me in my office on the third floor.
 
 <!--more-->
 
@@ -16,8 +16,8 @@ The more serious aim is to make my work easier to get into. A journal article is
 - The dictionary game is a taster of my AG952 and AG983 teaching, on why words that sound negative in everyday English are often neutral in finance.
 - The boardroom gives a flavour of the industry projects I work on, and how to get involved.
 
-Collect enough stamps and you leave with a certificate. If you want the facts without the seagull, there is a "just show me the website" button on the title screen.
+Collect enough stamps and you leave with a certificate. If you want the facts without the seagull, the "just show me the website" button on the title screen takes you straight to the [ordinary pages](/about/).
 
-I should also admit that the nerd in me loves testing what AI models can do. The game was built with a lot of help from AI coding tools. That includes the pixel art, which is drawn entirely in code, and the voice analysis. It has been a good way to see where these tools are genuinely useful and where they still need a firm steer. That is not far from what my research asks about AI in finance.
+I should also admit that the nerd in me loves testing what AI models can do. The game was built with a lot of help from Anthropic's Opus 5.5 model. That includes the pixel art, which is drawn entirely in code, and the voice analysis. It has been a good way to see where these tools are genuinely useful and where they still need a firm steer. That is not far from what my research asks about AI in finance.
 
 I would love to hear what you think, whether you finished it, got stuck on the roof, or just have opinions about seagulls. Get in touch by [email](mailto:james@jwbowden.com) or on [LinkedIn](https://www.linkedin.com/in/james-bowden-51a28548/).
