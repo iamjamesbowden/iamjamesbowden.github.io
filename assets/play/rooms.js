@@ -255,7 +255,7 @@
       if (c === 'gull') {
         await G.say('player', 'What\'s the story with the seagull outside?');
         await G.say('fergus', 'That seagull nicked a USB stick off Dr Bowden last week. Right out his hand. Won\'t give it back.');
-        await G.say('fergus', 'Seagulls round here only deal in snacks. Caramel wafers, mostly. Same as Dr Bowden, come to think of it.');
+        await G.say('fergus', 'Seagulls round here only deal in snacks. Caramel wafers, mostly.');
       }
       if (c === 'card') {
         await G.say('fergus', 'Get it stamped in four places: the Library, Lecture 1, the Boardroom and the roof.');
@@ -263,7 +263,7 @@
       }
       if (c === 'james') {
         await G.say('player', 'I\'m here to see James Bowden.');
-        await G.say('fergus', 'Dr Bowden? Third floor. He\'s always here. Him and his snacks.');
+        await G.say('fergus', 'Dr Bowden? Third floor. He\'s always here.');
         await G.say('fergus', 'I need to put ye in the visitor book. What brings ye here?');
         var w = await G.choose([
           { text: 'I work in industry, maybe at a bank or a fintech.', value: 'industry' },
@@ -274,7 +274,7 @@
         ], 'Who are you?');
         S.who = w;
         var lines = {
-          industry: ['Industry, eh? Then it\'s the Boardroom ye want. There\'s a founder in there wi\' a list of problems as long as yer arm.', 'And the biscuits are better than in the staff room.'],
+          industry: ['Industry, eh? Then it\'s the Boardroom ye want. There\'s a founder in there wi\' a list of problems as long as yer arm.', 'Mind the coffee machine. It\'s louder than it looks.'],
           policy: ['Policy! The Boardroom\'s where the policy folk end up. Ground floor.', 'He had the Treasury Committee round last year. I made the tea. Nobody mentions that bit.'],
           research: ['A researcher! The Library\'s yer place. Morag keeps every paper he\'s written.', 'And go up on the roof if ye like satellites. He\'s daft about satellites.'],
           student: ['A student! Lecture 1, ground floor. His module posters are on the wall.', 'Mind the third row. It squeaks. And folk lose all sorts down the back of those seats.'],
@@ -320,7 +320,7 @@
       { id: 'lift', name: 'Lift to the third floor', rect: [254, 60, 30, 64], at: [269, 136], face: 'up', highlight: function (S) { return Object.keys(S.stamps).length === 4 && !S.flags.certified; },
         verbs: {
           push: async function (G) { await G.say('narrator', 'Ding. Third floor.'); await G.go('office', 'atrium'); },
-          look: async function (G) { await G.say('player', 'The lift. Only one button works, and it says 3. Somebody has scribbled "SNACKS?" beside it.'); }
+          look: async function (G) { await G.say('player', 'The lift. Only one button works, and it says 3.'); }
         }, labels: { push: 'Take the lift' } },
       { id: 'stairs', name: 'Stairs to the roof', exit: 'roof', entry: 'atrium', rect: [288, 30, 32, 94], at: [296, 140], highlight: function (S) { return S.who === 'research' && S.stamps.library && !S.stamps.roof; } },
       { id: 'plant', name: 'Pot plant', rect: [52, 96, 26, 38], at: [66, 140], face: 'up',
@@ -337,13 +337,11 @@
         verbs: {
           look: async function (G) {
             await G.say('player', 'SNAX. Caramel wafer: 20p. Can of Irn-Bru: £1. Prices last updated around 1987.');
-            await G.say('player', 'There\'s a sticker: "Customer of the month: J. BOWDEN, 3rd floor". It\'s been customer of the month every month since 2019.');
-            await G.say('player', 'The Irn-Bru button is worn completely smooth.');
           },
           use: async function (G) {
             if (G.has('coin')) { await buyWafer(G); return; }
             if (G.has('pound')) { await buyChoc(G); return; }
-            if (G.flag('gotWafer') && G.flag('gotChoc')) { await G.say('player', 'I\'ve had my sugar for the night. James clearly has not.'); return; }
+            if (G.flag('gotWafer') && G.flag('gotChoc')) { await G.say('player', 'Nothing else I need from here.'); return; }
             await G.say('player', 'I have no money. Not even 20p. Maybe someone dropped some change around here.');
           }
         },
@@ -380,7 +378,7 @@
   }
   async function buyChoc(G) {
     G.take('pound'); G.flag('gotChoc', true);
-    await G.say('narrator', 'Clunk. Whirr. The worn-smooth button clicks. A can of Irn-Bru thuds into the tray.');
+    await G.say('narrator', 'Clunk. Whirr. A can of Irn-Bru thuds into the tray.');
     G.give('choc');
     await G.say('player', 'The machine seems surprised someone other than James pressed that button.');
   }
@@ -767,7 +765,7 @@
           await G.say('player', 'A road bike. He cycles to work. In Glasgow. Brave, or he lost a bet.');
         } } },
       { id: 'trainers', name: 'Running trainers', rect: [252, 116, 20, 10], at: [262, 150], face: 'up', hidden: false,
-        verbs: { look: async function (G) { await G.say('player', 'Muddy running trainers. The mud says ambition. The empty wrapper beside them says otherwise.'); } } },
+        verbs: { look: async function (G) { await G.say('player', 'Muddy running trainers. At least someone in this building exercises.'); } } },
       { id: 'books', name: 'Bookshelf', rect: [10, 20, 52, 104], at: [40, 150], face: 'up',
         verbs: { look: async function (G) { await G.say('player', 'Econometrics. Natural language processing. Remote sensing. And "A Field Guide to Seagulls", heavily annotated.'); } } },
       { id: 'tray', name: 'PhD in-tray', rect: [120, 100, 24, 14], at: [132, 152], face: 'up',
@@ -869,7 +867,7 @@
         await G.say('james', 'The posters in Lecture 1 each have a little game. Have a go.');
       }
       if (c === 'hobby') {
-        await G.say('james', 'Running and cycling. Mostly so I can justify the snacks.');
+        await G.say('james', 'Running and cycling. It clears the head.');
       }
       if (c === 'rod') {
         await G.say('james', 'Don\'t knock it. Some of my best regressions were run to "Maggie May".');
@@ -898,7 +896,6 @@
     }[who(S)];
     await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'The plain version of the site', href: '/' }]) });
     if (!G.flag('usbReturned')) await G.say('james', 'Oh, and if you ever get my USB stick back from that seagull, there\'s a thank-you in it.');
-    if (!G.flag('fedJames')) await G.say('james', 'And if you pass the vending machine... no, no, forget I said anything.');
   }
 
   /* ---------- Hints ---------- */
@@ -919,7 +916,7 @@
       return 'James would like his USB stick back. Give it to him, or try it on his computer.';
     }
     if (!S.flags.fedJames) {
-      if (!S.flags.poundFound) return 'Bonus: James asked about snacks. The squeaky third row in Lecture 1 might be hiding some change.';
+      if (!S.flags.poundFound) return 'Bonus: James might appreciate an Irn-Bru. The squeaky third row in Lecture 1 might be hiding some change.';
       if (!S.flags.gotChoc) return 'A pound buys a can of Irn-Bru from the vending machine.';
       return 'Give James the Irn-Bru.';
     }
