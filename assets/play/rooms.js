@@ -24,7 +24,7 @@
       icon: function (g) { A.R(g, C.ink, 1, 5, 14, 7); A.R(g, C.red, 2, 6, 12, 5); A.R(g, C.yellow, 2, 8, 12, 1); A.R(g, C.paper, 5, 6, 6, 2); } },
     choc: { name: 'Chocolate bar', desc: 'A large chocolate bar. Purple wrapper. Dangerously close to a whole day\'s sugar.',
       icon: function (g) { A.R(g, C.ink, 1, 4, 14, 8); A.R(g, C.purpleL, 2, 5, 12, 6); A.R(g, C.paper, 4, 7, 8, 2); A.R(g, '#5a3a22', 12, 5, 2, 6); } },
-    usb: { name: 'USB stick', desc: 'Slightly beaked. A label reads "J.B. DO NOT LOSE".',
+    usb: { name: 'USB stick', desc: 'Slightly beaked. A label reads "J.B. LECTURE SLIDES".',
       icon: function (g) { A.R(g, C.ink, 3, 5, 10, 6); A.R(g, C.tealL, 4, 6, 8, 4); A.R(g, C.greyL, 13, 6, 3, 4); A.R(g, C.paper, 5, 7, 4, 1); } },
     thesis: { name: 'Signed PhD thesis', desc: 'Dr J. Bowden\'s PhD thesis, hardback, signed. Weighs about as much as a small dog. Excellent door stop.',
       icon: function (g) { A.R(g, C.ink, 2, 1, 12, 14); A.R(g, C.navyL, 3, 2, 10, 12); A.R(g, C.yellow, 5, 4, 6, 1); A.R(g, C.yellow, 5, 6, 6, 1); A.R(g, C.paper, 12, 2, 1, 12); } },
@@ -205,7 +205,7 @@
             await G.say('gull', 'SKRA!');
             await G.say('narrator', 'The seagull drops the USB stick, snatches the wafer and swallows it whole, foil and all.');
             G.flag('usbDropped', true); G.give('usb');
-            await G.say('player', '"J.B. DO NOT LOSE". I bet James would like this back.');
+            await G.say('player', '"J.B. LECTURE SLIDES". I bet James would like this back.');
           },
           choc: async function (G) { await G.say('player', 'A whole chocolate bar for a seagull? No. I suspect somebody on the third floor has a prior claim.'); },
           coin: async function (G) { await G.say('player', 'Seagulls don\'t take cash. Strictly a barter economy.'); },
@@ -297,7 +297,7 @@
         await G.say('fergus', lines[0]); await G.say('fergus', lines[1]);
         await G.say('fergus', 'Here\'s yer visitor card.');
         G.give('badge'); G.flag('badgeGiven', true);
-        await G.say('fergus', 'Get it stamped in four places and go see Dr Bowden. He might give ye something. Lord knows what.');
+        await G.say('fergus', 'Get it stamped in four places and go see Dr Bowden. There\'s a certificate in it for ye.');
         await G.say('player', 'Thanks, Fergus.');
         return;
       }
@@ -364,10 +364,8 @@
         useItem: { coin: function (G) { return buyWafer(G); }, pound: function (G) { return buyChoc(G); } } },
       { id: 'ticker', name: 'Stock ticker', rect: [140, 38, 72, 18], at: [176, 140], face: 'up',
         verbs: { read: async function (G) {
-          await G.say('player', '"The Atrium Exchange. All prices entirely fictional." Oh great...');
-          await G.say('player', '...an opportunity to see how my long-term investment in Blockbuster Video is doing.');
-          await G.say('player', 'Down 99.9%. Be kind, rewind.');
-          await G.say('player', 'Glasgow sunshine is down 100%. Umbrellas are up 41.7%. That\'s the most reliable trade in Scotland.');
+          await G.say('player', 'A stock ticker. Oh great...');
+          await G.say('player', '...a chance to see how my long-term investment in Blockbuster Video is doing.');
         } } },
       { id: 'desk', name: 'Reception desk', rect: [150, 100, 52, 26], at: [176, 140], face: 'up',
         verbs: { look: async function (G) { await G.say('player', 'A sign on the desk says "Back in 5 minutes". The sign looks old. Very old.'); } } }
@@ -738,7 +736,7 @@
           } else if (n === 1) {
             await G.say('player', 'He has the thousand-yard stare of a man who has just marked his 80th essay on blockchain.');
           } else if (n === 2) {
-            await G.say('player', 'His eyes keep drifting to my pockets. He\'s checking for snacks. I\'m sure of it.');
+            await G.say('player', 'He keeps glancing at the door, as if expecting someone to arrive with snacks.');
           } else {
             await G.say('player', 'James Bowden, Senior Lecturer in Financial Technology. Mighty academic. Defeater of spreadsheets. Fears only the seagull outside.');
           }
@@ -757,7 +755,7 @@
             if (G.flag('usbReturned')) { await G.say('player', 'collaborate.txt is still open on the screen. Subtle.'); return; }
             await G.say('player', 'The screen says "Training model... 3% complete". I\'m not touching that.');
           },
-          look: async function (G) { await G.say('player', 'A screen full of Python. There\'s a sticky note on it: "Has anyone seen my USB stick? Possibly a seagull."'); }
+          look: async function (G) { await G.say('player', 'A screen full of Python. There\'s a sticky note on it: "Has anyone seen my USB stick with my lecture slides? Possibly a seagull."'); }
         },
         useItem: { usb: function (G) { return usbSecret(G); } } },
       { id: 'awards', name: 'Award shelf', rect: [70, 24, 52, 36], at: [96, 150], face: 'up',
@@ -844,13 +842,13 @@
   async function usbSecret(G) {
     G.take('usb'); G.flag('usbReturned', true);
     await G.say('james', 'My USB stick! Was it the seagull? It was the seagull, wasn\'t it.');
-    await G.say('james', 'Go on, have a look. Nothing too exciting. Well. Mostly nothing too exciting.');
-    await G.card({ kicker: 'USB stick · J.B. DO NOT LOSE', title: 'Contents of the USB stick',
+    await G.say('james', 'That\'s all my lecture slides for tomorrow. You\'ve saved a room full of students from me improvising.');
+    await G.card({ kicker: 'USB stick · J.B. LECTURE SLIDES', title: 'Lecture slides and research notes',
       html: '<ul class="lg-files">' +
         '<li>📄 <strong>slides_FINAL_v7_actually_final_v2.pptx</strong></li>' +
-        '<li>🎵 <strong>kids_party_playlist.m3u</strong>: twelve tracks, eleven of them Rod Stewart</li>' +
+        '<li>📄 <strong>AG952_week3_how_to_fool_a_dictionary.pptx</strong></li>' +
         '<li>📊 <strong>half_marathon_training_plan (aspirational).xlsx</strong></li>' +
-        '<li>📺 <strong>detective_series_to_rewatch.txt</strong>: 214 episodes</li>' +
+        '<li>📚 <strong>reading_list (far too long).docx</strong></li>' +
         '<li>📁 <strong>pipeline (do not open)/</strong>: three folders, labelled "multimodal AI", "explainable AI" and "trade finance". Each has a note: "Going through Strathclyde\'s commercialisation process. More details to follow."</li>' +
         '<li>📝 <strong>collaborate.txt</strong></li></ul>' +
         '<blockquote class="lg-quote">collaborate.txt: Got messy, unstructured data, such as text, audio, images, video or satellite imagery, and a problem in financial services or markets it might help with? Get in touch. Happy to chat, coffee on me (not from the boardroom machine).</blockquote>',
@@ -905,7 +903,7 @@
       }
       if (c === 'rod') {
         await G.say('james', 'Don\'t knock it. Rod is a national treasure. Well, a Scottish-adjacent treasure.');
-        await G.say('james', 'If you want to know a secret, the kids know all the words. I\'m very proud. Their mother is less so.');
+        await G.say('james', 'If you want to know a secret, the kids know all the words. I\'m very proud. The neighbours are less so.');
       }
       if (c === 'card') {
         var miss = [['library', 'the Call Archive in the Library'], ['roof', 'the ground station on the roof'], ['lecture', 'a module poster in Lecture 1'], ['boardroom', 'Dee in the Boardroom']].filter(function (m) { return !S.stamps[m[0]]; }).map(function (m) { return m[1]; });
@@ -934,7 +932,7 @@
       curious: [{ text: 'Interactive explainers', href: '/explore/' }]
     }[who(S)];
     await G.minigame('certificate', { links: path.concat(contactLinks()).concat([{ text: 'The plain version of the site', href: '/' }]) });
-    if (!G.flag('usbReturned')) await G.say('james', 'Oh, and if you ever get my USB stick back from that seagull, there\'s a reward in it. Of sorts.');
+    if (!G.flag('usbReturned')) await G.say('james', 'Oh, and if you ever get my USB stick back from that seagull, there\'s a thank-you in it.');
     if (!G.flag('fedJames')) await G.say('james', 'And if you pass the vending machine... no, no, forget I said anything.');
   }
 
