@@ -149,7 +149,7 @@
     onEnter: async function (G) {
       if (!G.flag('intro')) {
         G.flag('intro', true);
-        await G.say('narrator', 'Glasgow. 11:58 pm. Raining, obviously. Locals call this "quite a nice night".');
+        await G.say('narrator', 'Glasgow. 11:58 pm. Raining, obviously.');
         await G.say('player', 'Right. Somewhere in there is James Bowden\'s work. Research, teaching, the lot.');
         await G.say('player', 'Maybe the porter can let me in. (Click on things. Talk to people.)');
       }
@@ -174,8 +174,7 @@
         } },
       { id: 'lodge', name: 'Porter\'s lodge', rect: [66, 78, 46, 32], at: [90, 146], face: 'up',
         verbs: { look: async function (G) {
-          await G.say('player', 'A kettle, a radio, a visitor book thicker than a phone directory...');
-          await G.say('player', '...and a rubber chicken with a pulley in the middle. I won\'t ask.');
+          await G.say('player', 'A kettle, a radio, and a visitor book thicker than a phone directory.');
         } } },
       { id: 'board', name: 'Noticeboard', rect: [252, 100, 40, 26], at: [272, 142], face: 'up',
         verbs: { read: async function (G) { await noticeboard(G); } } },
@@ -205,7 +204,7 @@
       { id: 'lamp', name: 'Street lamp', rect: [32, 38, 16, 108], at: [52, 150], face: 'left',
         verbs: { look: async function (G) { await G.say('player', 'A street lamp. It hums slightly flat, like a karaoke night on Sauchiehall Street.'); } } },
       { id: 'road', name: 'The road', rect: [0, 170, 320, 10], hidden: true,
-        verbs: { look: async function (G) { await G.say('player', 'Wet tarmac reflecting the lights. No buses. Then three at once, probably.'); } } }
+        verbs: { look: async function (G) { await G.say('player', 'No buses. Then three at once, probably.'); } } }
     ],
     anim: function (g, t) {
       if (Math.floor(t / 97) % 53 === 0) { A.R(g, 'rgba(0,0,0,0.4)', 18, 30, 44, 40); }
@@ -220,7 +219,6 @@
     var c = await G.choose([
       { text: 'Give me that USB stick.', value: 'ask' },
       { text: 'Look behind you, a three-headed monkey!', value: 'monkey', seen: 'g-monkey' },
-      { text: 'Lovely weather for it.', value: 'weather', seen: 'g-weather' },
       { text: 'Never mind.', value: 'bye' }
     ], 'Talk to the seagull');
     if (c === 'ask') { await G.say('gull', 'SKRAAAAA.'); await G.say('player', 'I\'ll take that as a no. It looks like it wants paying in snacks.'); }
@@ -229,7 +227,6 @@
       await G.say('gull', '...');
       await G.say('player', 'It didn\'t even blink. Worth a try. Works on pirates, apparently.');
     }
-    if (c === 'weather') { await G.say('player', 'Lovely weather for it.'); await G.say('gull', 'SKRA.'); await G.say('player', 'Fair. It\'s lived here longer than me.'); }
   }
 
   async function fergusTalk(G) {
@@ -250,11 +247,10 @@
       ]);
       if (c === 'bye') { await G.say('fergus', 'Mind how ye go.'); return; }
       if (c === 'place') { await G.say('player', 'What is this place?'); await G.say('fergus', 'The Business School. By day: lectures, research, meetings wi\' banks.'); await G.say('fergus', 'By night: me, the seagull, and whatever Dr Bowden\'s up to on the third floor.'); }
-      if (c === 'hat') { await G.say('player', 'Nice hat.'); await G.say('fergus', 'Thank ye. Waterproof. Ye don\'t last long in this job without one.'); }
+      if (c === 'hat') { await G.say('player', 'Nice hat.'); await G.say('fergus', 'Thank ye. Regulation issue. Like most things round here.'); }
       if (c === 'rain') {
         await G.say('player', 'Will it ever stop raining?');
         await G.say('fergus', 'Old Glasgow rule: if ye can see the hills, it\'s about to rain. If ye cannae see them, it\'s already raining.');
-        await G.say('fergus', 'We had a dry day in June once. Folk still talk about it.');
       }
       if (c === 'gull') {
         await G.say('player', 'What\'s the story with the seagull outside?');
@@ -523,9 +519,9 @@
       { id: 'moon', name: 'The moon', rect: [260, 12, 20, 20],
         verbs: { look: async function (G) { await G.say('player', 'The moon. Not yet the subject of any of his papers. Give it time. The "Other" shelf has room.'); } } },
       { id: 'city', name: 'Glasgow skyline', rect: [60, 44, 180, 36], hidden: true,
-        verbs: { look: async function (G) { await G.say('player', 'Glasgow at night. You can see the cathedral spire from here. And a rain cloud, queueing patiently.'); } } },
+        verbs: { look: async function (G) { await G.say('player', 'Glasgow at night. You can see the cathedral spire from here.'); } } },
       { id: 'wind', name: 'Weather station', rect: [140, 80, 22, 54], at: [160, 146], face: 'up',
-        verbs: { look: async function (G) { await G.say('player', 'An anemometer. Current reading: baltic. Forecast: rain, with outbreaks of rain.'); } } }
+        verbs: { look: async function (G) { await G.say('player', 'An anemometer. Current reading: baltic.'); } } }
     ],
     anim: function (g, t) {
       var p = (t % 9000) / 9000;
@@ -765,7 +761,7 @@
             links: [{ text: 'Knowledge exchange and awards', href: '/knowledge-exchange/#awards' }] });
         } } },
       { id: 'photo', name: 'Satellite photo', rect: [124, 22, 34, 50], at: [140, 150], face: 'up',
-        verbs: { look: async function (G) { await G.say('player', 'A framed satellite image of the River Clyde. Even from space, it looks like it\'s raining.'); } } },
+        verbs: { look: async function (G) { await G.say('player', 'A framed satellite image of the River Clyde. If you squint, you can see the seagull.'); } } },
       { id: 'bike', name: 'Road bike', rect: [64, 94, 52, 30], at: [90, 150], face: 'up',
         verbs: { look: async function (G) {
           await G.say('player', 'A road bike. He cycles to work. In Glasgow. Brave, or he lost a bet.');
