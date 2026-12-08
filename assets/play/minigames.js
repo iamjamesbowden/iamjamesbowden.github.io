@@ -1,4 +1,4 @@
-/* The Midnight Ledger: mini-games.
+/* Out of Office Hours: mini-games.
    Each game builds itself inside the modal, calls close({ win: true|false }) when finished,
    and returns a cleanup function. All of them work with a keyboard. */
 (function () {
@@ -36,7 +36,7 @@
       { text: 'There is no change to our dividend policy.', cue: 'shake',
         explain: 'The nervous voice wobbled. Pitch jitter and a quieter, shakier delivery are the kind of cues a voice model can pick up.' }
     ];
-    var round = 0, score = 0, raf = 0, actx = null, playing = false;
+    var round = 0, score = 0, raf = 0, actx = null, playing = false, answered = -1;
     var nervousSide;
 
     function build(cue, nervous) {
@@ -143,6 +143,7 @@
       })();
     }
     function answer(side) {
+      if (answered === round) return; answered = round;
       cancelAnimationFrame(raf);
       var ok = side === nervousSide;
       if (ok) score++;
@@ -154,66 +155,73 @@
       root.appendChild(el('p', null, G.esc(ROUNDS[round].explain)));
       var foot = el('p', 'lg-card-foot');
       var next = btn(round < 2 ? 'Next recording' : 'See how you did');
-      next.addEventListener('click', function () { round++; if (round < 3) render(); else done(); });
+      next.addEventListener('click', function () { if (next.disabled) return; next.disabled = true; round++; if (round < ROUNDS.length) render(); else done(); });
       foot.appendChild(next); root.appendChild(foot);
       h.focus({ preventScroll: true });
     }
     function done() {
       var win = score >= 2;
-      finish(G, root, close, win, 'You spotted ' + score + ' of 3 nervous voices',
+      finish(G, root, close, win, 'You spotted ' + score + ' of ' + ROUNDS.length + ' nervous voices',
         '<p>A transcript treats all three pairs as identical. The voice does not. That is the idea behind <strong>multimodal</strong> sentiment analysis: combine what managers say with how they say it, so that pitch, tone and hesitancy can be measured alongside the words.</p>' +
-        '<p>Todd, Bowden, Cummins and Su (2025) built a multimodal sentiment classifier for financial decision making, published in the <cite>International Review of Financial Analysis</cite>. The work is now being developed for commercial use.</p>' +
+        '<p>Todd, Bowden, Cummins and Su (2025) built a multimodal sentiment classifier for financial decision making, published in the <cite>International Review of Financial Analysis</cite>.</p>' +
+        '<p>Want to hear what a machine makes of <em>your</em> voice? Try the microphone on the gramophone.</p>' +
         '<p class="lg-small">These recordings are synthesised for the game. Real earnings calls are messier, which is why the models are interesting.</p>' + (win ? '' : '<p>Two out of three wins the stamp. Have another listen.</p>'),
-        [{ text: 'Read the paper (IRFA, 2025)', href: 'https://doi.org/10.1016/j.irfa.2025.104322' }, { text: 'Text and voice research', href: '/research/' }, { text: 'Commercialisation', href: '/knowledge-exchange/#commercialisation' }]);
+        [{ text: 'Read the paper (IRFA, 2025)', href: 'https://doi.org/10.1016/j.irfa.2025.104322' }, { text: 'Applied multimodal AI research', href: '/research/' }, { text: 'Watch the Pitch Perfect? talk', href: '/talks/pitch-perfect/' }]);
     }
     render();
     return function () { cancelAnimationFrame(raf); if (actx && actx.close) actx.close(); };
   };
 
   /* =========================================================
-     2. Plume patrol (Roof): satellites versus greenwashing
+     2. Plume patrol (Roof): who is still polluting, and who owns them?
      ========================================================= */
   games.plume = function (root, close, G) {
-    var MW = 320, MH = 200, SCANS = 6, R = 40;
+    var MW = 320, MH = 200, SCANS = 6, R = 40, NPRIV = 6, NPUB = 8;
     var plats = [], scans = [], scansLeft = SCANS, raf = 0, ended = false, wind = { x: 1, y: -0.35 };
-    /* coast: a jagged line on the left */
     var coast = []; (function () { var x = 46; for (var y = 0; y <= MH; y += 4) { x += (Math.random() - 0.5) * 6; x = Math.max(30, Math.min(64, x)); coast.push(x); } })();
     var names = 'ALBA BRAE CLAIR DUNLIN EIDER FULMAR GANNET HERON ISLAY JURA KITTI LOMOND MAGNUS NESS'.split(' ');
     (function place() {
       var tries = 0;
-      while (plats.length < 14 && tries++ < 2000) {
+      while (plats.length < NPRIV + NPUB && tries++ < 3000) {
         var p = { x: 90 + Math.random() * 215, y: 16 + Math.random() * 170 };
         if (plats.every(function (q) { return Math.hypot(q.x - p.x, q.y - p.y) > 26; })) plats.push(p);
       }
-      var dirty = shuffle(plats.map(function (_, i) { return i; })).slice(0, 4);
-      plats.forEach(function (p, i) { p.name = names[i]; p.dirty = dirty.indexOf(i) >= 0; p.flag = false; p.seen = false; });
+      var idx = shuffle(plats.map(function (_, i) { return i; }));
+      var priv = idx.slice(0, NPRIV), pub = idx.slice(NPRIV);
+      /* as in the research: privately owned platforms are the bigger emitters */
+      var dirty = shuffle(priv).slice(0, 3).concat(shuffle(pub).slice(0, 1));
+      plats.forEach(function (p, i) { p.name = names[i]; p.priv = priv.indexOf(i) >= 0; p.dirty = dirty.indexOf(i) >= 0; p.flag = false; p.seen = false; });
     })();
 
     root.innerHTML = '';
     root.appendChild(el('p', 'lg-kicker', 'Ground station · Plume patrol'));
-    var h = el('h2', null, 'Catch the greenwasher'); root.appendChild(h);
-    root.appendChild(el('p', null, '<strong>NorthStar Offshore</strong> (a made-up company) says: <em>“All 14 of our North Sea platforms have ended routine flaring.”</em> Four of them have not. Use satellite passes to look for nitrogen dioxide plumes, then flag the platforms that are still polluting.'));
-    var stat = el('p', 'lg-plume-stat'); root.appendChild(stat);
+    var h = el('h2', null, 'Plume patrol: who is still flaring?'); root.appendChild(h);
+    root.appendChild(el('p', null, 'Every operator in this patch of the North Sea says its platforms have stopped routine flaring. The regulator has a tip-off that <strong>four platforms are still polluting</strong>. Some platforms are owned by <strong style="color:#ffa766">privately-owned companies</strong>, others by <strong style="color:#9cc8ff">publicly-listed companies</strong>.'));
+    root.appendChild(el('ol', 'lg-howto', '<p class="lg-howto-h">How to play</p>' +
+      '<li><strong>Click or tap open sea</strong> to send a satellite pass. It reveals any nitrogen dioxide plumes inside the circle. You have ' + SCANS + ' passes.</li>' +
+      '<li><strong>Click or tap a platform</strong> to flag it as polluting. Do it again to remove the flag. Plumes drift downwind, so look upwind of a plume for its source.</li>' +
+      '<li>When you have flagged four, press <strong>Submit report</strong>. Catch at least three, with no more than one false alarm.</li>'));
+    root.appendChild(el('p', 'lg-legend', '<span><i style="background:#e8742c"></i>Privately owned</span><span><i style="background:#4f8fd6"></i>Publicly listed</span><span><i style="background:#ff5a3c"></i>Plume</span><span><i style="background:#ff4040"></i>Your flag</span>'));
+    var stat = el('p', 'lg-plume-stat'); stat.setAttribute('aria-live', 'polite'); root.appendChild(stat);
     var cv = el('canvas', 'lg-seamap'); cv.width = MW; cv.height = MH; cv.tabIndex = 0;
     cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map of the North Sea with 14 platforms. Use the platform buttons below if you are using a keyboard.');
     root.appendChild(cv);
-    root.appendChild(el('p', 'lg-small', 'Click open sea to <strong>scan</strong> (a circle around where you click). Click a platform to <strong>flag</strong> or unflag it. Plumes drift with the wind.'));
     var det = el('details', 'lg-kbd'); det.appendChild(el('summary', null, 'Keyboard and screen reader controls'));
     var list = el('ul', 'lg-plat-list'); det.appendChild(list); root.appendChild(det);
     var foot = el('p', 'lg-card-foot'); var sub = btn('Submit report to the regulator'); foot.appendChild(sub); root.appendChild(foot);
 
     function status() {
       var flagged = plats.filter(function (p) { return p.flag; }).length;
-      stat.textContent = 'Satellite passes left: ' + scansLeft + ' of ' + SCANS + ' · Platforms flagged: ' + flagged;
+      stat.textContent = 'Satellite passes left: ' + scansLeft + ' of ' + SCANS + ' · Platforms flagged: ' + flagged + ' of 4';
     }
     function buildList() {
       list.innerHTML = '';
       plats.forEach(function (p, i) {
         var li = el('li');
-        var info = el('span', null, p.name + ': ' + (p.seen ? (p.dirty ? 'plume seen' : 'looks clean') : 'not scanned'));
+        var info = el('span', null, p.name + ' (' + (p.priv ? 'private' : 'listed') + '): ' + (p.seen || ended ? (p.dirty ? 'plume seen' : 'looks clean') : 'not scanned'));
         var s = btn('Scan here', 'lg-btn-ghost lg-btn-s'); s.disabled = scansLeft <= 0 || ended;
         var f = btn(p.flag ? 'Unflag' : 'Flag', 'lg-btn-s'); f.setAttribute('aria-pressed', p.flag ? 'true' : 'false'); f.disabled = ended;
-        s.addEventListener('click', function () { scan(p.x + 4, p.y - 4); buildList(); });
+        s.addEventListener('click', function () { scan(p.x - 6, p.y + 2); buildList(); });
         f.addEventListener('click', function () { p.flag = !p.flag; G.sfx('blip'); status(); buildList(); list.querySelectorAll('li')[i].querySelectorAll('button')[1].focus(); });
         li.appendChild(info); li.appendChild(s); li.appendChild(f); list.appendChild(li);
       });
@@ -228,7 +236,7 @@
     cv.addEventListener('pointerdown', function (ev) {
       if (ended) return;
       var r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * MW, y = (ev.clientY - r.top) / r.height * MH;
-      var hit = plats.filter(function (p) { return Math.hypot(p.x - x, p.y - y) < 9; })[0];
+      var hit = plats.filter(function (p) { return Math.hypot(p.x - x, p.y - y) < 10; })[0];
       if (hit) { hit.flag = !hit.flag; G.sfx('blip'); status(); buildList(); return; }
       if (x < 70) return;
       scan(x, y); buildList();
@@ -240,20 +248,17 @@
       g.imageSmoothingEnabled = false;
       A.R(g, '#123a5a', 0, 0, MW, MH);
       A.D4(g, '#174a70', 0, 0, MW, MH);
-      /* waves */
       g.fillStyle = '#2a6390';
       for (var w = 0; w < 30; w++) { var wx = (w * 53 + t / 80) % MW, wy = (w * 37) % MH; g.fillRect(wx | 0, wy, 3, 1); }
-      /* coast */
       for (var k = 0; k < coast.length; k++) { A.R(g, '#3f6b3a', 0, k * 4, coast[k], 4); A.R(g, '#c8b47a', coast[k] - 2, k * 4, 2, 4); }
       A.Text(g, '#d9e8c9', 'SCOTLAND', 4, 60);
-      /* scan circles */
+      if (!scans.length && !ended) { A.Text(g, 'rgba(255,240,190,' + (0.55 + 0.45 * Math.sin(t / 300)) + ')', 'CLICK THE SEA TO SCAN', 140, 6); }
       scans.forEach(function (s) {
         var age = (t - s.t) / 600;
         g.fillStyle = 'rgba(89,240,200,0.10)';
         for (var yy = -R; yy <= R; yy++) { var ww = Math.sqrt(R * R - yy * yy); g.fillRect(s.x - ww, s.y + yy, ww * 2, 1); }
-        if (age < 1) { g.strokeStyle = 'rgba(89,240,200,' + (1 - age) + ')'; g.beginPath(); g.arc(s.x, s.y, R * age, 0, 6.28); g.stroke(); }
+        if (age > 0 && age < 1) { g.strokeStyle = 'rgba(89,240,200,' + (1 - age) + ')'; g.beginPath(); g.arc(s.x, s.y, R * age, 0, 6.28); g.stroke(); }
       });
-      /* plumes, visible where scanned (or everywhere after the report) */
       plats.forEach(function (p) {
         if (!p.dirty) return;
         for (var i = 0; i < 70; i++) {
@@ -268,15 +273,14 @@
           g.fillRect(px | 0, py | 0, sz, sz);
         }
       });
-      /* platforms */
       plats.forEach(function (p) {
-        A.R(g, C.ink, p.x - 3, p.y - 3, 7, 7); A.R(g, C.greyL, p.x - 2, p.y - 2, 5, 5); A.R(g, C.greyD, p.x, p.y - 6, 1, 4);
-        if (p.seen && !p.dirty && !ended) A.P(g, '#7dff9a', p.x + 4, p.y - 4);
-        if (p.flag) { A.R(g, C.ink, p.x + 3, p.y - 12, 1, 9); A.R(g, '#ff4040', p.x + 4, p.y - 12, 5, 4); }
+        var top = p.priv ? '#e8742c' : '#4f8fd6';
+        A.R(g, C.ink, p.x - 4, p.y - 4, 9, 9); A.R(g, top, p.x - 3, p.y - 3, 7, 7); A.R(g, C.greyL, p.x - 1, p.y - 1, 3, 3); A.R(g, C.greyD, p.x, p.y - 7, 1, 4);
+        if (p.seen && !p.dirty && !ended) A.P(g, '#7dff9a', p.x + 5, p.y - 5);
+        if (p.flag) { A.R(g, C.ink, p.x + 4, p.y - 13, 1, 10); A.R(g, '#ff4040', p.x + 5, p.y - 13, 5, 4); }
         if (ended) { g.strokeStyle = p.dirty ? '#ff4040' : '#7dff9a'; g.strokeRect(p.x - 6.5, p.y - 6.5, 13, 13); }
-        A.Text(g, 'rgba(244,246,243,0.75)', p.name.slice(0, 3), p.x - 5, p.y + 6);
+        A.Text(g, 'rgba(244,246,243,0.8)', p.name.slice(0, 3), p.x - 5, p.y + 6);
       });
-      /* wind arrow */
       A.Text(g, C.paper, 'WIND', 270, 186); A.Line(g, C.paper, 290, 190, 304, 185); A.P(g, C.paper, 303, 187); A.P(g, C.paper, 302, 184);
       raf = requestAnimationFrame(draw);
     }
@@ -288,16 +292,20 @@
       var win = caught >= 3 && wrong <= 1;
       G.sfx(win ? 'stamp' : 'nope');
       status(); buildList();
+      var dp = plats.filter(function (p) { return p.priv && p.dirty; }).length, dl = plats.filter(function (p) { return !p.priv && p.dirty; }).length;
       var res = el('div', 'lg-plume-res');
-      res.innerHTML = '<h3>' + (win ? 'Report accepted.' : 'The regulator wants more evidence.') + '</h3><p>You caught <strong>' + caught + ' of 4</strong> polluting platforms' + (wrong ? ' and wrongly flagged ' + wrong + ' clean one' + (wrong > 1 ? 's' : '') : '') + '. The map now shows the truth: red boxes were still flaring.</p>';
+      res.innerHTML = '<h3>' + (win ? 'Report accepted.' : 'The regulator wants more evidence.') + '</h3><p>You caught <strong>' + caught + ' of 4</strong> polluting platforms' + (wrong ? ' and wrongly flagged ' + wrong + ' clean one' + (wrong > 1 ? 's' : '') : '') + '. Red boxes were still flaring.</p>' +
+        '<p><strong>Now look at who owns them:</strong></p><table class="lg-tally"><tr><th>Owner</th><th>Still flaring</th><th></th></tr>' +
+        '<tr><td>Privately owned</td><td>' + dp + ' of ' + NPRIV + '</td><td><span class="lg-bar lg-bar-red" style="width:' + (dp / NPRIV * 8) + 'rem"></span></td></tr>' +
+        '<tr><td>Publicly listed</td><td>' + dl + ' of ' + NPUB + '</td><td><span class="lg-bar" style="width:' + Math.max(0.2, dl / NPUB * 8) + 'rem"></span></td></tr></table>';
       foot.innerHTML = '';
-      var b = btn('What is this based on?');
+      var b = btn('What did the real research find?');
       b.addEventListener('click', function () {
         cancelAnimationFrame(raf);
-        finish(G, root, close, win, win ? 'Greenwasher caught from orbit' : 'The plumes got away this time',
-          '<p>This is a toy, but the idea is real. Satellites measure nitrogen dioxide in the air, and a plume drifting downwind from an offshore platform is hard to explain away.</p>' +
-          '<p>One Financial Regulation Innovation Lab study tracked <strong>seven years of nitrogen dioxide readings over more than 200 platforms</strong> in UK North Sea waters. With Callala Ltd and UK Space Agency funding, the team is developing PEEPS, a satellite-based environmental performance rating for offshore assets.</p>' +
-          '<p>For investors and regulators it means checking what firms claim against what can be seen from space.</p>' + (win ? '' : '<p>Catch at least three of the four, with no more than one false alarm, to win the stamp.</p>'),
+        finish(G, root, close, win, win ? 'Polluters caught from orbit' : 'The plumes got away this time',
+          '<p>The game is a toy, but the pattern is real. James and colleagues tracked <strong>seven years of satellite nitrogen dioxide readings over more than 200 platforms</strong> in UK North Sea waters.</p>' +
+          '<p>The finding: <strong>platforms run by privately-owned firms emitted more than those run by publicly-listed firms.</strong> One plausible reason is scrutiny. Listed companies answer to shareholders, analysts and disclosure rules. Private owners face far less of that, so their environmental performance is harder to see from the outside.</p>' +
+          '<p>That is where satellites come in. They do not care who owns the platform. For investors, insurers and regulators, it means checking claims against what can be seen from space. With Callala Ltd and UK Space Agency funding, this is being developed into a satellite-based environmental rating for offshore assets.</p>' + (win ? '' : '<p>Catch at least three of the four, with no more than one false alarm, to win the stamp. Tip: start with the privately-owned platforms.</p>'),
           [{ text: 'Earth observation research', href: '/research/' }, { text: 'A taxonomy of earth observation data for sustainable finance (2024)', href: 'https://strathprints.strath.ac.uk/87684/' }, { text: 'Industry partnerships', href: '/knowledge-exchange/#partnerships' }]);
       });
       foot.appendChild(b);
@@ -455,7 +463,7 @@
     var Q = 'Sales did not improve and we were not able to achieve our strong targets.';
     function stage1() {
       root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', 'AG952 / AG983 taster · Part 1 of 2'));
+      root.appendChild(el('p', 'lg-kicker', 'AG952 / AG983 taster · Part 1 of 3'));
       var h = el('h2', null, 'Fool the dictionary'); root.appendChild(h);
       root.appendChild(el('p', null, 'A dictionary model scores text by counting words from lists: positive words, negative words. No understanding, just counting. How does it score this sentence from an earnings call?'));
       root.appendChild(el('blockquote', 'lg-quote', '“' + G.esc(Q) + '”'));
@@ -472,7 +480,7 @@
       var ok = guess === r.verdict;
       G.sfx(ok ? 'pickup' : 'nope');
       root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', 'Part 1 of 2'));
+      root.appendChild(el('p', 'lg-kicker', 'Part 1 of 3'));
       var h = el('h2', null, ok ? 'Right: the dictionary says Upbeat' : 'Surprise: the dictionary says Upbeat'); root.appendChild(h);
       root.appendChild(el('blockquote', 'lg-quote lg-hl', hl(G, r)));
       root.appendChild(el('p', null, 'It counts <mark class="lg-w-pos">improve</mark>, <mark class="lg-w-pos">able</mark>, <mark class="lg-w-pos">achieve</mark> and <mark class="lg-w-pos">strong</mark> as positive and ignores the <mark class="lg-w-not">not</mark>s. Terrible news, upbeat score.'));
@@ -482,7 +490,7 @@
     }
     function stage2() {
       root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', 'Part 2 of 2'));
+      root.appendChild(el('p', 'lg-kicker', 'Part 2 of 3'));
       var h = el('h2', null, 'Write bad news that scores as good news'); root.appendChild(h);
       root.appendChild(el('p', null, 'Write a sentence a finance director might say that is clearly <strong>bad news</strong>, but that the dictionary scores as <strong>Upbeat</strong>.'));
       var lab = el('label', 'lg-label', 'Your sentence'); lab.setAttribute('for', 'lg-dict-in');
@@ -500,10 +508,7 @@
         var r = dscore(ta.value);
         if (r.verdict === 'Upbeat' && r.trick) {
           G.sfx('stamp');
-          finish(G, root, close, true, 'Fooled it',
-            '<blockquote class="lg-quote lg-hl">' + hl(G, r) + '</blockquote><p>The dictionary scored your bad news as upbeat because it does not understand negation. Loughran and McDonald\'s finance dictionary was a big step up from general word lists, and researchers add rules for negation, but the deeper fix is models that read context.</p>' +
-            '<p>AG952 and AG983 go from word lists through topic models and document similarity to transformer models, applied to real corporate disclosures such as the risk factors in 10-K filings.</p>',
-            [{ text: 'The full AG952 / AG983 taster: more ways to fool it', href: '/teaching/ag952/' }, { text: 'Text-based sentiment analysis in finance: the literature review', href: 'https://pureportal.strath.ac.uk/en/publications/text-based-sentiment-analysis-in-finance-synthesising-the-existin/' }]);
+          stage3(r);
         } else if (r.verdict === 'Upbeat') {
           live.insertAdjacentHTML('beforeend', '<p class="lg-feedback">Upbeat, yes, but is that actually bad news? Use a "not" or "never" to turn a positive word into bad news.</p>');
           G.sfx('nope');
@@ -514,6 +519,49 @@
       });
       ta.focus();
     }
+    function stage3(mine) {
+      var S3 = 'Crude prices rose, so the board approved the capital cost and a tax liability for the vice president\'s division.';
+      var GEN = { crude: 1, cost: 1, tax: 1, liability: 1, vice: 1 }, NOWORDS = {};
+      var VIEWS = {
+        gen: { name: 'General-purpose dictionary', verdict: 'Gloomy', why: 'A general word list, built for everyday English, flags <mark class="lg-w-neg">crude</mark>, <mark class="lg-w-neg">cost</mark>, <mark class="lg-w-neg">tax</mark>, <mark class="lg-w-neg">liability</mark> and <mark class="lg-w-neg">vice</mark> as negative. In finance they are just ordinary words. This is <strong>polysemy</strong>: one word, several meanings. Loughran and McDonald (2011) found that almost three-quarters of the negative words counted in 10-K filings by a widely used general dictionary are not usually negative in a financial context, which is why they built a finance-specific list.' },
+        fin: { name: 'Finance dictionary (Loughran and McDonald style)', verdict: 'Neutral', why: 'A finance-specific dictionary knows that crude oil, capital costs and tax liabilities are business as usual, so it calls this neutral. Better. But it still counts words one at a time, so it still falls for "not strong", as you just proved.' },
+        tr: { name: 'Transformer model', verdict: 'Neutral (and it gets your sentence right too)', why: 'Transformer models, such as BERT and finance-specific versions like FinBERT, read every word in the context of every other word. They can tell crude oil from crude behaviour, and they understand "not strong". On financial text they are far more accurate than word lists. <strong>The catch is explainability.</strong> With hundreds of millions of parameters, it is hard to say why the model gave a score, which matters a lot to a compliance team or a regulator. The shading shows the kind of explanation researchers are working on: which words the model leaned on. (Here it is illustrative.)' }
+      };
+      var weights = { crude: 0.55, prices: 0.4, rose: 0.7, approved: 0.5, capital: 0.25, cost: 0.3, tax: 0.2, liability: 0.35, vice: 0.1 };
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Part 3 of 3'));
+      var h = el('h2', null, 'Fooled it. Now meet polysemy, and the transformer'); root.appendChild(h);
+      root.appendChild(el('blockquote', 'lg-quote lg-hl', hl(G, mine)));
+      root.appendChild(el('p', null, 'Your sentence beat the dictionary on <strong>negation</strong>. Word lists have a second blind spot. Here is a perfectly dull sentence from an annual report. Switch between three ways of reading it.'));
+      var row = el('p', 'lg-row'), out = el('div'); out.setAttribute('aria-live', 'polite');
+      function show(k) {
+        var v = VIEWS[k];
+        var words = S3.split(/([A-Za-z']+)/).map(function (t, i) {
+          if (i % 2 === 0) return G.esc(t);
+          var w = t.toLowerCase().replace(/'s$/, '');
+          if (k === 'gen' && GEN[w]) return '<mark class="lg-w-neg">' + G.esc(t) + '</mark>';
+          if (k === 'tr' && weights[w]) return '<span style="background:rgba(89,240,200,' + weights[w] + ');color:#10162e;padding:0 2px">' + G.esc(t) + '</span>';
+          return G.esc(t);
+        }).join('');
+        out.innerHTML = '<blockquote class="lg-quote">' + words + '</blockquote><p class="lg-meter"><span>' + G.esc(v.name) + ':</span> <strong>' + G.esc(v.verdict) + '</strong></p><p>' + v.why + '</p>';
+        row.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k ? 'true' : 'false'); b.classList.toggle('lg-btn-ghost', b.dataset.k !== k); });
+      }
+      [['gen', 'General dictionary'], ['fin', 'Finance dictionary'], ['tr', 'Transformer']].forEach(function (o) {
+        var b = btn(o[1], 'lg-btn-ghost'); b.dataset.k = o[0]; row.appendChild(b);
+        b.addEventListener('click', function () { show(o[0]); });
+      });
+      root.appendChild(row); root.appendChild(out);
+      root.appendChild(el('p', 'lg-small', 'James\'s current work develops ways to explain what finance-specific transformer models are doing, so their accuracy does not have to come at the cost of transparency.'));
+      var f = el('p', 'lg-card-foot'); var b = btn('Finish'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', function () {
+        finish(G, root, close, true, 'Dictionary fooled, polysemy spotted',
+          '<p>Word lists are fast, cheap and transparent, but they miss negation and polysemy. Transformer models read context and are far more accurate, but they are much harder to explain. Making them explainable is an active research area, and part of James\'s current work.</p>' +
+          '<p>AG952 and AG983 take you along the same path: from word lists, through topic models and document similarity, to transformer models, applied to real corporate disclosures such as the risk factors in 10-K filings.</p>',
+          [{ text: 'The full AG952 / AG983 taster: more ways to fool it', href: '/teaching/ag952/' }, { text: 'Text-based sentiment analysis in finance: the literature review', href: 'https://pureportal.strath.ac.uk/en/publications/text-based-sentiment-analysis-in-finance-synthesising-the-existin/' }]);
+      });
+      show('gen');
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
     stage1();
     return null;
   };
@@ -521,36 +569,41 @@
   /* =========================================================
      6. Dee's sticky notes (Boardroom): match problem to research
      ========================================================= */
+  /* =========================================================
+     6. Dee's problems (Boardroom): match problem to expertise
+     ========================================================= */
   games.matcher = function (root, close, G) {
     var STRANDS = {
       ai: 'Responsible AI in financial services',
       space: 'Earth observation and spatial finance',
-      text: 'Financial text and voice',
+      multi: 'Applied multimodal AI',
       open: 'Fintech adoption and open finance',
-      markets: 'Markets and corporate reporting'
+      nature: 'Natural capital (the Nature Broking KTP)'
     };
     var NOTES = [
-      { q: 'Our lending model has to treat every customer fairly, and we need to explain its decisions to the regulator.', a: 'ai',
-        why: 'Fairness and discrimination in lending, and explainable AI for risk and compliance, are core FRIL work. There are white papers on both.', href: '/publications/#reports', ht: 'FRIL white papers' },
-      { q: 'Investors want independent proof that our offshore assets are as clean as we say.', a: 'space',
-        why: 'Satellite data can check environmental claims from orbit. The PEEPS rating for offshore assets is being built with Callala Ltd.', href: '/research/', ht: 'Earth observation research' },
-      { q: 'We want to analyse thousands of earnings calls, and hear how management sound, not just read the transcripts.', a: 'text',
-        why: 'Multimodal sentiment analysis combines the transcript with the audio. It is one of three projects in commercialisation.', href: '/knowledge-exchange/#commercialisation', ht: 'Commercialisation' },
+      { q: 'Our lending model has to treat every customer fairly, and we need to explain its decisions to the regulator. Help!', a: 'ai',
+        why: 'Fairness in lending models and explainable AI for risk and compliance are both on the Responsible AI shelf, with white papers on each.', href: '/publications/#reports', ht: 'White papers' },
+      { q: 'Investors want independent proof that our offshore assets are as clean as we say they are.', a: 'space',
+        why: 'Satellite data can check environmental claims from orbit. Work with Callala Ltd, funded by the UK Space Agency, is building a satellite-based rating for offshore assets.', href: '/knowledge-exchange/#partnerships', ht: 'Industry partnerships' },
+      { q: 'We have thousands of hours of earnings calls, investor videos and presentations. Is there a signal in how management come across, not just what they say?', a: 'multi',
+        why: 'That is multimodal analysis of financial content: combining the words with audio, images and video. The Pitch Perfect? talk gives a flavour.', href: '/talks/pitch-perfect/', ht: 'Watch the Pitch Perfect? talk' },
       { q: 'Will our customers actually share their bank data with us through open banking?', a: 'open',
-        why: 'The "Who shares?" paper found risk aversion, more than credit quality, holds people back. Reassurance beats better rates.', href: '/explore/who-shares/', ht: 'Who lets the lender in? (explainer)' }
+        why: 'The "Who shares?" paper found risk aversion, more than credit quality, holds people back. Reassurance beats better rates.', href: '/explore/who-shares/', ht: 'Who lets the lender in? (explainer)' },
+      { q: 'We want proper financial risk models for nature and biodiversity projects, but it is a brand new market.', a: 'nature',
+        why: 'That is the current Knowledge Transfer Partnership with Nature Broking (Innovate UK, 2026 to 2028): financial modelling, risk and scenario analysis and AI for the natural capital market.', href: '/knowledge-exchange/#partnerships', ht: 'About the KTP' }
     ];
-    var i = 0, score = 0, results = [];
+    var i = 0, score = 0;
     function render() {
       var n = NOTES[i];
       var opts = shuffle([n.a].concat(shuffle(Object.keys(STRANDS).filter(function (k) { return k !== n.a; })).slice(0, 2)));
       root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', 'Dee\'s sticky notes · ' + (i + 1) + ' of ' + NOTES.length));
-      var h = el('h2', null, 'Which research can help?'); root.appendChild(h);
+      root.appendChild(el('p', 'lg-kicker', 'Dee\'s problems · ' + (i + 1) + ' of ' + NOTES.length));
+      var h = el('h2', null, 'Which expertise can help?'); root.appendChild(h);
       root.appendChild(el('blockquote', 'lg-sticky', G.esc(n.q)));
-      var row = el('div', 'lg-opts');
+      var row = el('div', 'lg-opts'), picked = false;
       opts.forEach(function (k) {
         var b = btn(STRANDS[k], 'lg-btn-ghost lg-btn-wide'); row.appendChild(b);
-        b.addEventListener('click', function () { answer(k); });
+        b.addEventListener('click', function () { if (picked) return; picked = true; answer(k); });
       });
       root.appendChild(row);
       h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
@@ -558,23 +611,385 @@
     function answer(k) {
       var n = NOTES[i], ok = k === n.a;
       if (ok) score++;
-      results.push({ n: n, ok: ok });
       G.sfx(ok ? 'pickup' : 'nope');
       root.innerHTML = '';
-      root.appendChild(el('p', 'lg-kicker', (i + 1) + ' of ' + NOTES.length));
+      root.appendChild(el('p', 'lg-kicker', 'Dee\'s problems · ' + (i + 1) + ' of ' + NOTES.length));
       var h = el('h2', null, ok ? 'Yes: ' + STRANDS[n.a] : 'Better fit: ' + STRANDS[n.a]); root.appendChild(h);
       root.appendChild(el('p', null, G.esc(n.why) + ' ' + link(G, n.ht, n.href)));
-      var f = el('p', 'lg-card-foot'); var b = btn(i < NOTES.length - 1 ? 'Next sticky note' : 'Finish'); f.appendChild(b); root.appendChild(f);
-      b.addEventListener('click', function () { i++; if (i < NOTES.length) render(); else done(); });
+      var f = el('p', 'lg-card-foot'); var b = btn(i < NOTES.length - 1 ? 'Next problem' : 'Finish'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', function () { if (b.disabled) return; b.disabled = true; i++; if (i < NOTES.length) render(); else done(); });
       h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
     }
     function done() {
-      var win = score >= 3;
-      finish(G, root, close, win, score + ' of 4 problems matched',
-        '<p>Dee\'s problems are typical of what lands in James\'s inbox. Ways to work together include applied projects and innovation calls through the Financial Regulation Innovation Lab, Knowledge Transfer Partnerships, funded PhD studentships, commercialisation and licensing, and talks or workshops for your team.</p>' + (win ? '' : '<p>Match three of the four to win the stamp.</p>'),
-        [{ text: 'Knowledge exchange and commercialisation', href: '/knowledge-exchange/' }, { text: 'Email James', href: 'mailto:' + (G.data.email || '') }]);
+      var win = score >= 4;
+      finish(G, root, close, win, score + ' of ' + NOTES.length + ' problems matched',
+        '<p>Dee\'s problems are typical of what lands in James\'s inbox. The common thread: valuable information that sits in messy, unstructured data, and a business or policy question it could answer.</p>' +
+        '<p>Ways to work together include Knowledge Transfer Partnerships, joint projects, funded PhD studentships, MSc student projects, and talks or workshops for your team. A short message saying what you are trying to solve is the best start.</p>' + (win ? '' : '<p>Match four of the five to win the stamp.</p>'),
+        [{ text: 'Email James (' + (G.data.email || 'james@jwbowden.com') + ')', href: 'mailto:' + (G.data.email || 'james@jwbowden.com') }, { text: 'Connect on LinkedIn', href: G.data.linkedin || 'https://www.linkedin.com/in/james-bowden-51a28548/' }, { text: 'Knowledge exchange and partnerships', href: '/knowledge-exchange/' }]);
     }
     render();
+    return null;
+  };
+
+  /* =========================================================
+     7. Your voice (Library): record and analyse, all in the browser
+     ========================================================= */
+  games.myvoice = function (root, close, G) {
+    var LINE = 'We remain confident in our full-year guidance.';
+    var MAXS = 7, stream = null, actx = null, an = null, raf = 0, rec = null, chunks = [], audioUrl = null;
+    var frames = [], t0 = 0, recording = false, attempts = [];
+    function intro(msg) {
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Call Archive · Microphone'));
+      var h = el('h2', null, 'What does your voice give away?'); root.appendChild(h);
+      root.appendChild(el('p', null, 'Read this line out loud, as if you were a finance director on an earnings call. Try it once confidently and once as if the numbers are secretly terrible, then compare.'));
+      root.appendChild(el('blockquote', 'lg-quote', '“' + G.esc(LINE) + '”'));
+      root.appendChild(el('p', 'lg-small', '🔒 Everything happens in your browser. Nothing is uploaded or saved, and the recording is gone when you close this window.'));
+      if (msg) root.appendChild(el('p', 'lg-feedback', msg));
+      var cv = el('canvas', 'lg-trace'); cv.width = 600; cv.height = 120; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Live pitch and loudness trace of your recording');
+      root.appendChild(cv);
+      var st = el('p', 'lg-rec'); st.setAttribute('aria-live', 'polite');
+      var go = btn(attempts.length ? '● Record another take' : '● Start recording');
+      st.appendChild(go); root.appendChild(st);
+      if (attempts.length) root.appendChild(results());
+      var f = el('p', 'lg-card-foot'); var b = btn('Back to the game', 'lg-btn-ghost'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', function () { close(null); });
+      go.addEventListener('click', function () { start(cv, st, go); });
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+      drawLive(cv);
+    }
+    function start(cv, st, go) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { intro('Your browser does not let pages use the microphone. Try the "Who is hiding bad news?" game instead.'); return; }
+      go.disabled = true; go.textContent = 'Asking for the microphone…';
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+        stream = s;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC(); var src = actx.createMediaStreamSource(s);
+        an = actx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+        chunks = [];
+        if (window.MediaRecorder) { try { rec = new MediaRecorder(s); rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); }; rec.start(); } catch (e) { rec = null; } }
+        frames = []; t0 = performance.now(); recording = true;
+        st.innerHTML = '';
+        st.appendChild(el('span', null, '<span class="lg-rec-dot"></span>Recording… say the line now'));
+        var stop = btn('■ Stop'); st.appendChild(stop);
+        stop.addEventListener('click', function () { finishRec(); });
+        stop.focus();
+        loop(cv);
+      }).catch(function () { intro('No microphone, or permission was not given. That is fine: the "Who is hiding bad news?" game works without one.'); });
+    }
+    var buf = new Float32Array(2048);
+    function pitchOf(b, sr) {
+      var n = b.length, rms = 0, i;
+      for (i = 0; i < n; i++) rms += b[i] * b[i];
+      rms = Math.sqrt(rms / n);
+      if (rms < 0.012) return { f: null, rms: rms };
+      var minL = Math.floor(sr / 420), maxL = Math.floor(sr / 70), best = -1, bestL = -1, c0 = 0, cs = [];
+      for (i = 0; i < n - maxL; i++) c0 += b[i] * b[i];
+      for (var L = minL; L <= maxL; L++) {
+        var c = 0; for (i = 0; i < n - maxL; i++) c += b[i] * b[i + L];
+        c /= c0 || 1; cs[L] = c;
+        if (c > best) { best = c; bestL = L; }
+      }
+      if (best < 0.5) return { f: null, rms: rms };
+      /* prefer the first strong peak, to avoid octave errors */
+      for (L = minL + 1; L < bestL; L++) { if (cs[L] > 0.88 * best && cs[L] >= cs[L - 1] && cs[L] >= cs[L + 1]) { bestL = L; break; } }
+      return { f: sr / bestL, rms: rms };
+    }
+    function loop(cv) {
+      if (!recording) return;
+      an.getFloatTimeDomainData(buf);
+      var p = pitchOf(buf, actx.sampleRate), t = (performance.now() - t0) / 1000;
+      if (p.f && frames.length) { var prev = null; for (var k = frames.length - 1; k >= Math.max(0, frames.length - 3); k--) if (frames[k].f) { prev = frames[k].f; break; } if (prev && Math.abs(12 * Math.log2(p.f / prev)) > 7) p.f = null; }
+      frames.push({ t: t, f: p.f, rms: p.rms });
+      drawLive(cv);
+      if (t >= MAXS) { finishRec(); return; }
+      raf = requestAnimationFrame(function () { loop(cv); });
+    }
+    function drawLive(cv) {
+      var g = cv.getContext('2d'), W = cv.width, H = cv.height;
+      g.fillStyle = '#0f2a2e'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#1f6f66'; for (var y = 20; y < H; y += 20) g.fillRect(0, y, W, 1);
+      frames.forEach(function (fr) {
+        var x = fr.t / MAXS * W;
+        var h = Math.min(H, fr.rms * 500); g.fillStyle = 'rgba(255,210,122,0.35)'; g.fillRect(x, H - h, 3, h);
+        if (fr.f) { var yy = H - (Math.log2(fr.f / 70) / Math.log2(420 / 70)) * H; g.fillStyle = '#59f0c8'; g.fillRect(x, yy - 1, 3, 3); }
+      });
+      g.fillStyle = 'rgba(244,246,243,0.7)'; g.font = '12px monospace'; g.fillText('pitch (green), loudness (gold)', 6, 14);
+    }
+    function finishRec() {
+      if (!recording) return;
+      recording = false; cancelAnimationFrame(raf);
+      var done = function () {
+        if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (actx && actx.close) actx.close();
+        var a = analyse(frames);
+        if (audioUrl) { /* keep the newest only */ URL.revokeObjectURL(audioUrl); audioUrl = null; }
+        if (chunks.length) audioUrl = URL.createObjectURL(new Blob(chunks, { type: chunks[0].type || 'audio/webm' }));
+        a.audio = audioUrl;
+        attempts.push(a); if (attempts.length > 2) attempts.shift();
+        G.sfx(a.voiced > 0.6 ? 'pickup' : 'nope');
+        intro(a.voiced > 0.6 ? null : 'I barely heard anything. Try again a little closer to the microphone.');
+      };
+      if (rec && rec.state !== 'inactive') { rec.onstop = done; rec.stop(); } else done();
+    }
+    function pct(arr, q) { var s = arr.slice().sort(function (a, b) { return a - b; }); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; }
+    function analyse(fr) {
+      var voiced = fr.filter(function (f) { return f.f; });
+      var dt = fr.length > 1 ? fr[fr.length - 1].t / fr.length : 1 / 60;
+      var vt = voiced.length * dt;
+      if (voiced.length < 15) return { voiced: vt };
+      var st = voiced.map(function (f) { return 12 * Math.log2(f.f / 100); });
+      var med = pct(voiced.map(function (f) { return f.f; }), 0.5);
+      var range = pct(st, 0.9) - pct(st, 0.1);
+      var jit = 0, jn = 0; for (var i = 1; i < voiced.length; i++) { var d = Math.abs(st[i] - st[i - 1]); if (d < 3) { jit += d; jn++; } }
+      jit = jn ? jit / jn : 0;
+      /* pauses: silent stretches over 0.3 s between voiced bits */
+      var first = fr.indexOf(voiced[0]), last = fr.lastIndexOf(voiced[voiced.length - 1]), pauses = 0, run = 0;
+      for (var k = first; k <= last; k++) { if (fr[k].rms < 0.012) run += dt; else { if (run > 0.3) pauses++; run = 0; } }
+      var n = st.length, tail = st.slice(Math.floor(n * 0.82)), body = st.slice(Math.floor(n * 0.5), Math.floor(n * 0.82));
+      var mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / (a.length || 1); };
+      var rise = mean(tail) - mean(body);
+      var tells = [];
+      if (rise > 1.2) tells.push('a rising finish');
+      if (pauses >= 2) tells.push(pauses + ' hesitations');
+      if (jit > 0.55) tells.push('a wobbly pitch');
+      if (range > 10) tells.push('a pitch swinging all over the place');
+      var score = tells.length, list = tells.length > 1 ? tells.slice(0, -1).join(', ') + ' and ' + tells[tells.length - 1] : tells[0];
+      var verdict = score <= 0 ? ['Cool as a cucumber', 'Steady pitch, few pauses, a falling finish. The markets are calm. Possibly too calm.'] :
+        score === 1 ? ['Quietly confident', 'Mostly steady, with one tell: ' + list + '. An analyst might ask a follow-up question.'] :
+        score === 2 ? ['Mildly sweaty', 'Two classic tells: ' + list + '. Somebody in the audience just reached for the sell button.'] :
+        ['Has seen the real numbers', 'The full set: ' + list + '. The share price is already falling.'];
+      return { voiced: vt, med: med, range: range, jit: jit, pauses: pauses, rise: rise, verdict: verdict, monotone: range < 2.5 };
+    }
+    function results() {
+      var wrap = el('div');
+      attempts.forEach(function (a, k) {
+        if (!a.med) return;
+        var box = el('div', 'lg-voice-res');
+        box.innerHTML = '<h3>' + (attempts.length > 1 ? (k === attempts.length - 1 ? 'Latest take: ' : 'Previous take: ') : '') + G.esc(a.verdict[0]) + '</h3><p>' + G.esc(a.verdict[1]) + (a.monotone ? ' Also: very flat. Have you considered a career in speaking clock announcements?' : '') + '</p>' +
+          '<div class="lg-stats">' +
+          '<div class="lg-stat"><b>' + Math.round(a.med) + ' Hz</b><span>typical pitch</span></div>' +
+          '<div class="lg-stat"><b>' + a.range.toFixed(1) + '</b><span>pitch range (semitones)</span></div>' +
+          '<div class="lg-stat"><b>' + (a.rise > 0 ? '↗ +' : '↘ ') + a.rise.toFixed(1) + '</b><span>end of sentence (semitones). Rising can sound unsure</span></div>' +
+          '<div class="lg-stat"><b>' + a.pauses + '</b><span>pauses over 0.3 s</span></div>' +
+          '<div class="lg-stat"><b>' + a.jit.toFixed(2) + '</b><span>wobble (pitch jitter)</span></div></div>' +
+          (a.audio ? '<p><audio controls src="' + a.audio + '"></audio></p>' : '');
+        wrap.appendChild(box);
+      });
+      wrap.appendChild(el('p', 'lg-small', 'This is a toy with simple rules, so please don\'t take the verdict personally. Research models learn these cues from thousands of real earnings calls, alongside the words, and combine them with other signals such as text and video. That is what multimodal analysis means.'));
+      return wrap;
+    }
+    intro();
+    return function () { recording = false; cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); }); if (actx && actx.state !== 'closed' && actx.close) actx.close(); if (audioUrl) URL.revokeObjectURL(audioUrl); };
+  };
+
+  /* =========================================================
+     8. The Case of the Cooked Books (office TV): Benford's law
+     ========================================================= */
+  games.benford = function (root, close, G) {
+    var r = A.rng(1978), SUSPECTS = [
+      { name: 'Morven', role: 'Sales' }, { name: 'Callum', role: 'IT' }, { name: 'Isla', role: 'Marketing' }
+    ];
+    var guilty = Math.floor(Math.random() * 3);
+    var EXP = [0, 30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
+    SUSPECTS.forEach(function (s, k) {
+      s.claims = [];
+      for (var i = 0; i < 80; i++) {
+        var v = Math.pow(10, r() * 2);
+        if (k === guilty && r() < 0.32) v = 40 + r() * 9.99;
+        s.claims.push(v);
+      }
+      s.counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      s.claims.forEach(function (v) { s.counts[+String(Math.floor(v))[0]]++; });
+    });
+    function chart(s) {
+      var max = 50, h = '<div class="lg-benford" role="img" aria-label="Leading digits of ' + G.esc(s.name) + '\'s claims compared with Benford\'s law">';
+      for (var d = 1; d <= 9; d++) {
+        var act = s.counts[d] / s.claims.length * 100;
+        h += '<div style="height:100%"><div class="b-act" style="position:absolute;bottom:0;left:0;right:0;height:' + (act / max * 100) + '%"></div><div class="b-exp" style="bottom:' + (EXP[d] / max * 100) + '%"></div></div>';
+      }
+      return h + '</div><div class="lg-benford-x">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>';
+    }
+    function intro() {
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Small TV · An old detective series'));
+      var h = el('h2', null, 'The Case of the Cooked Books'); root.appendChild(h);
+      root.appendChild(el('p', null, '<em>Rain. A trench coat. A dramatic zoom.</em> “Somebody at Clydeside Widgets has been fiddling their expenses,” growls the inspector. “Any claim over <strong>£50</strong> needs a manager\'s signature. Three suspects. Eighty claims each. One of them is a crook.”'));
+      root.appendChild(el('div', 'lg-howto', '<p class="lg-howto-h">The clue: Benford\'s law</p><p style="margin:0">In lots of real-world numbers, such as expenses, invoices and populations, the <strong>first digit</strong> is far more often 1 than 9. About 30% of honest claims start with a 1 and under 5% start with a 9. The <strong>dashed line</strong> on each chart shows what honest claims usually look like. Find the suspect whose numbers do not fit.</p>'));
+      var grid = el('div', 'lg-tone');
+      SUSPECTS.forEach(function (s, k) {
+        var box = el('div', 'lg-tone-box');
+        box.innerHTML = '<p class="lg-tone-name">' + G.esc(s.name) + ' (' + G.esc(s.role) + ')</p><p class="lg-small" style="margin:0">First digit of each claim</p>' + chart(s);
+        var b = btn('Accuse ' + s.name); box.appendChild(el('p', 'lg-row')).appendChild(b);
+        b.addEventListener('click', function () { accuse(k); });
+        grid.appendChild(box);
+      });
+      root.appendChild(grid);
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
+    function accuse(k) {
+      var ok = k === guilty, s = SUSPECTS[guilty];
+      G.sfx(ok ? 'win' : 'nope');
+      var under = s.claims.filter(function (v) { return v >= 40 && v < 50; }).length;
+      finish(G, root, close, ok, ok ? 'Case closed: it was ' + s.name : 'The inspector shakes his head. It was ' + s.name,
+        '<p>' + G.esc(s.name) + ' had <strong>' + under + ' of 80 claims between £40 and £49.99</strong>, just under the £50 signature limit. That piles up far too many 4s. Honest numbers do not cluster like that.</p>' +
+        '<p>Forensic accountants and auditors really do use Benford\'s law as a first screen for invented or manipulated numbers. It is not proof on its own, but it tells you where to look. Checking whether data behaves the way real data should is a big part of the data analytics modules James teaches.</p>' +
+        '<p class="lg-small">All characters and claims are made up. No caramel wafers were expensed in the making of this episode.</p>',
+        [{ text: 'Modules on the teaching page', href: '/teaching/#modules' }]);
+    }
+    intro();
+    return null;
+  };
+
+  /* =========================================================
+     9. The certificate: a prize you can download and share
+     ========================================================= */
+  games.certificate = function (root, close, G, opts) {
+    var name = '';
+    try { name = localStorage.getItem('ooh-name') || ''; } catch (e) { /* ignore */ }
+    root.innerHTML = '';
+    root.appendChild(el('p', 'lg-kicker', 'Certificate'));
+    var h = el('h2', null, 'Honorary Fellow of the Third Floor'); root.appendChild(h);
+    root.appendChild(el('p', null, 'Four stamps, one very official certificate. Put your name on it, download it, and frame it. Or post it on LinkedIn and watch your former colleagues wonder what on earth you have been doing.'));
+    var lab = el('label', 'lg-label', 'Name for the certificate'); lab.setAttribute('for', 'lg-cert-name');
+    var inp = el('input', 'lg-input'); inp.id = 'lg-cert-name'; inp.maxLength = 40; inp.value = name; inp.placeholder = 'Your name';
+    root.appendChild(lab); root.appendChild(inp);
+    var cv = el('canvas', 'lg-cert-canvas'); cv.width = 1200; cv.height = 848; cv.setAttribute('role', 'img');
+    root.appendChild(cv);
+    var row = el('p', 'lg-row');
+    var dl = btn('⬇ Download certificate (PNG)');
+    var share = el('a', 'lg-btn lg-btn-ghost', 'Share the game on LinkedIn');
+    share.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent('https://www.jwbowden.com/play/');
+    share.target = '_blank'; share.rel = 'noopener';
+    row.appendChild(dl); row.appendChild(share); root.appendChild(row);
+    root.appendChild(el('div', 'lg-card-body', '<p>Thanks for playing. If any of it was useful, the quickest next step is an email or a LinkedIn message.</p>'));
+    if (opts.links) root.appendChild(el('ul', 'lg-links', opts.links.map(function (l) { return '<li>' + link(G, l.text, l.href) + '</li>'; }).join('')));
+    var foot = el('p', 'lg-card-foot'); var back = btn('Keep exploring'); foot.appendChild(back); root.appendChild(foot);
+    back.addEventListener('click', function () { close({ win: true }); });
+
+    function draw() {
+      var g = cv.getContext('2d'), W = cv.width, H = cv.height, nm = inp.value.trim() || 'A Very Curious Visitor';
+      cv.setAttribute('aria-label', 'Certificate: ' + nm + ', Honorary Fellow of the Third Floor');
+      g.fillStyle = '#f4ecd2'; g.fillRect(0, 0, W, H);
+      for (var i = 0; i < 900; i++) { g.fillStyle = 'rgba(160,130,80,' + (0.03 + (i % 5) * 0.01) + ')'; g.fillRect((i * 397) % W, (i * 211) % H, 4, 4); }
+      g.fillStyle = '#10162e'; g.fillRect(24, 24, W - 48, 16); g.fillRect(24, H - 40, W - 48, 16); g.fillRect(24, 24, 16, H - 48); g.fillRect(W - 40, 24, 16, H - 48);
+      g.fillStyle = '#f1c232'; g.fillRect(48, 48, W - 96, 8); g.fillRect(48, H - 56, W - 96, 8); g.fillRect(48, 48, 8, H - 96); g.fillRect(W - 56, 48, 8, H - 96);
+      for (var c = 0; c < 4; c++) { var cx = c % 2 ? W - 88 : 64, cy = c > 1 ? H - 88 : 64; g.fillStyle = '#3a9a8f'; g.fillRect(cx, cy, 24, 24); g.fillStyle = '#10162e'; g.fillRect(cx + 8, cy + 8, 8, 8); }
+      g.textAlign = 'center'; g.fillStyle = '#1e5e5a';
+      g.font = '40px "Jersey 10", monospace'; g.fillText('OUT OF OFFICE HOURS', W / 2, 140);
+      g.fillStyle = '#6b2f27'; g.font = '92px "Jersey 10", monospace'; g.fillText('Honorary Fellow', W / 2, 240);
+      g.font = '56px "Jersey 10", monospace'; g.fillText('of the Third Floor', W / 2, 300);
+      g.fillStyle = '#17222a'; g.font = 'italic 30px Georgia, serif'; g.fillText('This certifies that', W / 2, 372);
+      var fs = 76; g.font = '700 ' + fs + 'px Georgia, serif'; while (g.measureText(nm).width > W - 260 && fs > 30) { fs -= 4; g.font = '700 ' + fs + 'px Georgia, serif'; }
+      g.fillStyle = '#10162e'; g.fillText(nm, W / 2, 462);
+      g.fillStyle = '#c9a85c'; g.fillRect(W / 2 - 330, 484, 660, 3);
+      g.fillStyle = '#17222a'; g.font = 'italic 27px Georgia, serif';
+      ['listened to nervous finance directors, caught a polluting oil platform from orbit,', 'survived a module taster and solved a founder\'s problems, all out of office hours,', 'and did not feed the seagull (much).'].forEach(function (l, k) { g.fillText(l, W / 2, 540 + k * 38); });
+      var st = [['LIB', '#3a9a8f'], ['LT1', '#e86a92'], ['BRD', '#9fc3ff'], ['SAT', '#e8742c']];
+      st.forEach(function (s, k) {
+        var x = 220 + k * 90, y = 696; g.save(); g.translate(x, y); g.rotate((k % 2 ? 1 : -1) * 0.12);
+        g.strokeStyle = s[1]; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 34, 0, 6.29); g.stroke();
+        g.fillStyle = s[1]; g.font = '30px "Jersey 10", monospace'; g.fillText(s[0], 0, 10); g.restore();
+      });
+      g.fillStyle = '#17222a'; g.font = 'italic 44px "Brush Script MT", "Segoe Script", cursive'; g.fillText('J. Bowden', W - 300, 712);
+      g.fillStyle = '#17222a'; g.fillRect(W - 440, 728, 280, 2);
+      g.font = '20px Georgia, serif'; g.fillText('Dr James Bowden, Keeper of the Biscuits', W - 300, 756);
+      var d = new Date(); g.font = '20px Georgia, serif'; g.fillStyle = '#5a5a5a';
+      g.fillText(d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + ' · jwbowden.com/play', W / 2, H - 76);
+    }
+    inp.addEventListener('input', function () { try { localStorage.setItem('ooh-name', inp.value); } catch (e) { /* ignore */ } draw(); });
+    dl.addEventListener('click', function () {
+      draw();
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'out-of-office-hours-certificate.png';
+        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+        G.sfx('stamp');
+      });
+    });
+    draw();
+    if (document.fonts && document.fonts.load) document.fonts.load('40px "Jersey 10"').then(draw, function () {});
+    h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    return null;
+  };
+
+  /* =========================================================
+     10. Reviewer 2 (Lecture 1): a duel of words, won with findings
+     ========================================================= */
+  games.reviewer2 = function (root, close, G) {
+    var ROUNDS = [
+      { jab: 'Text analysis? Words are cheap. Finance directors just read from a script.',
+        opts: [['Which is why we also listen to how they say it. Same script, different voice, different meaning.', 1, 'Multimodal sentiment analysis combines the words with the audio. Todd, Bowden, Cummins and Su, IRFA 2025.'],
+          ['I\'m rubber, you\'re glue.', 0, 'Reviewer 2 writes "unprofessional" in the margin. Twice.'],
+          ['Your face is a script.', 0, 'That makes no sense, and everyone in the room knows it.']] },
+      { jab: 'Satellites? A pretty picture from space tells us nothing about a company.',
+        opts: [['It\'s not pretty, it\'s pixel art.', 0, 'True, but not a rebuttal.'],
+          ['Seven years of nitrogen dioxide readings over more than 200 North Sea platforms say otherwise. And the privately-owned ones emitted more.', 1, 'Satellites check claims that disclosure alone cannot.'],
+          ['Have you tried turning it off and on again?', 0, 'Reviewer 2 has not, and will not.']] },
+      { jab: 'Open banking will obviously help everyone with a thin credit file.',
+        opts: [['Obviously! Great point. Can I go home now?', 0, 'Agreeing with Reviewer 2 is not a strategy. It only encourages them.'],
+          ['Ah, but have you considered... vibes?', 0, 'Reviewer 2 has considered vibes. Reviewer 2 rejects vibes.'],
+          ['Not obviously. Risk aversion matters more than credit quality, so the people who would gain most are often the least willing to share.', 1, 'Tetteh, Bowden and Cummins, The European Journal of Finance, 2026.']] },
+      { jab: 'Your AI is a black box. No regulator will ever accept it.',
+        opts: [['Which is why the work is on explainable AI and fairness testing, so the model can show its working to a compliance team.', 1, 'There are white papers on explainable AI for risk management and on fairness in lending.'],
+          ['Technically, it\'s more of a dark grey box.', 0, 'A brave attempt at humour. Reviewer 2 does not do humour.'],
+          ['The regulator and I go way back.', 0, 'Reviewer 2 asks for evidence. You have none.']] },
+      { jab: 'Your sentiment dictionary cannot even handle the word "not". It is not good.',
+        opts: [['That is not true! (The dictionary scores this as upbeat.)', 0, 'You have proved the point for them. Ouch.'],
+          ['Agreed. That\'s why students learn to fool it first, then move on to models that read context.', 1, 'Exactly what AG952 and AG983 do. Try the Fool the dictionary poster.'],
+          ['I\'m rubber, you\'re glue. Again.', 0, 'It did not work the first time either.']] }
+    ];
+    var i = 0, score = 0, sk = 100;
+    function meter() { return '<div class="lg-meter2"><span>Reviewer 2\'s scepticism</span><div class="lg-meter2-bar"><i style="width:' + sk + '%"></i></div></div>'; }
+    function intro() {
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Lecture 1 · Research seminar, question time'));
+      var h = el('h2', null, 'Duel with Reviewer 2'); root.appendChild(h);
+      root.appendChild(el('p', null, 'You finish presenting a paper. A figure rises from the back row, red pen in hand. Every academic knows this moment. <strong>It is Reviewer 2.</strong>'));
+      root.appendChild(el('div', 'lg-howto', '<p class="lg-howto-h">How to duel</p><p style="margin:0">Reviewer 2 makes five criticisms. For each, pick the comeback that wins the room. Insults bounce off Reviewer 2. <strong>Evidence does not.</strong> Win three rounds to escape with minor revisions.</p>'));
+      var f = el('p', 'lg-card-foot'); var b = btn('Bring it on'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', round);
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
+    function round() {
+      var R0 = ROUNDS[i];
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Round ' + (i + 1) + ' of ' + ROUNDS.length + ' · You ' + score + ', Reviewer 2 ' + (i - score)));
+      root.insertAdjacentHTML('beforeend', meter());
+      var h = el('h2', null, 'Reviewer 2 says:'); root.appendChild(h);
+      root.appendChild(el('blockquote', 'lg-quote lg-jab', '“' + G.esc(R0.jab) + '”'));
+      var row = el('div', 'lg-opts'), picked = false;
+      shuffle(R0.opts).forEach(function (o) {
+        var b = btn(o[0], 'lg-btn-ghost lg-btn-wide'); row.appendChild(b);
+        b.addEventListener('click', function () { if (picked) return; picked = true; answer(o); });
+      });
+      root.appendChild(row);
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
+    function answer(o) {
+      var ok = o[1] === 1;
+      if (ok) { score++; sk = Math.max(0, sk - 22); } else sk = Math.min(100, sk + 6);
+      G.sfx(ok ? 'pickup' : 'nope');
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'Round ' + (i + 1) + ' of ' + ROUNDS.length));
+      root.insertAdjacentHTML('beforeend', meter());
+      var h = el('h2', null, ok ? pick(['Touché.', 'The room murmurs approvingly.', 'Reviewer 2 sits down slightly.', 'A hit! A palpable hit.']) : pick(['Reviewer 2 smirks.', 'Ouch.', 'Someone at the back stifles a laugh.'])); root.appendChild(h);
+      root.appendChild(el('p', null, '<em>' + G.esc(o[0]) + '</em>'));
+      root.appendChild(el('p', null, G.esc(o[2])));
+      var f = el('p', 'lg-card-foot'); var b = btn(i < ROUNDS.length - 1 ? 'Next criticism' : 'The verdict'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', function () { if (b.disabled) return; b.disabled = true; i++; if (i < ROUNDS.length) round(); else done(); });
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
+    function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+    function done() {
+      var win = score >= 3;
+      G.sfx(win ? 'win' : 'nope');
+      finish(G, root, close, win, win ? 'Verdict: minor revisions' : 'Verdict: reject and resubmit',
+        (win ? '<p>Reviewer 2 caps the red pen. "Minor revisions," they mutter. "Very minor. Don\'t let it go to your head."</p>' : '<p>Reviewer 2 recommends "reject and resubmit", which is academic for "come back when you have evidence".</p>') +
+        '<p>You won ' + score + ' of ' + ROUNDS.length + ' rounds. Every winning comeback was a real finding or project from James\'s work, which is the point: in research, the evidence does the arguing.</p>',
+        [{ text: 'Research themes', href: '/research/' }, { text: 'All publications', href: '/publications/' }]);
+    }
+    intro();
     return null;
   };
 

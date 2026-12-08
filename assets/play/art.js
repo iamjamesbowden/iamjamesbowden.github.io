@@ -122,7 +122,7 @@
     player: { skin: C.skin3, skinD: C.skinD, hair: '#5a3220', hairStyle: 'tuft', top: C.yellow, topD: C.yellowD, topL: C.yellowL, legs: C.navyD, shoes: C.ink, coat: true, lanyard: true },
     fergus: { skin: C.skin, skinD: C.skinD, hair: '#c9c9c9', hairStyle: 'cap', cap: C.navyD, top: C.navy, topD: C.navyD, topL: C.navyL, legs: C.navyD, shoes: C.ink, tache: '#d9d9d9', buttons: C.yellow },
     morag: { skin: C.skin, skinD: C.skinD, hair: '#b0563a', hairStyle: 'bun', top: C.teal, topD: C.tealD, topL: C.tealL, legs: '#3b2f4a', shoes: C.woodD, glasses: true, skirt: true },
-    james: { skin: C.skin, skinD: C.skinD, hair: '#6b4a30', hairStyle: 'bald', top: C.green, topD: '#355a3b', topL: C.greenL, gilet: C.navy, giletD: C.navyD, legs: '#2b3138', shoes: C.ink, stubble: '#8a6a4c' },
+    james: { skin: C.skin, skinD: C.skinD, hair: '#7a5636', hairStyle: 'crop', top: C.green, topD: '#355a3b', topL: C.greenL, gilet: C.navy, giletD: C.navyD, legs: '#2b3138', shoes: C.ink, stubble: '#b08a66', smile: true },
     dee: { skin: C.skin2, skinD: C.skin2D, hair: '#16120f', hairStyle: 'bob', top: C.purple, topD: C.purpleD, topL: C.purpleL, legs: C.ink, shoes: C.ink, blazer: true }
   };
 
@@ -194,10 +194,11 @@
     if (hs === 'tuft') { R(g, L.hair, hx, hY, 8, 3); R(g, L.hair, hx + (side < 0 ? 5 : 0), hY + 3, 3, 2); P(g, L.hair, hx + 3, hY - 1); P(g, L.hair, hx + 4, hY - 2); }
     if (hs === 'cap') { R(g, L.cap, hx - 1, hY - 1, 10, 4); R(g, L.cap, hx + (side < 0 ? -3 : side > 0 ? 3 : 0), hY + 2, 8, 1); P(g, C.yellow, hx + 4, hY); R(g, L.hair, hx, hY + 3, 1, 3); R(g, L.hair, hx + 7, hY + 3, 1, 3); }
     if (hs === 'bun') { R(g, L.hair, hx, hY, 8, 3); R(g, L.hair, hx, hY + 3, 1, 4); R(g, L.hair, hx + 7, hY + 3, 1, 4); R(g, OL, hx + 2, hY - 4, 4, 4); R(g, L.hair, hx + 3, hY - 3, 2, 3); }
+    if (hs === 'crop') { R(g, L.hair, hx, hY, 8, 2); D4(g, L.skin, hx + 2, hY, 4, 1); R(g, L.hair, hx, hY + 2, 1, 5); R(g, L.hair, hx + 7, hY + 2, 1, 5); R(g, L.hair, hx + 1, hY + 2, 1, 1); R(g, L.hair, hx + 6, hY + 2, 1, 1); }
     if (hs === 'bald') { R(g, L.hair, hx, hY + 3, 1, 4); R(g, L.hair, hx + 7, hY + 3, 1, 4); P(g, '#fff0e0', hx + 2 + side, hY + 1); P(g, '#fff0e0', hx + 3 + side, hY + 1); }
     if (hs === 'bob') { R(g, L.hair, hx - 1, hY - 1, 10, 3); R(g, L.hair, hx - 1, hY + 2, 2, 7); R(g, L.hair, hx + 7, hY + 2, 2, 7); }
     if (back) {
-      if (hs === 'bald') { R(g, L.hair, hx, hY + 4, 8, 4); }
+      if (hs === 'bald' || hs === 'crop') { R(g, L.hair, hx, hY, 8, 8); }
       else if (hs === 'cap') { R(g, L.hair, hx, hY + 3, 8, 5); }
       else R(g, L.hair, hx, hY, 8, hs === 'tuft' ? 6 : 8);
     } else {
@@ -205,11 +206,12 @@
       var ex = hx + 2 + side, ey = hY + 5;
       if (L.glasses) { R(g, '#1b1b1b', ex - 1, ey - 1, 3, 3); R(g, '#1b1b1b', ex + 3, ey - 1, 3, 3); P(g, '#cfe8ff', ex, ey); P(g, '#cfe8ff', ex + 4, ey); }
       else { P(g, OL, ex, ey); P(g, OL, ex + 4, ey); }
-      if (L.stubble) { R(g, L.stubble, hx + 1, hY + 7, 6, 3); D4(g, L.skinD, hx + 1, hY + 7, 6, 3); }
+      if (L.stubble) { D4(g, L.stubble, hx + 1, hY + 8, 6, 2); P(g, L.stubble, hx, hY + 7); P(g, L.stubble, hx + 7, hY + 7); }
       if (L.tache) R(g, L.tache, ex, hY + 7, 5, 1);
       var mx = ex + 1, my = hY + 8;
       if (talk) R(g, '#5a1f1f', mx, my, 3, 1 + (frame % 2));
-      else R(g, L.stubble ? '#5a3a2a' : L.skinD, mx, my, 3, 1);
+      else if (L.smile) { R(g, '#fff6ec', mx, my, 3, 1); P(g, '#6a2a20', mx - 1, my - 1); P(g, '#6a2a20', mx + 3, my - 1); }
+      else R(g, L.skinD, mx, my, 3, 1);
     }
     spriteCache[key] = cv;
     return cv;
@@ -391,6 +393,11 @@
     Box(g, C.woodL, C.woodD, 252, 100, 40, 26);
     R(g, C.paper, 256, 103, 9, 11); R(g, C.yellowL, 267, 104, 10, 8); R(g, C.tealXL, 279, 103, 9, 12); R(g, C.pink, 258, 115, 12, 8); R(g, C.paper, 273, 114, 14, 9);
     P(g, C.red, 260, 103); P(g, C.red, 271, 104); P(g, C.red, 283, 103);
+    /* a statue that never seems to lose its traffic cone */
+    R(g, C.stoneDD, 294, 118, 22, 18); R(g, C.stoneD, 296, 120, 18, 16); R(g, C.stoneL, 294, 118, 22, 1);
+    R(g, '#3d5a4a', 300, 94, 10, 24); R(g, '#3d5a4a', 301, 86, 8, 9); R(g, '#4f7362', 301, 96, 2, 20); R(g, '#3d5a4a', 296, 98, 4, 10); R(g, '#3d5a4a', 310, 98, 4, 10);
+    for (var cn = 0; cn < 9; cn++) R(g, cn % 4 === 2 ? C.paper : C.orange, 305 - Math.floor(cn / 2), 77 + cn, 1 + Math.floor(cn / 2) * 2, 1);
+    R(g, C.orange, 300, 86, 10, 1);
     /* lamp post */
     R(g, C.ink, 38, 46, 4, 100); R(g, C.greyD, 39, 46, 1, 100);
     R(g, C.ink, 32, 40, 16, 6); R(g, C.lampL, 34, 46, 12, 3);
@@ -420,7 +427,7 @@
     door(g, 212, 76, 34, 46, '#4a3b2a', C.teal, C.glassD); sign(g, 'BOARDROOM', 229, 64, C.ink, C.glass);
     /* lift */
     R(g, '#2b2f33', 254, 72, 30, 50); R(g, C.greyL, 256, 76, 13, 46); R(g, C.greyXL, 270, 76, 12, 46); R(g, C.grey, 269, 76, 1, 46);
-    Box(g, C.ink, C.greyD, 262, 62, 14, 8); Text(g, C.orange, '5^', 264, 63);
+    Box(g, C.ink, C.greyD, 262, 62, 14, 8); Text(g, C.orange, '3^', 264, 63);
     P(g, C.orange, 287, 96);
     /* stairs to roof */
     for (var s = 0; s < 10; s++) { R(g, '#6c6458', 290 + s * 3, 122 - s * 10, 30, 3); R(g, '#a39a8b', 290 + s * 3, 119 - s * 10, 30, 3); }
@@ -443,7 +450,7 @@
   rooms.library = function (g) {
     R(g, '#3a2a22', 0, 0, W, 128);
     Grad(g, 0, 0, W, 30, ['#1d1411', '#2a1e19', '#3a2a22']);
-    var labels = ['TEXT+VOICE', 'SPACE', 'AI', 'OPEN FIN', 'MARKETS'];
+    var labels = ['MULTIMODAL', 'SPACE', 'AI', 'OPEN FIN', 'OTHER'];
     for (var i = 0; i < 5; i++) bookcase(g, 16 + i * 50, 26, 44, 98, 100 + i, labels[i]);
     /* ladder */
     Line(g, C.woodL, 120, 30, 112, 126); Line(g, C.woodL, 128, 30, 120, 126);
@@ -456,6 +463,10 @@
     Line(g, C.yellowD, 292, 104, 296, 92); R(g, C.yellow, 290, 84, 12, 10); R(g, C.yellowD, 292, 86, 8, 6); R(g, C.ink, 294, 88, 4, 2);
     R(g, C.woodD, 272, 130, 3, 14); R(g, C.woodD, 291, 130, 3, 14);
     sign(g, 'CALL ARCHIVE', 283, 72, C.ink, C.glass);
+    /* a crate of LPs with questionable taste */
+    Box(g, C.woodL, C.woodD, 300, 132, 18, 14);
+    R(g, C.orange, 302, 124, 3, 10); R(g, C.pink, 305, 125, 3, 9); R(g, C.yellow, 308, 123, 3, 11); R(g, C.tealL, 311, 125, 3, 9); R(g, C.purpleL, 314, 124, 2, 10);
+    Text(g, C.woodD, 'LP', 305, 138);
     /* carpet */
     R(g, C.carpet, 0, 128, W, 52); D4(g, C.carpetL, 0, 128, W, 52);
     for (var y = 136; y < 180; y += 10) R(g, C.carpetD, 0, y, W, 1);
@@ -500,6 +511,10 @@
     Box(g, C.greyD, C.ink, 252, 114, 34, 24); Box(g, C.screen, C.ink, 255, 117, 28, 14);
     R(g, C.ink, 256, 138, 3, 8); R(g, C.ink, 279, 138, 3, 8);
     sign(g, 'GROUND STN', 268, 104, C.ink, C.tealXL);
+    /* a door nobody should open */
+    R(g, C.ink, 92, 82, 38, 50); R(g, '#4a3a4f', 94, 84, 34, 48); for (var by = 88; by < 132; by += 5) R(g, '#3a2c40', 94, by, 34, 1);
+    R(g, '#1d1022', 102, 96, 18, 36); R(g, '#2d1a35', 103, 97, 16, 35); P(g, C.lampL, 116, 114);
+    sign(g, 'SCARY DOOR', 111, 86, '#1d1022', '#c9a0ff');
     /* weather station */
     R(g, C.greyD, 150, 92, 2, 40); R(g, C.grey, 145, 130, 12, 3);
   };
@@ -595,6 +610,17 @@
     R(g, C.yellow, 78, 46, 6, 8); R(g, C.yellowD, 79, 52, 4, 2); R(g, C.ink, 77, 54, 8, 2);
     R(g, C.tealL, 96, 48, 4, 8); R(g, C.paperD, 94, 54, 8, 2);
     R(g, C.stoneL, 108, 50, 8, 6);
+    /* a crayon masterpiece */
+    Box(g, C.paper, C.greyL, 126, 22, 22, 18); R(g, C.yellow, 129, 25, 4, 4); R(g, C.red, 136, 28, 3, 8); Disc(g, C.skin, 137, 26, 2); R(g, C.navyL, 141, 31, 5, 4); Line(g, C.green, 128, 37, 146, 37);
+    /* the telly, for detective series */
+    Box(g, '#2a2a2a', C.ink, 126, 46, 30, 24); R(g, '#1a1a1a', 138, 70, 6, 3); R(g, C.woodD, 124, 72, 34, 3);
+    /* road bike */
+    var wc = '#1a1a1a';
+    for (var a = 0; a < 6.3; a += 0.25) { P(g, wc, 76 + Math.round(Math.cos(a) * 9), 114 + Math.round(Math.sin(a) * 9)); P(g, wc, 104 + Math.round(Math.cos(a) * 9), 114 + Math.round(Math.sin(a) * 9)); }
+    Line(g, C.red, 76, 114, 88, 102); Line(g, C.red, 88, 102, 100, 102); Line(g, C.red, 100, 102, 104, 114); Line(g, C.red, 88, 102, 90, 114); Line(g, C.red, 90, 114, 76, 114); Line(g, C.red, 90, 114, 100, 102);
+    R(g, C.ink, 85, 99, 6, 2); Line(g, C.greyL, 100, 102, 102, 97); R(g, C.ink, 100, 96, 5, 1);
+    /* running trainers */
+    R(g, C.tealL, 262, 121, 6, 3); R(g, C.paper, 262, 123, 7, 1); R(g, C.tealL, 266, 120, 3, 2); R(g, C.tealL, 255, 122, 6, 2); R(g, C.paper, 255, 123, 7, 1);
     /* lift */
     R(g, '#2b2f33', 274, 70, 34, 54); R(g, C.greyL, 276, 74, 15, 50); R(g, C.greyXL, 292, 74, 14, 50); R(g, C.grey, 291, 74, 1, 50);
     /* floor */

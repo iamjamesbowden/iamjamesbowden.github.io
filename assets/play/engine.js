@@ -6,7 +6,7 @@
 
   var A = window.LedgerArt, W = A.W, H = A.H;
   var DATA = window.LEDGER_DATA || {};
-  var SAVE_KEY = 'midnight-ledger-v1';
+  var SAVE_KEY = 'out-of-office-hours-v1';
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var $ = function (id) { return document.getElementById(id); };
@@ -127,8 +127,8 @@
   function stopMusic() { if (audio.music) { clearInterval(audio.music); audio.music = null; } }
 
   /* ---------- Speech ---------- */
-  var COLOURS = { player: '#ffe27a', fergus: '#9fc3ff', morag: '#7fe0cf', james: '#c6f08e', dee: '#e7b6ff', gull: '#ffffff', narrator: '#f4f6f3', phone: '#9ff0ff', screen: '#59f0c8' };
-  var NAMES = { player: 'You', fergus: 'Fergus', morag: 'Morag', james: 'James', dee: 'Dee', gull: 'Gull', narrator: '', phone: 'Phone', screen: 'Screen' };
+  var COLOURS = { player: '#ffe27a', fergus: '#9fc3ff', morag: '#7fe0cf', james: '#c6f08e', dee: '#e7b6ff', gull: '#ffffff', tv: '#ffd27a', narrator: '#f4f6f3', phone: '#9ff0ff', screen: '#59f0c8' };
+  var NAMES = { player: 'You', fergus: 'Fergus', morag: 'Morag', james: 'James', dee: 'Dee', gull: 'Seagull', tv: 'TV', narrator: '', phone: 'Phone', screen: 'Screen' };
   var skipSpeech = null;
   function announce(txt) { live.textContent = ''; setTimeout(function () { live.textContent = txt; }, 30); }
   function say(who, text, opts) {
@@ -139,7 +139,7 @@
       b.style.color = COLOURS[who] || '#fff';
       b.textContent = text;
       overlay.appendChild(b);
-      var pos = who === 'narrator' ? { x: W / 2, y: 22 } : actorPos(who);
+      var pos = who === 'narrator' ? { x: W / 2, y: H * 0.42, centre: true } : actorPos(who);
       placeBubble(b, pos);
       speaking[who] = true;
       if (who === 'player') player.talk = true;
@@ -166,7 +166,7 @@
     b.style.left = '0px'; b.style.top = '0px';
     var bw = b.offsetWidth, bh = b.offsetHeight;
     var left = Math.max(4, Math.min(sw - bw - 4, px - bw / 2));
-    var top = Math.max(4, py - bh - 4);
+    var top = pos.centre ? Math.max(4, py - bh / 2) : Math.max(4, py - bh - 4);
     b.style.left = left + 'px'; b.style.top = top + 'px';
   }
 
@@ -444,6 +444,15 @@
     return openModal(function (el, close) { return game(el, close, G, opts || {}); }, { wide: true, kind: 'game' });
   }
 
+  function showFrame(src, title, note) {
+    return openModal(function (el, close) {
+      el.innerHTML = '<p class="lg-kicker">' + esc(note || 'Now showing') + '</p><h2>' + esc(title) + '</h2>' +
+        '<div class="lg-frame-wrap"><iframe src="' + esc(url(src)) + '" title="' + esc(title) + '" allow="microphone; autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>' +
+        '<p class="lg-card-foot"><button type="button" class="lg-btn" data-close>Back to the game</button> <a class="lg-btn lg-btn-ghost" href="' + esc(url(src)) + '" target="_blank" rel="noopener">Open full screen in a new tab</a></p>';
+      el.querySelector('[data-close]').addEventListener('click', function () { close(true); });
+    }, { wide: true, kind: 'frame' });
+  }
+
   /* ---------- Effects ---------- */
   function confetti() {
     var cols = ['#f1c232', '#3a9a8f', '#e86a92', '#9fc3ff', '#ffffff', '#e8742c'];
@@ -632,8 +641,10 @@
     var h = window.LedgerHint ? window.LedgerHint(S) : 'Click on things. Talk to people.';
     say('narrator', h);
   }
+  function soundPref() { try { return localStorage.getItem('ooh-sound') !== 'off'; } catch (e) { return true; } }
   function setSound(on) {
     audio.on = on;
+    try { localStorage.setItem('ooh-sound', on ? 'on' : 'off'); } catch (e) { /* ignore */ }
     var b = $('lg-sound'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Sound on' : 'Sound off';
     if (on) { actx(); startMusic(); sfx('pickup'); } else stopMusic();
   }
@@ -643,6 +654,7 @@
     if (resume && saved) S = saved; else { S = fresh(); }
     S.started = true;
     titleScreen.hidden = true;
+    if (soundPref() && !audio.on) setSound(true);
     started = true;
     document.getElementById('ledger').classList.add('lg-playing');
     busy = true;
@@ -654,7 +666,7 @@
 
   /* ---------- The API rooms and games use ---------- */
   var G = {
-    say: say, walk: walkTo, go: go, choose: choose, card: card, minigame: minigame, give: give, take: takeAway, has: has,
+    say: say, walk: walkTo, go: go, choose: choose, card: card, frame: showFrame, minigame: minigame, give: give, take: takeAway, has: has,
     stamp: stamp, stamps: stampCount, sfx: sfx, confetti: confetti, esc: esc, url: url, data: DATA,
     get state() { return S; },
     flag: function (k, v) { if (v === undefined) return S.flags[k]; S.flags[k] = v; save(); refreshUI(); return v; },
@@ -690,7 +702,8 @@
 
     $('lg-map').addEventListener('click', showMap);
     $('lg-hint').addEventListener('click', showHint);
-    $('lg-sound').addEventListener('click', function () { setSound(!audio.on); });
+    $('lg-sound').addEventListener('click', function () { setSound(!(started ? audio.on : soundPref())); });
+    if (!soundPref()) { $('lg-sound').setAttribute('aria-pressed', 'false'); $('lg-sound').textContent = 'Sound off'; }
     $('lg-new').addEventListener('click', function () {
       if (!started) { startGame(false); return; }
       openModal(function (el, close) {

@@ -1,17 +1,17 @@
 ---
 layout: null
-title: The Midnight Ledger
+title: "Out of Office Hours: an adventure game"
 permalink: /play/
 description: >-
-  A point-and-click adventure through the work of James Bowden: explore a pixel-art
-  Glasgow business school at midnight, play mini-games about his research and modules,
-  and find out how to work with him.
+  Out of Office Hours: a point-and-click adventure through the work of James Bowden.
+  Explore a pixel-art Glasgow business school late at night, play mini-games about his
+  research and modules, and find out how to work with him.
 ---
 <!doctype html>
 <html lang="{{ site.lang | default: 'en-GB' }}">
 <head>
 {% include head.html %}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap">
 <link rel="stylesheet" href="{{ '/assets/play/game.css' | relative_url }}">
 </head>
 <body class="lg-body">
@@ -20,11 +20,11 @@ description: >-
 <div class="lg" id="ledger">
   <header class="lg-top">
     <a class="lg-home" href="{{ '/' | relative_url }}">James Bowden</a>
-    <h1 class="lg-name">The Midnight Ledger</h1>
+    <h1 class="lg-name">Out of Office Hours</h1>
     <nav class="lg-menu" aria-label="Game">
       <button type="button" id="lg-map">Map</button>
       <button type="button" id="lg-hint">Hint</button>
-      <button type="button" id="lg-sound" aria-pressed="false">Sound off</button>
+      <button type="button" id="lg-sound" aria-pressed="true">Sound on</button>
       <button type="button" id="lg-new">New game</button>
       <a href="{{ '/' | relative_url }}" class="lg-plain-link">Plain site</a>
     </nav>
@@ -37,13 +37,14 @@ description: >-
     <div class="lg-title" id="lg-title">
       <div class="lg-title-box">
         <p class="lg-title-kicker">A point-and-click adventure through the work of James Bowden</p>
-        <p class="lg-title-name" aria-hidden="true">The Midnight<br>Ledger</p>
-        <p class="lg-title-blurb">It is midnight in Glasgow. The Business School is closed, but the lights are on. Get a visitor card, explore the building, and win four stamps from research, teaching and industry mini-games.</p>
+        <h2 class="lg-title-name">Out of<br>Office Hours</h2>
+        <p class="lg-title-blurb">It is nearly midnight in Glasgow (raining, obviously). The Business School is closed, but a light is still on up on the third floor. Get a visitor card, explore the building, win four stamps from research, teaching and industry mini-games, and find out what James actually does.</p>
         <p class="lg-title-buttons">
           <button type="button" class="lg-btn lg-btn-big" id="lg-start">Start the adventure</button>
           <button type="button" class="lg-btn lg-btn-big lg-btn-ghost" id="lg-continue" hidden>Continue</button>
+          <a class="lg-btn lg-btn-big lg-btn-ghost" href="{{ '/' | relative_url }}">Just show me the website</a>
         </p>
-        <p class="lg-title-skip">About 10 to 20 minutes. Works with a mouse, a finger or a keyboard. <a href="#lg-plain">Prefer to just browse?</a></p>
+        <p class="lg-title-skip">About 10 to 20 minutes. Has sound (switch it off at the top). Works with a mouse, a finger or a keyboard. <a href="#lg-plain">Or jump to a list of pages</a>.</p>
       </div>
     </div>
   </div>
@@ -90,7 +91,7 @@ description: >-
   <p>Everything in the game is also on ordinary pages.</p>
   <ul>
     <li><a href="{{ '/' | relative_url }}">Home</a>: who I am and what I work on</li>
-    <li><a href="{{ '/research/' | relative_url }}">Research</a>: text and voice, satellites, responsible AI, open finance, markets</li>
+    <li><a href="{{ '/research/' | relative_url }}">Research</a>: applied multimodal AI, satellites, responsible AI, open finance and more</li>
     <li><a href="{{ '/publications/' | relative_url }}">Publications</a>: papers and white papers</li>
     <li><a href="{{ '/explore/who-shares/' | relative_url }}">Who lets the lender in?</a>: an interactive explainer of the open banking paper</li>
     <li><a href="{{ '/teaching/' | relative_url }}">Teaching</a>: AG443, AG945, AG952 and AG983, and PhD supervision</li>
