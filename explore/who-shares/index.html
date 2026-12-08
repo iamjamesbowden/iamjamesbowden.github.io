@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who lets the lender in? An explorable of "Who shares?"</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#141d2b; --sky2:#1c2839; --sky3:#25344a;
+  --stone:#9b4b38; --stone-d:#7b3a2b; --stone-l:#b5634d;
+  --amber:#ffbf47; --amber-d:#e8a127; --amber-glow:rgba(255,191,71,.28);
+  --cream:#f4ecdc; --mist:#c2cbd8; --dim:#8f9bb0;
+  --pane:#2b3547; --line:#3a4a63; --good:#8fd3a8; --warn:#ffb4a2;
+  --display:"Zilla Slab", Rockwell, "Roboto Slab", Georgia, serif;
+  --body:"Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 0%, #22324a 0%, var(--sky) 55%, #0f1622 100%) fixed;color:var(--cream);font-family:var(--body);font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-rows:auto 1fr auto;grid-template-columns:minmax(0,1fr);height:100vh;height:100dvh}
+main,.slide,.top,.bottom{min-width:0}
+a{color:var(--amber)}
+a:hover{color:#ffd88a}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:4px}
+[tabindex="-1"]:focus{outline:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:#111;padding:.5rem 1rem;z-index:99}
+.skip:focus{left:1rem;top:1rem}
+kbd{font-family:var(--body);font-size:.75em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 .35em;color:var(--mist)}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:1rem;padding:.6rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(15,22,34,.55);backdrop-filter:blur(6px)}
+.home{font-size:.85rem;color:var(--mist);text-decoration:none;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:.25rem .7rem}
+.home:hover{color:var(--amber);border-color:var(--amber)}
+.ways{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:.8rem}
+@media (max-width:820px){.ways{grid-template-columns:1fr}}
+.way{background:var(--sky2);border:1.5px solid var(--line);border-radius:14px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem}
+.way h3{margin:0;color:var(--amber)}
+.way p{margin:0}
+.way .btn{white-space:nowrap;align-self:flex-start;margin-top:auto;text-decoration:none}
+.brand{display:flex;flex-direction:column;min-width:0;flex:1}
+.brand .t{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .k{font-size:.78rem;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:flex;gap:.1rem;align-items:center;flex-wrap:wrap;justify-content:center;max-width:46%}
+.dot{width:24px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;position:relative}
+.dot::before{content:"";position:absolute;inset:5px;border-radius:3px;border:1.5px solid var(--mist)}
+.dot.seen::before{background:#7d8fab}
+.dot.cur::before{background:var(--amber);border-color:var(--amber);box-shadow:0 0 10px var(--amber-glow)}
+.dot:disabled{cursor:not-allowed}.dot:disabled::before{border-style:dashed;opacity:.6}
+.secname{font-size:.78rem;color:var(--mist);margin-right:.4rem;white-space:nowrap}
+.tbtn{background:transparent;border:1px solid var(--line);border-radius:999px;padding:.3rem .8rem;cursor:pointer;color:var(--cream);font-size:.9rem;white-space:nowrap}
+.tbtn:hover{border-color:var(--amber)}
+
+/* stage */
+main{overflow:auto;position:relative}
+.slide{max-width:1120px;margin:0 auto;padding:.8rem 1.4rem 1rem;min-height:100%;display:flex;flex-direction:column;justify-content:center}
+.slide.top-align{justify-content:flex-start}
+.slide.enter{animation:slideIn .45s ease both}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0 0 .6rem}
+h1{font-size:clamp(2rem,4.4vw,3.4rem);font-weight:700}
+h2{font-size:clamp(1.55rem,3vw,2.3rem)}
+h3{font-size:1.2rem}
+p{margin:.3rem 0 .65rem;max-width:66ch}
+h1.as-h2{font-size:clamp(1.45rem,2.6vw,2.1rem);font-weight:600;margin-bottom:.4rem}
+.lede{font-size:1.18rem;color:var(--cream)}
+.muted{color:var(--mist)}
+.small{font-size:1rem}
+.tiny{font-size:.875rem;color:var(--mist)}
+.eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:.25rem;font-weight:700}
+.center{text-align:center;align-items:center}
+.center p{margin-left:auto;margin-right:auto}
+.row{display:flex;gap:1.6rem;align-items:center;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem;align-items:center}
+.split.rev{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:820px){.split,.split.rev{grid-template-columns:1fr;gap:1rem}}
+.note{border-left:3px solid var(--amber);padding:.4rem .9rem;background:rgba(255,191,71,.06);border-radius:0 8px 8px 0;max-width:64ch}
+.simlabel{font-size:.875rem;color:var(--mist);margin-top:.25rem}
+.simlabel::before{content:"◆ ";color:var(--amber-d)}
+
+/* buttons */
+.btn{background:var(--amber);color:#1a1205;border:0;border-radius:999px;padding:.65rem 1.3rem;font-weight:700;cursor:pointer;font-size:1rem;transition:transform .15s, box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px var(--amber-glow)}
+.btn.ghost{background:transparent;color:var(--cream);border:1.5px solid var(--mist)}
+.btn.ghost:hover{border-color:var(--amber);color:var(--amber)}
+.btn.pick2{background:transparent;color:var(--cream);border:1.5px solid var(--mist)}
+.btn.pick2[aria-pressed="true"]{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.btn.pick2[aria-pressed="true"]::before{content:"✓ "}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.choice{display:flex;gap:.7rem;flex-wrap:wrap;margin:.6rem 0}
+.opt{background:var(--sky2);border:1.5px solid var(--dim);border-radius:12px;padding:.7rem 1rem;cursor:pointer;text-align:left;color:var(--cream);max-width:34ch}
+.opt:hover{border-color:var(--amber)}
+.opt[aria-pressed="true"]{border-color:var(--amber);background:#2a2a24;box-shadow:0 0 0 1px var(--amber) inset}
+.opt.right{border-color:var(--good)}.opt.right::after{content:"  ✓ correct";color:var(--good);font-weight:700}
+.opt.wrong{border-color:var(--warn)}.opt.wrong::after{content:"  ✗";color:var(--warn);font-weight:700}
+.branch{background:none;border:0;padding:0;color:var(--amber);font-weight:700;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;font-size:inherit;text-align:left}
+.branch::after{content:" ↘";font-weight:400;text-decoration:none;display:inline-block}
+.branch:hover{color:#ffd88a}
+.linkish{background:none;border:0;padding:0;color:var(--mist);text-decoration:underline;cursor:pointer;font-size:.9rem}
+
+/* controls */
+.ctrl{display:flex;flex-direction:column;gap:.25rem;min-width:240px}
+.row .ctrl{flex:1}
+.ctrl label{font-weight:700;font-size:.95rem}
+.ctrl .ends{display:flex;justify-content:space-between;font-size:.875rem;color:var(--mist)}
+input[type=range]{width:100%;accent-color:var(--amber);height:28px;cursor:pointer}
+.seg{display:inline-flex;border:1.5px solid var(--dim);border-radius:999px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;padding:.4rem .9rem;cursor:pointer;color:var(--cream);font-size:.95rem;border-radius:999px}
+.seg button:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.seg button[aria-pressed="true"]{background:var(--amber);color:#1a1205;font-weight:700}
+.toggle{display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;font-weight:700}
+.toggle input{width:20px;height:20px;accent-color:var(--amber)}
+select{background:var(--sky2);border:1.5px solid var(--dim);border-radius:8px;padding:.35rem .5rem}
+select:disabled{opacity:.45;cursor:not-allowed}
+input[type=number]{background:var(--sky2);border:1.5px solid var(--dim);border-radius:8px;padding:.3rem .5rem;width:5.5em}
+textarea{width:100%;min-height:7rem;background:var(--sky2);border:1.5px solid var(--dim);border-radius:10px;padding:.7rem;resize:vertical}
+
+/* street */
+.street-wrap{position:relative;width:100%}
+.street{display:block;width:100%;height:auto;max-height:33vh;margin:0 auto}
+.small-street .street{max-height:27vh}
+.street .win{transition:transform .9s cubic-bezier(.6,.05,.25,1);cursor:pointer}
+.street .pane{stroke:rgba(244,236,220,.45);stroke-width:1;fill:var(--pane);transition:fill .45s, fill-opacity .45s, opacity .45s}
+.street .win.lit .pane{fill:var(--amber)}
+.street .win.door .pane{fill:var(--amber)}
+.street .win.shut .pane{fill:url(#shutter)}
+.street .win.faded{opacity:.22}
+.street .sash{stroke:#1a2230;stroke-width:1.2;fill:none;pointer-events:none}
+.street .win.lit .sash{stroke:#8a5a12}
+.street .env{display:none;pointer-events:none}
+.street .win.miss .env{display:block}
+.street .env rect{fill:#f4ecdc;stroke:#141d2b;stroke-width:1}
+.street .env path{fill:none;stroke:#141d2b;stroke-width:1}
+.street .win.sel .pane{stroke:#fff;stroke-width:2.5}
+.street .win.you .pane{stroke:var(--amber);stroke-width:2.5;stroke-dasharray:3 2}
+.street.enter .win{animation:winIn .6s both;animation-delay:var(--d)}
+@keyframes winIn{from{opacity:0}to{opacity:1}}
+.street-legend{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.9rem;color:var(--mist);margin-top:.35rem;align-items:center}
+.lg{display:inline-flex;align-items:center;gap:.35rem}
+.sw{display:inline-block;width:14px;height:16px;border-radius:2px;background:var(--pane);border:1px solid #1a2230}
+.sw.lit{background:var(--amber)}
+.sw.env{width:16px;height:12px;background:var(--cream);position:relative;border:1px solid #141d2b;border-radius:1px}
+.sw.env::after{content:"";position:absolute;left:1px;right:1px;top:0;height:6px;border-bottom:1px solid #141d2b;border-left:1px solid transparent;transform:skewY(0)}
+.sw.you{background:transparent;border:2px dashed var(--amber)}
+.sw.shut{background:repeating-linear-gradient(45deg,#3a4a63 0 3px,#222c3b 3px 6px)}
+.axis{display:flex;justify-content:space-between;font-size:.82rem;color:var(--amber);margin-top:.2rem;font-weight:700}
+
+/* readouts */
+.readouts{display:flex;gap:.7rem;flex-wrap:wrap;margin:.45rem 0}
+.ro{background:var(--sky2);border:1px solid var(--line);border-radius:12px;padding:.45rem .8rem;min-width:150px;flex:1}
+.ro .n{font-family:var(--display);font-size:1.45rem;font-weight:700;color:var(--amber);line-height:1.1}
+.ro .l{font-size:.9rem;color:var(--mist)}
+
+/* household card */
+.card{background:var(--sky2);border:1px solid var(--line);border-radius:14px;padding:.75rem 1rem;font-size:.92rem;min-height:7rem}
+.card h3{margin-bottom:.3rem}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .8rem;margin:0}
+.card dt{color:var(--mist)}
+.card dd{margin:0;font-weight:700}
+.pick{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.9rem;margin-top:.5rem}
+
+/* bars */
+.bars{display:flex;flex-direction:column;gap:.55rem;width:100%}
+.bar{display:grid;grid-template-columns:minmax(120px,15ch) 1fr 4.5em;gap:.6rem;align-items:center;font-size:.92rem}
+.bar .track{height:16px;background:var(--sky3);border-radius:999px;overflow:hidden;position:relative}
+.bar .fill{height:100%;background:var(--amber);border-radius:999px;transition:width .5s}
+.bar .fill.alt{background:var(--mist)}
+.bar .val{font-weight:700;text-align:right}
+
+/* icon grid */
+.grid100{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:124px}
+.grid100 span{aspect-ratio:1;border-radius:50% 50% 30% 30%;background:var(--sky3)}
+.grid100 span.on{background:var(--amber)}
+.who{display:flex;gap:1.6rem;flex-wrap:wrap;justify-content:center;margin:.8rem 0}
+.who figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center}
+.who figcaption{font-size:.9rem;color:var(--mist);max-width:18ch}
+.who .big{font-family:var(--display);font-size:2rem;color:var(--amber);font-weight:700;line-height:1}
+
+/* doors */
+.doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem .8rem;width:100%}
+@media (max-width:820px){.doors{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.doorcard{background:var(--sky2);border:1px solid var(--line);border-radius:12px;padding:.4rem .5rem .45rem;display:flex;flex-direction:column;gap:.3rem;align-items:center;text-align:center}
+.doorcard .nm{font-size:.9rem;line-height:1.2;min-height:2em;color:var(--cream)}
+.doorcard svg{width:40px;height:54px}
+.doorcard .v{font-weight:700;font-size:.9rem}
+.doorcard .v small{color:var(--mist);font-weight:400}
+.doorcard input[type=range]{height:22px}
+.doorcard .badge{font-size:.9rem;color:var(--amber);font-weight:700}
+.doorcard.changed{border-color:var(--amber)}
+.leaf{transition:all .6s cubic-bezier(.5,0,.2,1)}
+.grpname{font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mist);grid-column:1/-1;margin-top:0}
+
+/* gauges */
+.gauges{display:flex;flex-direction:column;gap:.45rem;width:100%}
+.gauge{display:grid;grid-template-columns:minmax(150px,19ch) 1fr 5.5em;gap:.7rem;align-items:center}
+.gauge .track{height:22px;background:var(--sky3);border-radius:6px;overflow:hidden;position:relative}
+.gauge .fill{height:100%;background:linear-gradient(90deg,#c46a50,#e8a088);transition:width .5s}
+.gauge .val{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.gauge .delta{font-size:.875rem;color:var(--amber);font-weight:400}
+
+/* timeline */
+.tl{list-style:none;padding:0;margin:.6rem 0;border-left:2px solid var(--line);max-width:70ch}
+.tl li{position:relative;padding:0 0 .55rem 1.2rem;line-height:1.4}
+.tl li::before{content:"";position:absolute;left:-7px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--sky);border:2px solid var(--amber)}
+.tl li.here::before{background:var(--amber)}
+.tl .when{font-weight:700;color:var(--amber);font-size:.9rem}
+
+/* footer */
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.6rem 1.2rem;border-top:1px solid rgba(255,255,255,.06);background:rgba(15,22,34,.55)}
+.where{font-size:.9rem;color:var(--mist);text-align:center;flex:1}
+.where .short{display:none}
+.nav{background:transparent;border:1.5px solid var(--mist);color:var(--cream);border-radius:999px;padding:.5rem 1.1rem;cursor:pointer;font-weight:700;min-width:7.5rem}
+.nav.primary{background:var(--amber);color:#1a1205;border-color:var(--amber)}
+.nav:disabled{opacity:.35;cursor:not-allowed}
+
+/* dialogs */
+.dlg{position:fixed;inset:0;background:rgba(8,12,20,.78);display:flex;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:4vh 1rem}
+.dlg[hidden]{display:none}
+.panel{background:var(--sky);border:1px solid var(--line);border-radius:16px;max-width:900px;width:100%;padding:1.3rem 1.4rem;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.panel header{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.6rem}
+.mapsec{margin:.7rem 0}
+.mapsec h3{font-size:1rem;color:var(--amber);margin-bottom:.35rem}
+.mapnodes{display:flex;flex-wrap:wrap;gap:.4rem}
+.mnode{background:var(--sky2);border:1.5px solid var(--dim);border-radius:8px;padding:.3rem .6rem;font-size:.85rem;cursor:pointer;color:var(--cream);text-align:left}
+.mnode.seen{border-color:var(--mist)}
+.mnode.seen::before{content:"✓ ";color:var(--good)}
+.mnode[aria-current="step"]{border-color:var(--amber);background:#33301f}
+.mnode[aria-current="step"]::after{content:" · you are here";color:var(--amber)}
+.mnode:disabled{opacity:.4;cursor:not-allowed}
+.mnode.br{border-style:dashed;margin-left:1.2rem}
+.mbranch{display:flex;flex-wrap:wrap;gap:.4rem;width:100%;align-items:center}
+.mbranch .lbl{font-size:.78rem;color:var(--dim);margin-left:1.2rem}
+.teacher table{border-collapse:collapse;width:100%;font-size:.88rem}
+.teacher td,.teacher th{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:left;vertical-align:top}
+.teacher-flag{position:fixed;right:.8rem;top:4.4rem;background:var(--stone);color:var(--cream);font-size:.75rem;padding:.2rem .6rem;border-radius:999px;z-index:5}
+
+/* misc */
+.stat.compact{padding:.4rem .7rem;line-height:1.35}.stat.compact .big{font-size:1.3rem}
+.cols3.tight{gap:.5rem}
+.under{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:1rem;align-items:start;margin-top:.6rem}
+@media (max-width:820px){.under{grid-template-columns:1fr}}
+.lender{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+@media (max-width:820px){.lender{grid-template-columns:1fr}}
+.person{background:var(--sky2);border:1.5px solid var(--line);border-radius:14px;padding:.8rem 1rem;cursor:pointer;text-align:left;color:var(--cream);display:flex;flex-direction:column;gap:.35rem}
+.person:hover{border-color:var(--amber)}
+.person .say{font-size:.92rem;color:var(--mist)}
+.person .verdict{display:none;border-top:1px dashed var(--line);padding-top:.45rem;font-size:.95rem}
+.person.shown .verdict{display:block}
+.person.shown{border-color:var(--amber)}
+.hero-door{width:min(240px,48vw);height:auto;display:block;margin:0 auto 1rem}
+.pill{display:inline-block;background:var(--sky3);border-radius:999px;padding:.1rem .6rem;font-size:.85rem;color:var(--mist)}
+.reveal{animation:pop .5s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+@media (max-width:820px){.cols3{grid-template-columns:1fr}}
+.stat{background:var(--sky2);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.stat .big{font-family:var(--display);font-size:2.2rem;color:var(--amber);font-weight:700;line-height:1}
+.diagram{width:100%;max-width:640px;height:auto;display:block;margin:.6rem auto}
+.diagram text{fill:var(--cream);font-family:var(--body);font-size:17px}
+.diagram .box{fill:var(--sky2);stroke:var(--mist);stroke-width:1.5}
+.diagram .box.hidden-trait{stroke:var(--warn);stroke-dasharray:6 4}
+.diagram .arr{stroke:var(--amber);stroke-width:2.5;fill:none;marker-end:url(#ah)}
+.diagram .arr.warn{stroke:var(--warn);marker-end:url(#ahw)}
+.diagram .arr.off{opacity:0}
+.diagram .fade{transition:opacity .5s}
+.refs li{margin-bottom:.45rem;font-size:.92rem}
+.cite{background:var(--sky2);border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;font-size:.92rem;max-width:75ch}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .top{padding:.5rem .8rem}
+  .dots{display:none}
+  .where .long{display:none}.where .short{display:inline}
+  .slide{padding:1.1rem .9rem 1.4rem}
+  .bottom{padding:.5rem .8rem}
+  .nav{min-width:6rem;padding:.45rem .8rem}
+  .street{max-height:none}
+  .gauge{grid-template-columns:1fr 6.8em}
+  .gauge .gl{grid-column:1/-1}
+  .bar{grid-template-columns:1fr 4em}
+  .bar .bl{grid-column:1/-1}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to content</a>
+<div class="app">
+  <header class="top">
+    <a class="home" href="/explore/" title="More explainers at jwbowden.com">← jwbowden.com</a>
+    <div class="brand"><span class="t">Who lets the lender in?</span><span class="k">An explorable of Tetteh, Bowden &amp; Cummins (2026), "Who shares?"</span></div>
+    <nav class="dots" id="dots" aria-label="Slides in this section"></nav>
+    <button type="button" class="tbtn" id="mapBtn" aria-haspopup="dialog">Map <kbd>M</kbd></button>
+  </header>
+  <main id="stage" tabindex="-1"><section id="slide" class="slide" aria-label="Current slide"></section></main>
+  <footer class="bottom">
+    <button type="button" class="nav" id="prev">← Back</button>
+    <div class="where" id="where"></div>
+    <button type="button" class="nav primary" id="next">Next →</button>
+  </footer>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<div class="teacher-flag" id="tflag" hidden>Teacher view on</div>
+<div class="dlg" id="mapDlg" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+  <header><h2 id="mapTitle" style="margin:0">Map</h2><div class="row" style="gap:.5rem"><button type="button" class="tbtn" id="teachBtn">Teacher notes <kbd>T</kbd></button><button type="button" class="tbtn" data-close="mapDlg">Close <kbd>Esc</kbd></button></div></header>
+  <div id="mapBody"></div>
+  <div style="margin-top:1rem;border-top:1px solid var(--line);padding-top:.8rem"><button type="button" class="tbtn" id="resetBtn">Reset my progress</button></div>
+</div></div>
+<div class="dlg" id="teachDlg" hidden><div class="panel teacher" role="dialog" aria-modal="true" aria-labelledby="teachTitle">
+  <header><h2 id="teachTitle" style="margin:0">Teacher notes</h2><button type="button" class="tbtn" data-close="teachDlg">Close <kbd>Esc</kbd></button></header>
+  <div id="teachBody"></div>
+</div></div>
+<script>
+"use strict";
+/* ============ data & model ============ */
+const RAW = [[7,0,0.7201,116,0.263,[0.289,0.043,0.618,0.835,0.546],[0.787,0.452,0.483]],[2,0,0.0803,199,0.035,[0.832,0.786,0.612,0.769,0.922],[0.698,0.794,0.397]],[8,0,0.7583,103,0.114,[0.094,0.484,0.885,0.728,0.368],[0.816,0.278,0.34]],[5,0,0.836,305,-0.291,[0.955,0.067,0.041,0.084,0.889],[0.225,0.472,0.954]],[5,1,0.6605,27,0.107,[0.552,0.771,0.419,0.987,0.218],[0.669,0.943,0.441]],[8,0,0.2824,338,-0.344,[0.042,0.967,0.023,0.082,0.923],[0.972,0.888,0.344]],[8,0,0.2594,78,-0.165,[0.347,0.167,0.258,0.531,0.061],[0.401,0.502,0.882]],[4,0,0.6997,216,0.449,[0.77,0.037,0.31,0.788,0.76],[0.881,0.942,0.622]],[6,0,0.4323,34,0.13,[0.597,0.195,0.227,0.865,0.829],[0.09,0.105,0.515]],[1,0,0.8579,91,-0.125,[0.447,0.183,0.592,0.273,0.042],[0.048,0.587,0.336]],[9,0,0.3219,184,0.183,[0.458,0.772,0.887,0.897,0.735],[0.849,0.537,0.04]],[7,0,0.4256,275,0.061,[0.398,0.811,0.657,0.536,0.006],[0.797,0.158,0.485]],[5,0,0.0243,49,0.135,[0.73,0.852,0.966,0.402,0.645],[0.457,0.112,0.767]],[7,0,0.1845,308,-0.394,[0.252,0.083,0.956,0.152,0.716],[0.669,0.226,0.932]],[5,0,0.33,293,-0.288,[0.27,0.804,0.125,0.67,0.484],[0.838,0.956,0.321]],[9,0,0.4068,212,-0.364,[0.605,0.16,0.571,0.784,0.76],[0.712,0.193,0.995]],[2,0,0.9673,115,0.151,[0.031,0.294,0.712,0.961,0.699],[0.594,0.02,0.016]],[1,0,0.1603,364,0.563,[0.934,0.586,0.645,0.712,0.63],[0.992,0.898,0.428]],[4,1,0.5862,0,-0.135,[0.495,0.43,0.948,0.09,0.388],[0.505,0.26,0.532]],[7,0,0.2323,369,-0.368,[0.713,0.671,0.282,0.707,0.782],[0.528,0.319,0.751]],[9,0,0.7852,111,-0.043,[0.281,0.103,0.873,0.165,0.11],[0.502,0.82,0.955]],[5,0,0.086,262,-0.064,[0.3,0.604,0.209,0.648,0.621],[0.643,0.899,0.454]],[9,0,0.2999,160,-0.148,[0.416,0.773,0.832,0.367,0.809],[0.817,0.985,0.974]],[9,0,0.3858,66,-0.022,[0.294,0.557,0.887,0.24,0.131],[0.921,0.984,0.986]],[8,0,0.9984,215,0.102,[0.988,0.79,0.694,0.391,0.364],[0.149,0.832,0.738]],[3,0,0.5032,151,0.214,[0.59,0.763,0.905,0.227,0.176],[0.675,0.749,0.729]],[3,0,0.5865,306,0.256,[0.225,0.111,0.461,0.676,0.545],[0.06,0.921,0.995]],[5,0,0.6334,180,0.041,[0.089,0.056,0.903,0.068,0.062],[0.928,0.648,0.0]],[7,0,0.463,133,0.252,[0.97,0.58,0.199,0.367,0.181],[0.083,0.351,0.152]],[8,0,0.7269,80,0.147,[0.254,0.802,0.241,0.167,0.801],[0.942,0.516,0.07]],[8,0,0.0764,250,0.017,[0.075,0.188,0.294,0.364,0.051],[0.539,0.279,0.647]],[8,0,0.5947,393,-0.065,[0.727,0.856,0.588,0.919,0.932],[0.924,0.325,0.959]],[7,0,0.7003,382,-0.18,[0.556,0.938,0.909,0.191,0.113],[0.592,0.509,0.652]],[4,0,0.1467,234,0.047,[0.238,0.22,0.557,0.841,0.695],[0.486,0.278,0.981]],[3,0,0.7773,387,-0.124,[0.953,0.983,0.931,0.108,0.431],[0.164,0.339,0.07]],[7,0,0.9489,279,0.048,[1.0,0.974,0.004,0.845,0.28],[0.467,0.288,0.061]],[2,0,0.8329,389,-0.249,[0.447,0.203,0.198,0.233,0.374],[0.892,0.207,0.428]],[7,0,0.3822,110,0.311,[0.775,0.043,0.767,0.957,0.93],[0.973,0.077,0.069]],[2,0,0.0619,281,-0.215,[0.818,0.16,0.37,0.971,0.736],[0.391,0.249,0.635]],[2,0,0.1483,145,0.132,[0.82,0.613,0.469,0.855,0.599],[0.507,0.93,0.276]],[8,0,0.748,179,0.113,[0.844,0.885,0.212,0.016,0.207],[0.835,0.946,0.191]],[7,0,0.1187,155,0.102,[0.617,0.244,0.909,0.119,0.543],[0.461,0.55,0.937]],[6,0,0.6572,38,0.342,[0.678,0.747,0.38,0.411,0.435],[0.937,0.387,0.034]],[2,0,0.3251,54,-0.21,[0.019,0.22,0.876,0.37,0.546],[0.432,0.18,0.99]],[5,0,0.5844,40,-0.055,[0.353,0.838,0.93,0.564,0.037],[0.924,0.078,0.917]],[2,0,0.3749,346,-0.235,[0.701,0.822,0.434,0.198,0.965],[0.884,0.327,0.85]],[6,0,0.8035,223,-0.037,[0.864,0.774,0.19,0.434,0.527],[0.527,0.247,0.508]],[3,0,0.9958,79,-0.044,[0.092,0.853,0.694,0.967,0.64],[0.876,0.737,0.448]],[2,0,0.0358,158,-0.29,[0.843,0.661,0.54,0.884,0.518],[0.007,0.555,0.294]],[8,0,0.5624,361,0.13,[0.979,0.986,0.99,0.35,0.98],[0.113,0.294,0.329]],[9,0,0.577,396,0.146,[0.385,0.186,0.765,0.281,0.349],[0.238,0.128,0.952]],[10,0,0.229,325,0.108,[0.844,0.022,0.997,0.214,0.64],[0.956,0.728,0.456]],[9,0,0.6965,126,0.281,[0.307,0.564,0.384,0.366,0.438],[0.83,0.711,0.345]],[0,0,0.2308,394,-0.198,[0.522,0.591,0.995,0.336,0.914],[0.389,0.181,0.659]],[5,0,0.6287,45,0.249,[0.539,0.468,0.707,0.062,0.03],[0.833,0.936,0.534]],[5,0,0.3926,395,-0.039,[0.385,0.248,0.389,0.633,0.149],[0.228,0.964,0.517]],[10,0,0.6978,269,-0.263,[0.247,0.361,0.41,0.708,0.086],[0.631,0.711,0.186]],[5,0,0.8059,167,-0.125,[0.78,0.226,0.787,0.026,0.822],[0.973,0.513,0.517]],[8,0,0.7697,135,0.077,[0.627,0.133,0.515,0.603,0.89],[0.971,0.714,0.803]],[9,0,0.497,200,-0.184,[0.5,0.767,0.921,0.482,0.0],[0.52,0.959,0.039]],[8,0,0.5227,309,0.15,[0.554,0.375,0.875,0.274,0.861],[0.736,0.829,0.247]],[6,0,0.5645,265,-0.374,[0.205,0.04,0.955,0.223,0.125],[0.681,0.711,0.844]],[5,1,0.6917,22,0.156,[0.059,0.63,0.11,0.047,0.068],[0.966,0.759,0.089]],[5,0,0.3562,289,-0.1,[0.383,0.781,0.565,0.885,0.86],[0.767,0.359,0.233]],[6,0,0.7044,226,-0.137,[0.964,0.691,0.729,0.929,0.076],[0.099,0.181,0.656]],[10,0,0.7413,62,0.028,[0.037,0.67,0.337,0.721,0.091],[0.818,0.28,0.466]],[6,0,0.0158,204,0.164,[0.847,0.732,0.889,0.774,0.096],[0.336,0.966,0.674]],[6,0,0.5313,227,-0.047,[0.564,0.886,0.88,0.446,0.976],[0.758,0.789,0.984]],[2,0,0.0747,98,-0.14,[0.936,0.682,0.065,0.698,0.864],[0.721,0.064,0.726]],[10,0,0.9536,70,-0.237,[0.637,0.717,0.282,0.111,0.283],[0.602,0.293,0.62]],[10,0,0.3207,31,-0.093,[0.502,0.15,0.852,0.301,0.027],[0.282,0.962,0.212]],[7,0,0.8504,370,-0.278,[0.114,0.304,0.982,0.618,0.961],[0.856,0.407,0.621]],[6,0,0.9184,220,0.148,[0.126,0.556,0.86,0.892,0.79],[0.781,0.829,0.368]],[9,0,0.1652,357,-0.439,[0.632,0.851,0.891,0.59,0.98],[0.416,0.173,0.351]],[3,0,0.1202,385,0.278,[0.48,0.26,0.25,0.938,0.645],[0.373,0.539,0.839]],[3,0,0.5485,118,0.567,[0.332,0.176,0.335,0.699,0.39],[0.97,0.519,0.789]],[8,0,0.2465,202,0.003,[0.655,0.366,0.232,0.985,0.39],[0.218,0.555,0.621]],[4,0,0.3685,238,0.451,[0.827,0.643,0.037,0.667,0.089],[0.183,0.479,0.236]],[0,1,0.1331,23,-0.043,[0.973,0.045,0.325,0.343,0.207],[0.345,0.739,0.911]],[9,0,0.4703,207,-0.13,[0.421,0.716,0.666,0.068,0.51],[0.176,0.609,0.136]],[4,0,0.4187,335,0.13,[0.352,0.132,0.676,0.805,0.778],[0.327,0.607,0.877]],[2,1,0.0999,5,0.001,[0.497,0.668,0.14,0.939,0.017],[0.806,0.492,0.106]],[9,0,0.2056,310,-0.119,[0.971,0.46,0.944,0.801,0.904],[0.582,0.25,0.495]],[3,0,0.4002,251,-0.217,[0.58,0.228,0.041,0.541,0.54],[0.17,0.586,0.445]],[5,0,0.312,344,-0.141,[0.463,0.141,0.694,0.666,0.022],[0.181,0.867,0.633]],[3,0,0.9364,277,0.057,[0.979,0.917,0.189,0.79,0.779],[0.497,0.697,0.362]],[6,0,0.6759,47,-0.038,[0.223,0.504,0.317,0.82,0.843],[0.829,0.337,0.061]],[5,0,0.2208,114,-0.514,[0.511,0.998,0.893,0.194,0.628],[0.096,0.277,0.73]],[4,0,0.9761,327,0.057,[0.483,0.982,0.498,0.369,0.987],[0.984,0.312,0.949]],[7,0,0.1322,193,0.29,[0.964,0.788,0.182,0.009,0.56],[0.816,0.054,0.901]],[5,0,0.2999,189,-0.094,[0.82,0.469,0.086,0.611,0.372],[0.554,0.504,0.676]],[6,0,0.1408,380,-0.193,[0.436,0.829,0.138,0.078,0.176],[0.231,0.712,0.575]],[10,1,0.9704,16,0.11,[0.288,0.7,0.012,0.666,0.13],[0.482,0.252,0.528]],[7,0,0.7975,182,0.135,[0.749,0.11,0.213,0.728,0.365],[0.939,0.429,0.151]],[8,0,0.3764,85,-0.191,[0.98,0.812,0.351,0.58,0.685],[0.918,0.803,0.624]],[5,0,0.3127,177,-0.626,[0.85,0.379,0.457,0.013,0.571],[0.186,0.855,0.839]],[5,0,0.0152,349,0.003,[0.172,0.082,0.048,0.107,0.243],[0.479,0.583,0.099]],[10,0,0.7567,318,-0.144,[0.017,0.02,0.698,0.804,0.406],[0.404,0.68,0.795]],[7,0,0.0858,273,-0.001,[0.36,0.543,0.931,0.29,0.015],[0.597,0.113,0.616]],[2,0,0.6525,209,-0.145,[0.29,0.95,0.458,0.422,0.707],[0.339,0.414,0.04]],[6,0,0.5856,208,0.251,[0.909,0.932,0.661,0.889,0.975],[0.258,0.806,0.103]],[8,0,0.7356,230,-0.138,[0.088,0.447,0.546,0.979,0.495],[0.896,0.181,0.356]],[4,0,0.8198,65,0.198,[0.952,0.86,0.491,0.56,0.607],[0.986,0.392,0.145]],[8,0,0.3809,169,0.192,[0.42,0.745,0.261,0.96,0.841],[0.799,0.054,0.365]],[7,0,0.4132,253,0.527,[0.489,0.515,0.566,0.125,0.931],[0.408,0.559,0.486]],[3,0,0.8138,75,0.177,[0.4,0.327,0.393,0.211,0.89],[0.125,0.704,0.993]],[6,0,0.7318,157,0.398,[0.189,0.151,0.952,0.523,0.37],[0.189,0.432,0.048]],[6,0,0.3019,280,0.121,[0.302,0.387,0.656,0.36,0.043],[0.763,0.245,0.689]],[7,0,0.2842,366,-0.03,[0.66,0.779,0.404,0.283,0.174],[0.351,0.195,0.681]],[1,0,0.3907,122,-0.024,[0.606,0.853,0.22,0.461,0.993],[0.64,0.084,0.604]],[4,0,0.7589,86,0.125,[0.727,0.805,0.642,0.636,0.039],[0.75,0.687,0.063]],[10,0,0.3155,64,0.379,[0.646,0.673,0.803,0.029,0.141],[0.449,0.264,0.058]],[6,0,0.1742,367,0.016,[0.451,0.073,0.224,0.807,0.25],[0.288,0.16,0.613]],[10,0,0.2009,210,0.231,[0.996,0.542,0.021,0.456,0.565],[0.983,0.402,0.623]],[7,0,0.6771,384,0.273,[0.819,0.278,0.275,0.96,0.744],[0.111,0.105,0.311]],[3,0,0.7649,334,0.003,[0.039,0.427,0.095,0.707,0.642],[0.85,0.535,0.201]],[7,0,0.5527,81,0.198,[0.221,0.052,0.666,0.011,0.099],[0.815,0.378,0.51]],[2,0,0.4863,146,-0.098,[0.156,0.899,0.695,0.799,0.516],[0.476,0.841,0.756]],[3,0,0.5135,258,0.171,[0.52,0.228,0.078,0.197,0.724],[0.704,0.263,0.5]],[5,0,0.0973,322,-0.325,[0.149,0.582,0.885,0.748,0.784],[0.655,0.477,0.511]],[3,0,0.0304,181,-0.359,[0.751,0.136,0.35,0.641,0.937],[0.463,0.551,0.516]],[8,0,0.3795,320,-0.153,[0.933,0.892,0.849,0.522,0.593],[0.865,0.168,0.748]],[4,0,0.6722,214,-0.222,[0.715,0.03,0.972,0.364,0.524],[0.814,0.195,0.265]],[5,1,0.8341,18,0.276,[0.969,0.632,0.112,0.939,0.178],[0.552,0.71,0.195]],[4,0,0.091,378,0.208,[0.373,0.7,0.392,0.629,0.954],[0.554,0.221,0.178]],[3,0,0.6439,136,0.321,[0.067,0.869,0.366,0.775,0.325],[0.085,0.049,0.24]],[7,0,0.399,263,0.087,[0.99,0.646,0.675,0.342,0.546],[0.953,0.612,0.287]],[6,0,0.0629,42,-0.234,[0.243,0.085,0.464,0.962,0.493],[0.367,0.104,0.586]],[5,0,0.8033,102,0.043,[0.758,0.142,0.901,0.262,0.676],[0.901,0.715,0.207]],[4,0,0.267,351,0.144,[0.294,0.799,0.824,0.956,0.928],[0.943,0.052,0.855]],[6,0,0.6272,328,-0.065,[0.612,0.709,0.405,0.403,0.465],[0.353,0.709,0.768]],[5,0,0.0893,307,0.327,[0.743,0.283,0.591,0.798,0.97],[0.223,0.342,0.702]],[7,1,0.1558,6,0.338,[0.407,0.386,0.416,0.368,0.851],[0.703,0.313,0.469]],[5,0,0.4702,192,0.031,[0.652,0.045,0.096,0.196,0.457],[0.971,0.995,0.121]],[5,0,0.7534,124,0.3,[0.78,0.565,0.677,0.839,0.719],[0.111,0.326,0.57]],[5,1,0.0511,17,0.139,[0.486,0.938,0.53,0.946,0.776],[0.742,0.954,0.468]],[4,0,0.9249,39,0.025,[0.868,0.07,0.452,0.731,0.431],[0.461,0.21,0.692]],[5,0,0.2746,388,0.021,[0.308,0.255,0.645,0.454,0.249],[0.141,0.513,0.922]],[7,0,0.3338,129,-0.142,[0.204,0.697,0.31,0.699,0.551],[0.863,0.244,0.872]],[5,0,0.5963,134,-0.331,[0.719,0.623,0.085,0.597,0.678],[0.038,0.726,0.844]],[6,0,0.3352,211,-0.299,[0.288,0.807,0.149,0.006,0.036],[0.712,0.453,0.855]],[1,0,0.7843,371,-0.435,[0.515,0.467,0.684,0.728,0.508],[0.219,0.263,0.354]],[3,0,0.0063,286,-0.014,[0.684,0.946,0.942,0.208,0.898],[0.746,0.286,0.108]],[4,0,0.2451,30,-0.088,[0.272,0.374,0.263,0.669,0.989],[0.39,0.288,0.615]],[2,0,0.3279,128,0.174,[0.258,0.419,0.664,0.141,0.069],[0.058,0.578,0.16]],[8,0,0.0881,222,-0.24,[0.664,0.679,0.614,0.413,0.104],[0.751,0.232,0.616]],[4,0,0.2101,95,0.217,[0.515,0.843,0.077,0.274,0.159],[0.268,0.085,0.517]],[8,0,0.6288,288,0.253,[0.378,0.669,0.021,0.083,0.386],[0.439,0.703,0.583]],[0,0,0.8874,383,0.174,[0.712,0.205,0.935,0.671,0.806],[0.608,0.879,0.202]],[5,0,0.9279,89,0.166,[0.748,0.265,0.698,0.302,0.357],[0.86,0.855,0.806]],[6,0,0.7399,360,-0.212,[0.277,0.713,0.795,0.186,0.382],[0.777,0.549,0.617]],[3,0,0.0251,359,-0.124,[0.425,0.799,0.377,0.647,0.088],[0.945,0.982,0.648]],[5,0,0.736,140,-0.005,[0.743,0.043,0.799,0.897,0.959],[0.31,0.192,0.53]],[9,0,0.2099,267,-0.27,[0.258,0.826,0.772,0.145,0.016],[0.548,0.694,0.508]],[8,0,0.3808,119,0.173,[0.318,0.387,0.923,0.466,0.922],[0.858,0.318,0.009]],[4,0,0.5831,241,0.309,[0.778,0.525,0.98,0.642,0.79],[0.632,0.356,0.475]],[2,0,0.6875,168,0.009,[0.882,0.397,0.445,0.512,0.483],[0.404,0.421,0.06]],[3,0,0.2408,283,0.373,[0.348,0.666,0.78,0.321,0.176],[0.409,0.874,0.476]],[10,0,0.3979,121,0.077,[0.305,0.764,0.949,0.688,0.526],[0.12,0.336,0.13]],[4,0,0.0437,296,-0.252,[0.784,0.443,0.096,0.269,0.798],[0.658,0.217,0.792]],[7,1,0.0389,15,0.222,[0.857,0.258,0.291,0.683,0.562],[0.812,0.742,0.526]],[10,0,0.5845,50,0.293,[0.175,0.545,0.921,0.091,0.718],[0.785,0.067,0.715]],[7,0,0.2906,33,0.108,[0.337,0.289,0.244,0.596,0.321],[0.201,0.549,0.545]],[6,0,0.5607,353,0.016,[0.182,0.234,0.51,0.61,0.412],[0.165,0.173,0.246]],[1,0,0.3164,352,-0.322,[0.966,0.493,0.478,0.658,0.836],[0.59,0.739,0.161]],[7,0,0.2226,295,-0.021,[0.149,0.159,0.176,0.541,0.014],[0.537,0.375,0.533]],[6,0,0.8538,317,0.201,[0.961,0.775,0.79,0.127,0.697],[0.989,0.853,0.146]],[5,0,0.0006,244,-0.085,[0.539,0.533,0.896,0.908,0.448],[0.481,0.328,0.918]],[10,0,0.0534,240,-0.14,[0.323,0.071,0.154,0.265,0.485],[0.564,0.069,0.709]],[5,1,0.4041,24,-0.095,[0.098,0.275,0.772,0.751,0.952],[0.228,0.954,0.988]],[0,0,0.5335,131,0.148,[0.896,0.948,0.71,0.393,0.336],[0.517,0.302,0.931]],[5,0,0.9704,152,0.182,[0.522,0.198,0.08,0.208,0.474],[0.812,0.236,0.823]],[8,0,0.9114,165,-0.161,[0.666,0.552,0.263,0.919,0.104],[0.479,0.192,0.929]],[10,0,0.0451,331,-0.033,[0.277,0.879,0.377,0.126,0.764],[0.762,0.222,0.18]],[9,0,0.411,94,0.306,[0.482,0.61,0.596,0.686,0.057],[0.239,0.268,0.932]],[3,0,0.1765,386,0.062,[0.127,0.528,0.772,0.88,0.581],[0.755,0.209,0.764]],[9,0,0.7873,108,-0.159,[0.163,0.549,0.262,0.941,0.723],[0.552,0.487,0.821]],[10,1,0.7887,9,-0.178,[0.306,0.89,0.821,0.324,0.211],[0.2,0.298,0.078]],[6,0,0.8559,347,-0.212,[0.755,0.524,0.548,0.093,0.803],[0.605,0.924,0.769]],[7,0,0.3708,271,0.318,[0.09,0.673,0.439,0.757,0.097],[0.208,0.597,0.847]],[7,0,0.1106,311,0.111,[0.509,0.695,0.454,0.456,0.949],[0.719,0.323,0.795]],[7,0,0.3833,52,0.257,[0.199,0.017,0.948,0.548,0.864],[0.422,0.402,0.414]],[1,0,0.1397,239,-0.059,[0.48,0.6,0.049,0.634,0.359],[0.079,0.963,0.356]],[5,0,0.8495,162,-0.048,[0.532,0.545,0.896,0.409,0.045],[0.305,0.435,0.413]],[6,0,0.2353,264,0.146,[0.864,0.311,0.206,0.646,0.208],[0.992,0.534,0.209]],[6,0,0.0045,390,0.165,[0.713,0.901,0.435,0.593,0.985],[0.302,0.77,0.691]],[5,0,0.9892,245,-0.298,[0.467,0.654,0.112,0.429,0.839],[0.782,0.564,0.648]],[7,0,0.2124,219,-0.404,[0.261,0.1,0.746,0.899,0.404],[0.237,0.072,0.32]],[7,0,0.2383,87,0.224,[0.846,0.46,0.823,0.259,0.686],[0.217,0.076,0.082]],[6,0,0.0927,365,0.103,[0.878,0.186,0.443,0.222,0.011],[0.409,0.307,0.97]],[10,0,0.7677,356,0.047,[0.954,0.868,0.288,0.507,0.202],[0.212,0.287,0.331]],[4,1,0.711,10,0.1,[0.452,0.231,0.758,0.511,0.713],[0.815,0.773,0.273]],[10,0,0.6793,154,0.545,[0.259,0.549,0.633,0.463,0.61],[0.803,0.308,0.638]],[10,0,0.5001,198,0.174,[0.37,0.869,0.311,0.927,0.842],[0.653,0.575,0.97]],[8,0,0.9702,188,-0.288,[0.67,0.856,0.473,0.993,0.18],[0.456,0.12,0.546]],[4,0,0.0434,321,-0.269,[0.403,0.703,0.758,0.241,0.655],[0.754,0.694,0.957]],[7,0,0.0558,130,-0.061,[0.831,0.419,0.425,0.289,0.832],[0.367,0.223,0.42]],[10,0,0.9167,398,0.33,[0.045,0.107,0.736,0.315,0.357],[0.256,0.129,0.828]],[4,0,0.1563,368,0.012,[0.309,0.431,0.928,0.387,0.586],[0.113,0.124,0.437]],[2,0,0.9502,100,0.026,[0.038,0.856,0.027,0.608,0.03],[0.034,0.615,0.657]],[5,0,0.0695,373,-0.175,[0.181,0.972,0.771,0.781,0.703],[0.179,0.495,0.999]],[5,0,0.4872,285,-0.451,[0.812,0.332,0.709,0.763,0.736],[0.414,0.844,0.185]],[5,0,0.405,105,-0.232,[0.651,0.638,0.451,0.53,0.8],[0.922,0.821,0.108]],[10,0,0.5637,97,0.021,[0.433,0.024,0.074,0.791,0.214],[0.005,0.749,0.838]],[8,0,0.1509,379,0.497,[0.875,0.892,0.274,0.987,0.609],[0.261,0.027,0.73]],[3,0,0.3092,56,0.007,[0.289,0.643,0.214,0.599,0.564],[0.72,0.262,0.963]],[3,0,0.6639,48,-0.242,[0.445,0.262,0.029,0.103,0.872],[0.06,0.393,0.422]],[5,1,0.7435,4,-0.144,[0.031,0.924,0.549,0.811,0.002],[0.049,0.45,0.003]],[0,0,0.8859,330,-0.252,[0.308,0.176,0.631,0.514,0.794],[0.432,0.737,0.287]],[3,0,0.6872,372,0.144,[0.604,0.856,0.718,0.591,0.993],[0.498,0.911,0.82]],[10,0,0.5326,302,-0.027,[0.691,0.779,0.7,0.148,0.991],[0.526,0.908,0.102]],[6,0,0.3282,196,-0.299,[0.151,0.315,0.485,0.893,0.888],[0.781,0.635,0.762]],[7,0,0.5259,36,0.297,[0.038,0.7,0.805,0.71,0.094],[0.864,0.37,0.131]],[4,0,0.2259,304,0.367,[0.953,0.172,0.382,0.761,0.982],[0.071,0.395,0.007]],[5,1,0.6621,11,0.067,[0.905,0.879,0.936,0.081,0.737],[0.89,0.679,0.659]],[10,0,0.374,235,0.019,[0.676,0.843,0.787,0.512,0.719],[0.93,0.761,0.982]],[9,0,0.4481,144,0.264,[0.203,0.386,0.584,0.698,0.672],[0.716,0.126,0.907]],[3,0,0.2593,205,0.005,[0.488,0.113,0.167,0.373,0.985],[0.211,0.964,0.975]],[5,0,0.0118,172,0.327,[0.152,0.578,0.612,0.239,0.688],[0.307,0.589,0.863]],[7,0,0.8407,32,0.454,[0.425,0.271,0.908,0.49,0.899],[0.675,0.499,0.011]],[2,0,0.8431,292,0.094,[0.564,0.824,0.446,0.974,0.519],[0.642,0.45,0.477]],[6,0,0.4177,355,-0.04,[0.958,0.208,0.658,0.296,0.956],[0.151,0.165,0.755]],[4,0,0.3113,35,-0.078,[0.291,0.716,0.994,0.617,0.054],[0.209,0.422,0.822]],[10,0,0.61,381,0.394,[0.817,0.859,0.379,0.918,0.793],[0.329,0.482,0.774]],[4,0,0.0618,107,0.409,[0.642,0.892,0.961,0.225,0.638],[0.125,0.874,0.001]],[1,0,0.3716,77,-0.09,[0.23,0.493,0.308,0.936,0.311],[0.53,0.326,0.979]],[9,0,0.3131,376,0.047,[0.413,0.076,0.059,0.2,0.387],[0.191,0.326,0.715]],[3,0,0.1692,217,0.143,[0.676,0.241,0.929,0.524,0.277],[0.944,0.85,0.188]],[5,0,0.5761,303,-0.307,[0.637,0.969,0.965,0.166,0.119],[0.964,0.499,0.124]],[10,0,0.9956,358,0.064,[0.408,0.706,0.994,0.783,0.316],[0.799,0.55,0.973]],[1,0,0.1754,159,0.419,[0.251,0.337,0.162,0.318,0.936],[0.999,0.821,0.784]],[8,0,0.0195,256,-0.04,[0.208,0.467,0.543,0.224,0.395],[0.085,0.237,0.827]],[10,0,0.5345,225,-0.028,[0.401,0.372,0.948,0.823,0.175],[0.019,0.835,0.621]],[5,1,0.6825,19,0.368,[0.194,0.508,0.771,0.82,0.522],[0.163,0.592,0.608]],[5,0,0.8988,374,-0.166,[0.621,0.23,0.784,0.276,0.518],[0.259,0.957,0.634]],[6,0,0.8587,339,0.006,[0.603,0.18,0.73,0.515,0.559],[0.817,0.541,0.703]],[3,0,0.9303,266,-0.02,[0.123,0.62,0.603,0.606,0.232],[0.158,0.853,0.118]],[5,1,0.973,13,0.129,[0.961,0.296,0.813,0.173,0.626],[0.91,0.39,0.548]],[5,0,0.2951,257,-0.1,[0.438,0.165,0.19,0.011,0.883],[0.823,0.262,0.625]],[4,0,0.2564,270,-0.134,[0.139,0.787,0.641,0.992,0.568],[0.826,0.272,0.0]],[7,0,0.8931,187,0.015,[0.758,0.595,0.726,0.806,0.191],[0.879,0.802,0.274]],[4,0,0.2095,73,0.24,[0.711,0.104,0.973,0.346,0.135],[0.96,0.669,0.677]],[6,0,0.6624,194,0.193,[0.341,0.573,0.834,0.801,0.446],[0.498,0.885,0.615]],[10,0,0.494,143,0.062,[0.616,0.141,0.901,0.656,0.946],[0.469,0.52,0.252]],[6,0,0.3207,99,-0.463,[0.782,0.639,0.369,0.017,0.574],[0.095,0.399,0.597]],[0,1,0.819,2,0.013,[0.537,0.361,0.194,0.859,0.378],[0.007,0.952,0.113]],[8,0,0.0038,93,-0.534,[0.884,0.131,0.734,0.059,0.263],[0.168,0.69,0.924]],[3,0,0.2051,301,-0.25,[0.831,0.17,0.634,0.332,0.126],[0.625,0.78,0.713]],[3,0,0.1179,248,0.055,[0.518,0.278,0.486,0.26,0.779],[0.255,0.296,0.383]],[10,0,0.7616,231,-0.001,[0.6,0.356,0.027,0.091,0.09],[0.067,0.418,0.266]],[0,0,0.7677,272,0.041,[0.596,0.74,0.671,0.494,0.598],[0.585,0.134,0.665]],[2,0,0.2165,314,0.117,[0.344,0.06,0.997,0.451,0.464],[0.461,0.555,0.944]],[10,0,0.1711,170,-0.198,[0.0,0.35,0.671,0.485,0.223],[0.667,0.698,0.482]],[5,0,0.9467,392,-0.257,[0.225,0.014,0.178,0.328,0.359],[0.602,0.524,0.248]],[2,0,0.5613,156,-0.407,[0.235,0.87,0.34,0.69,0.339],[0.156,0.075,0.782]],[6,0,0.9465,282,-0.102,[0.94,0.612,0.533,0.912,0.281],[0.223,0.528,0.791]],[10,0,0.9333,345,0.396,[0.25,0.303,0.177,0.276,0.445],[0.102,0.879,0.034]],[10,0,0.5393,236,-0.159,[0.021,0.515,0.343,0.737,0.49],[0.232,0.691,0.978]],[0,0,0.3819,46,0.212,[0.776,0.598,0.832,0.423,0.457],[0.473,0.089,0.718]],[7,0,0.4595,213,0.168,[0.345,0.659,0.523,0.278,0.203],[0.982,0.889,0.053]],[5,1,0.8752,3,0.158,[0.823,0.433,0.649,0.948,0.399],[0.169,0.572,0.582]],[0,0,0.9617,183,-0.224,[0.481,0.331,0.388,0.172,0.799],[0.494,0.365,0.606]],[5,0,0.4331,399,0.069,[0.503,0.92,0.952,0.908,0.413],[0.604,0.465,0.499]],[0,0,0.2847,233,-0.154,[0.305,0.891,0.593,0.286,0.412],[0.537,0.394,0.594]],[0,0,0.7026,57,0.447,[0.345,0.002,0.493,0.69,0.289],[0.624,0.908,0.953]],[9,0,0.2275,51,0.248,[0.352,0.288,0.464,0.277,0.636],[0.627,0.167,0.362]],[6,0,0.9073,68,-0.064,[0.896,0.067,0.042,0.814,0.222],[0.131,0.739,0.455]],[0,0,0.1524,142,-0.214,[0.283,0.408,0.326,0.983,0.676],[0.855,0.645,0.956]],[6,0,0.3096,350,0.052,[0.833,0.429,0.031,0.32,0.022],[0.52,0.225,0.627]],[6,1,0.7254,26,-0.027,[0.157,0.288,0.442,0.625,0.092],[0.865,0.98,0.644]],[5,0,0.198,354,-0.321,[0.43,0.689,0.244,0.492,0.352],[0.716,0.195,0.747]],[8,0,0.3967,203,0.373,[0.398,0.525,0.404,0.297,0.65],[0.18,0.678,0.637]],[9,0,0.1155,132,0.179,[0.448,0.949,0.671,0.462,0.938],[0.446,0.502,0.331]],[6,0,0.5522,341,-0.348,[0.558,0.353,0.458,0.708,0.671],[0.951,0.934,0.463]],[3,0,0.7345,324,0.212,[0.003,0.553,0.13,0.603,0.938],[0.232,0.426,0.005]],[3,1,0.2915,29,-0.135,[0.952,0.192,0.463,0.223,0.552],[0.391,0.174,0.057]],[8,0,0.1442,186,0.039,[0.771,0.744,0.474,0.708,0.061],[0.982,0.872,0.863]],[8,0,0.6722,312,-0.111,[0.686,0.264,0.237,0.783,0.437],[0.257,0.503,0.243]],[5,0,0.7581,247,-0.132,[0.357,0.661,0.941,0.377,0.067],[0.637,0.78,0.47]],[5,0,0.2277,316,0.048,[0.836,0.807,0.277,0.547,0.546],[0.292,0.04,0.288]],[6,0,0.4641,287,-0.221,[0.716,0.037,0.0,0.749,0.571],[0.507,0.093,0.047]],[5,0,0.8836,259,0.144,[0.769,0.626,0.99,0.866,0.799],[0.224,0.866,0.489]],[7,0,0.0527,228,0.118,[0.941,0.768,0.97,0.001,0.628],[0.376,0.669,0.248]],[4,0,0.3376,375,-0.108,[0.967,0.583,0.029,0.155,0.613],[0.811,0.315,0.88]],[2,0,0.5612,237,0.327,[0.648,0.281,0.033,0.554,0.188],[0.582,0.778,0.92]],[7,0,0.8825,185,0.046,[0.205,0.017,0.738,0.203,0.453],[0.804,0.777,0.925]],[7,0,0.0984,391,-0.101,[0.236,0.378,0.286,0.97,0.855],[0.102,0.67,0.347]],[4,0,0.4369,109,0.149,[0.02,0.283,0.164,0.096,0.496],[0.958,0.421,0.905]],[8,0,0.3946,148,0.272,[0.961,0.923,0.963,0.962,0.445],[0.447,0.986,0.287]],[5,0,0.9535,274,0.172,[0.658,0.976,0.571,0.475,0.139],[0.191,0.05,0.866]],[7,0,0.9895,206,-0.013,[0.646,0.656,0.955,0.155,0.238],[0.074,0.731,0.878]],[3,0,0.5337,284,-0.153,[0.568,0.333,0.787,0.148,0.331],[0.774,0.456,0.889]],[7,0,0.2125,337,-0.265,[0.559,0.628,0.752,0.36,0.083],[0.778,0.362,0.841]],[10,0,0.7766,59,0.027,[0.077,0.25,0.451,0.841,0.914],[0.506,0.943,0.473]],[6,0,0.8056,137,-0.386,[0.237,0.85,0.633,0.256,0.916],[0.679,0.796,0.033]],[6,0,0.1229,221,0.378,[0.075,0.191,0.758,0.72,0.085],[0.03,0.478,0.451]],[10,0,0.0146,232,0.155,[0.085,0.338,0.556,0.16,0.878],[0.871,0.147,0.929]],[6,0,0.7083,139,0.174,[0.293,0.623,0.888,0.154,0.189],[0.191,0.778,0.508]],[7,0,0.1666,171,0.002,[0.466,0.825,0.323,0.201,0.46],[0.581,0.7,0.169]],[3,0,0.9685,53,-0.222,[0.193,0.772,0.02,0.799,0.001],[0.074,0.277,0.022]],[1,0,0.5487,300,0.305,[0.907,0.599,0.697,0.813,0.282],[0.079,0.67,0.027]],[10,0,0.927,299,-0.103,[0.635,0.803,0.219,0.082,0.746],[0.101,0.388,0.764]],[8,1,0.3685,8,-0.009,[0.562,0.05,0.613,0.856,0.083],[0.195,0.156,0.425]],[5,0,0.9111,268,-0.099,[0.996,0.543,0.187,0.22,0.914],[0.626,0.909,0.26]],[6,1,0.0784,21,-0.096,[0.491,0.405,0.363,0.763,0.737],[0.006,0.156,0.549]],[4,0,0.96,113,0.277,[0.164,0.566,0.885,0.319,0.305],[0.021,0.458,0.386]],[5,0,0.6831,138,0.045,[0.655,0.715,0.413,0.091,0.842],[0.478,0.702,0.962]],[7,0,0.6477,149,0.313,[0.325,0.569,0.353,0.894,0.675],[0.473,0.331,0.728]],[4,0,0.7081,178,-0.117,[0.722,0.387,0.625,0.37,0.179],[0.057,0.192,0.707]],[10,0,0.8719,141,0.205,[0.223,0.348,0.514,0.691,0.921],[0.385,0.979,0.255]],[6,0,0.3733,229,-0.068,[0.94,0.885,0.57,0.46,0.131],[0.024,0.066,0.918]],[7,0,0.8939,197,0.432,[0.415,0.866,0.315,0.65,0.736],[0.978,0.572,0.929]],[10,0,0.872,176,0.001,[0.158,0.39,0.708,0.333,0.938],[0.888,0.439,0.357]],[8,0,0.1004,173,-0.561,[0.18,0.835,0.324,0.913,0.768],[0.717,0.358,0.88]],[8,1,0.6638,12,0.442,[0.812,0.18,0.783,0.242,0.144],[0.631,0.914,0.985]],[5,0,0.1892,117,-0.032,[0.759,0.423,0.521,0.772,0.338],[0.293,0.6,0.037]],[10,0,0.8343,101,0.179,[0.643,0.106,0.795,0.379,0.668],[0.678,0.01,0.279]],[9,0,0.0521,363,0.221,[0.131,0.504,0.719,0.835,0.015],[0.932,0.596,0.084]],[0,0,0.3056,166,0.115,[0.68,0.205,0.283,0.578,0.844],[0.6,0.907,0.34]],[5,0,0.3385,254,-0.368,[0.237,0.874,0.413,0.493,0.154],[0.927,0.546,0.822]],[10,0,0.5959,191,0.165,[0.569,0.88,0.827,0.201,0.767],[0.421,0.227,0.018]],[10,1,0.801,7,-0.097,[0.15,0.402,0.433,0.262,0.958],[0.926,0.893,0.954]],[5,0,0.7978,243,-0.109,[0.82,0.98,0.999,0.816,0.714],[0.978,0.005,0.696]],[4,0,0.6444,294,-0.14,[0.89,0.82,0.931,0.341,0.633],[0.85,0.899,0.617]],[4,0,0.2617,297,0.266,[0.269,0.49,0.31,0.106,0.574],[0.894,0.111,0.089]],[6,0,0.5688,343,-0.176,[0.887,0.06,0.241,0.386,0.424],[0.167,0.065,0.941]],[10,0,0.0208,323,-0.371,[0.017,0.422,0.01,0.61,0.774],[0.866,0.185,0.489]],[5,0,0.1926,72,-0.482,[0.465,0.003,0.643,0.786,0.944],[0.816,0.528,0.645]],[4,0,0.7027,298,0.033,[0.078,0.554,0.707,0.066,0.446],[0.688,0.401,0.117]],[9,0,0.1933,127,-0.176,[0.854,0.402,0.667,0.617,0.892],[0.147,0.284,0.513]],[10,1,0.8866,1,0.174,[0.482,0.889,0.909,0.793,0.257],[0.642,0.984,0.048]],[7,0,0.6531,71,-0.101,[0.38,0.596,0.926,0.947,0.584],[0.881,0.471,0.21]],[4,0,0.7815,60,-0.208,[0.88,0.541,0.276,0.246,0.353],[0.568,0.672,0.875]],[6,0,0.594,76,-0.205,[0.637,0.621,0.478,0.761,0.599],[0.601,0.26,0.661]],[4,0,0.6683,82,-0.261,[0.504,0.676,0.865,0.349,0.296],[0.465,0.314,0.036]],[10,0,0.2404,224,0.151,[0.991,0.205,0.718,0.467,0.604],[0.779,0.61,0.495]],[5,0,0.711,69,0.26,[0.878,0.443,0.741,0.132,0.514],[0.517,0.089,0.277]],[0,0,0.4047,44,-0.695,[0.352,0.385,0.306,0.716,0.571],[0.587,0.607,0.619]],[9,0,0.3639,291,-0.049,[0.177,0.71,0.666,0.648,0.72],[0.339,0.512,0.079]],[4,0,0.2005,67,-0.033,[0.812,0.745,0.751,0.342,0.919],[0.148,0.068,0.791]],[1,0,0.4568,90,0.003,[0.745,0.238,0.42,0.101,0.365],[0.751,0.633,0.877]],[8,0,0.8636,175,-0.0,[0.3,0.618,0.974,0.949,0.558],[0.013,0.28,0.962]],[9,0,0.8491,104,0.158,[0.283,0.759,0.572,0.804,0.089],[0.428,0.257,0.827]],[4,0,0.5323,63,-0.005,[0.141,0.596,0.73,0.229,0.659],[0.459,0.957,0.097]],[10,0,0.8397,342,-0.071,[0.338,0.745,0.713,0.57,0.846],[0.123,0.292,0.821]],[5,0,0.2779,61,0.11,[0.122,0.222,0.493,0.005,0.458],[0.679,0.641,0.734]],[8,0,0.2585,195,0.179,[0.6,0.46,0.766,0.584,0.823],[0.611,0.735,0.925]],[3,0,0.9411,313,0.249,[0.263,0.021,0.738,0.639,0.179],[0.297,0.636,0.745]],[4,0,0.5349,255,0.162,[0.105,0.511,0.925,0.712,0.445],[0.357,0.275,0.716]],[9,0,0.756,125,-0.071,[0.532,0.646,0.96,0.66,0.245],[0.01,0.951,0.369]],[8,0,0.6147,58,0.155,[0.54,0.595,0.158,0.508,0.693],[0.874,0.178,0.299]],[8,0,0.9787,88,-0.351,[0.212,0.179,0.695,0.101,0.065],[0.108,0.375,0.409]],[5,0,0.5484,246,0.029,[0.19,0.625,0.275,0.805,0.84],[0.441,0.563,0.36]],[8,0,0.6936,278,-0.132,[0.178,0.8,0.387,0.827,0.692],[0.757,0.824,0.972]],[2,0,0.0427,218,0.149,[0.028,0.573,0.785,0.81,0.335],[0.005,0.633,0.353]],[4,0,0.3525,397,-0.079,[0.802,0.961,0.048,0.596,0.27],[0.933,0.151,0.196]],[5,0,0.908,315,0.064,[0.207,0.154,0.113,0.134,0.355],[0.759,0.514,0.203]],[0,0,0.9188,83,-0.286,[0.258,0.97,0.476,0.163,0.085],[0.254,0.908,0.876]],[5,1,0.8838,25,-0.483,[0.935,0.979,0.09,0.165,0.184],[0.873,0.215,0.373]],[0,0,0.808,362,0.245,[0.493,0.307,0.624,0.54,0.15],[0.271,0.522,0.64]],[3,0,0.124,120,-0.036,[0.344,0.13,0.068,0.405,0.992],[0.068,0.273,0.022]],[2,0,0.7866,123,0.366,[0.142,0.349,0.822,0.511,0.502],[0.856,0.746,0.711]],[2,0,0.1116,332,0.029,[0.288,0.673,0.339,0.141,0.788],[0.382,0.505,0.84]],[5,0,0.882,348,-0.101,[0.728,0.121,0.471,0.854,0.974],[0.193,0.445,0.341]],[10,0,0.8662,261,-0.122,[0.565,0.568,0.629,0.327,0.569],[0.09,0.283,0.568]],[3,0,0.8627,163,-0.034,[0.225,0.136,0.384,0.386,0.475],[0.535,0.625,0.32]],[7,0,0.1887,84,0.215,[0.064,0.546,0.916,0.804,0.729],[0.68,0.654,0.979]],[3,0,0.8586,319,-0.106,[0.985,0.765,0.294,0.056,0.381],[0.048,0.875,0.344]],[7,0,0.424,336,-0.204,[0.323,0.148,0.256,0.231,0.03],[0.626,0.355,0.553]],[6,0,0.7361,290,0.21,[0.411,0.981,0.047,0.056,0.768],[0.521,0.775,0.465]],[2,0,0.6847,55,-0.187,[0.591,0.303,0.821,0.378,0.41],[0.183,0.898,0.893]],[8,1,0.6365,28,0.059,[0.047,0.319,0.027,0.653,0.03],[0.032,0.067,0.733]],[6,0,0.6923,164,-0.025,[0.365,0.118,0.547,0.18,0.822],[0.987,0.751,0.807]],[7,0,0.0017,276,0.056,[0.644,0.561,0.666,0.549,0.988],[0.328,0.199,0.157]],[3,0,0.8553,43,0.438,[0.678,0.968,0.201,0.842,0.798],[0.057,0.519,0.667]],[7,0,0.2803,190,0.123,[0.365,0.915,0.575,0.638,0.638],[0.269,0.506,0.739]],[4,0,0.9713,326,0.163,[0.944,0.519,0.853,0.386,0.704],[0.069,0.305,0.29]],[8,1,0.828,20,-0.002,[0.664,0.649,0.131,0.447,0.24],[0.518,0.697,0.115]],[5,0,0.8453,92,-0.079,[0.087,0.565,0.197,0.813,0.91],[0.355,0.758,0.665]],[1,0,0.838,249,0.151,[0.205,0.196,0.389,0.259,0.238],[0.476,0.314,0.293]],[3,0,0.6024,260,0.04,[0.508,0.474,0.368,0.368,0.646],[0.652,0.018,0.489]],[2,0,0.4062,96,0.158,[0.066,0.491,0.333,0.149,0.794],[0.179,0.812,0.06]],[5,0,0.3305,340,0.181,[0.553,0.246,0.209,0.358,0.233],[0.412,0.053,0.907]],[10,0,0.8844,106,-0.266,[0.836,0.193,0.473,0.722,0.802],[0.017,0.471,0.378]],[6,0,0.8774,242,0.345,[0.43,0.732,0.683,0.559,0.717],[0.239,0.869,0.846]],[7,1,0.5863,14,0.004,[0.201,0.916,0.456,0.939,0.087],[0.408,0.466,0.598]],[9,0,0.7114,41,0.276,[0.823,0.142,0.827,0.53,0.671],[0.521,0.962,0.874]],[7,0,0.7646,329,-0.15,[0.351,0.451,0.483,0.154,0.954],[0.39,0.618,0.218]],[10,0,0.9696,150,-0.032,[0.735,0.497,0.779,0.941,0.554],[0.043,0.605,0.951]],[1,0,0.3599,161,0.432,[0.404,0.745,0.411,0.983,0.313],[0.612,0.115,0.251]],[6,0,0.3539,37,-0.095,[0.158,0.978,0.994,0.406,0.651],[0.508,0.913,0.988]],[8,0,0.8282,377,0.04,[0.4,0.757,0.952,0.966,0.628],[0.266,0.765,0.238]],[4,0,0.2022,153,0.07,[0.056,0.651,0.004,0.132,0.136],[0.689,0.349,0.838]],[6,0,0.4762,112,0.207,[0.455,0.427,0.114,0.012,0.487],[0.696,0.261,0.594]],[6,0,0.7762,201,0.141,[0.705,0.969,0.146,0.971,0.589],[0.312,0.296,0.007]],[4,0,0.1768,333,-0.306,[0.631,0.233,0.108,0.181,0.623],[0.916,0.979,0.755]],[5,0,0.4397,252,-0.175,[0.858,0.012,0.24,0.083,0.159],[0.232,0.625,0.254]],[5,0,0.9954,174,0.046,[0.168,0.164,0.384,0.868,0.886],[0.716,0.812,0.493]],[3,0,0.2554,74,0.167,[0.105,0.451,0.602,0.678,0.785],[0.938,0.131,0.636]],[8,0,0.6214,147,0.114,[0.301,0.297,0.96,0.589,0.45],[0.178,0.773,0.182]]];
+const N = RAW.length;
+const H = {
+  r: RAW.map(d => d[0]),          // risk dial 0-10 (higher = more risk-averse)
+  m0: RAW.map(d => d[1]),         // missed payments in base street
+  u: RAW.map(d => d[2]),          // fixed uniform draw for sharing
+  ar: RAW.map(d => d[3]),         // rank used when the share in arrears changes (sandbox)
+  wn: RAW.map(d => d[4]),         // individual noise in willingness (0-1 units)
+  wu: RAW.map(d => d[5]),         // uniform draws for five worries
+  bu: RAW.map(d => d[6])          // uniform draws for wellbeing
+};
+const MEAN = 0.567;               // mean of RiskAversion (Table 2: 0.562; simulated street 0.567)
+const BASE_ARREARS = 30;          // 7.5% of 400 (Table 2: MissedPayment mean 0.075)
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const pct = (x, d = 0) => (x * 100).toFixed(d) + '%';
+const fmt1 = x => (Math.round(x * 10) / 10).toFixed(1);
+
+/* Credit-type sharing (CreditOB). Table 3: AME of RiskAversion -0.062 (0-1 scale); MissedPayment 0.017, not significant (set to 0). Mean 0.055. */
+function pUK(r) { return Math.max(0, 0.055 - 0.062 * (r / 10 - MEAN)); }
+/* Signalling world: borrowers with missed payments never share; others share at a flat rate, so the overall rate is unchanged. */
+const P_SIG = 0.055 / 0.925;
+
+/* Ten counterparties. mean: Table 2; risk: Table 4 RiskAversion AME; miss: Table 4 MissedPayment AME where significant at 10% or better (else 0); ob: Table 4 OB AME. All on 0-1 scale. */
+const DOORS = [
+  {k:'ownbank', name:'Your own bank', grp:'Traditional finance', mean:.366, risk:-.130, miss:-.088, ms:'***', ob:.127},
+  {k:'otherbank', name:'A bank you know (not yours)', grp:'Traditional finance', mean:.165, risk:-.138, miss:0, ob:.094},
+  {k:'unknownbank', name:'A bank you have never heard of', grp:'Traditional finance', mean:.080, risk:-.085, miss:0, ob:.033},
+  {k:'insurer', name:'An insurance company', grp:'Traditional finance', mean:.121, risk:-.106, miss:0, ob:.067},
+  {k:'adviser', name:'A financial adviser firm', grp:'Traditional finance', mean:.152, risk:-.137, miss:-.045, ms:'**', ob:.097},
+  {k:'tech', name:'A technology firm', grp:'Fintech and other firms', mean:.114, risk:-.111, miss:0, ob:.048},
+  {k:'retailer', name:'An online retailer', grp:'Fintech and other firms', mean:.129, risk:-.098, miss:.028, ms:'*', ob:.062},
+  {k:'compare', name:'A price comparison website', grp:'Fintech and other firms', mean:.111, risk:-.095, miss:0, ob:.064},
+  {k:'app', name:'A mobile app provider', grp:'Fintech and other firms', mean:.103, risk:-.109, miss:0, ob:.056},
+  {k:'phone', name:'A mobile phone provider', grp:'Fintech and other firms', mean:.106, risk:-.098, miss:.024, ms:'*', ob:.057}
+];
+const DOOR = Object.fromEntries(DOORS.map(d => [d.k, d]));
+function willing(door, r, m) { return clamp(door.mean + door.risk * (r / 10 - MEAN) + door.miss * (m - 0.075), 0, 1); }
+
+/* Five worries. mean: Table 2; risk & missed: Table 9 (missed only where significant). */
+const WORRIES = [
+  {k:'use', name:'How the data would be used, and who sees it', mean:.956, risk:.043, miss:0},
+  {k:'credit', name:'Effect on my credit score', mean:.673, risk:.102, miss:.256},
+  {k:'store', name:'Data not being stored securely', mean:.958, risk:.048, miss:0},
+  {k:'loss', name:'Losing money if fraudsters get the data', mean:.961, risk:.048, miss:0},
+  {k:'id', name:'Identity theft', mean:.952, risk:.048, miss:0}
+];
+function worryP(w, r, m) { return clamp(w.mean + w.risk * (r / 10 - MEAN) + w.miss * (m - 0.075), 0, 0.999); }
+
+/* street state helpers */
+function isMissed(i, st) { return H.ar[i] < st.arrears; }
+function effR(i, st) { return clamp(H.r[i] + st.delta, 0, 10); }
+function isLit(i, st) {
+  if (st.world === 'off') return false;
+  if (st.world === 'sig') return isMissed(i, st) ? false : H.u[i] < P_SIG;
+  return H.u[i] < pUK(effR(i, st));
+}
+function hhWilling(i, st, doorKey, noisy) {
+  return clamp(willing(DOOR[doorKey], effR(i, st), isMissed(i, st) ? 1 : 0) + (noisy ? 0.4 * H.wn[i] : 0), 0, 1);
+}
+/* risk thirds: fixed by each household's own dial (ties broken by number), so group sizes never change */
+const THIRD = (() => { const o = [...Array(N).keys()].sort((a, b) => (H.r[a] - H.r[b]) || (a - b)); const t = new Array(N); o.forEach((i, q) => { t[i] = Math.min(2, Math.floor(q / (N / 3))); }); return t; })();
+function streetStats(st) {
+  let lit = 0, litM = 0, nM = 0, lo = 0, nLo = 0, hi = 0, nHi = 0, wSum = 0, wM = 0, wC = 0, wLo = 0, wHi = 0;
+  for (let i = 0; i < N; i++) {
+    const L = isLit(i, st), M = isMissed(i, st), g = THIRD[i];
+    if (L) lit++;
+    if (M) { nM++; if (L) litM++; }
+    if (g === 0) { nLo++; if (L) lo++; }
+    if (g === 2) { nHi++; if (L) hi++; }
+    if (st.mode === 'door') {
+      const w = hhWilling(i, st, st.door); wSum += w;
+      if (M) wM += w; else wC += w;
+      if (g === 0) wLo += w; if (g === 2) wHi += w;
+    }
+  }
+  const nC = N - nM;
+  return {lit, rate: lit / N, litM, nM, rateM: nM ? litM / nM : 0, litC: lit - litM, nC, rateC: nC ? (lit - litM) / nC : 0,
+    lo, nLo, rateLo: nLo ? lo / nLo : null, hi, nHi, rateHi: nHi ? hi / nHi : null,
+    wAvg: wSum / N, wM: nM ? wM / nM : null, wC: nC ? wC / nC : null, wLo: nLo ? wLo / nLo : null, wHi: nHi ? wHi / nHi : null};
+}
+/* wellbeing on cards: fixed, generated from the base street (UK world, no dial shift). Table 11 cols 4-6 (CreditOB). */
+const BASE_ST = {delta:0, world:'uk', arrears:BASE_ARREARS, mode:'share'};
+const BASE_LIT = Array.from({length:N}, (_, i) => isLit(i, BASE_ST));
+/* Assigned deterministically so the 23 sharers versus the other 377 reproduce the published gaps: cope 30% vs 42% (-11 pts),
+   not a burden 39% vs 47% (-8 pts), satisfaction 6.2 vs 6.6 (-0.4). */
+const WB = (() => {
+  const lit = [], dark = [];
+  for (let i = 0; i < N; i++) (BASE_LIT[i] ? lit : dark).push(i);
+  const cope = new Array(N).fill(false), nb = new Array(N).fill(false), sat = new Array(N);
+  const pick = (arr, k, col, out) => arr.slice().sort((a, b) => H.bu[a][col] - H.bu[b][col]).slice(0, k).forEach(i => { out[i] = true; });
+  pick(lit, Math.round(lit.length * 0.304), 1, cope); pick(dark, Math.round(dark.length * 0.416), 1, cope);
+  pick(lit, Math.round(lit.length * 0.391), 2, nb); pick(dark, Math.round(dark.length * 0.472), 2, nb);
+  const raw = i => (H.bu[i][0] - 0.5) * 0.4;
+  const adj = (arr, target) => { const m = arr.reduce((t, i) => t + raw(i), 0) / arr.length; arr.forEach(i => { sat[i] = clamp(target + raw(i) - m, 0, 1); }); };
+  adj(lit, 0.617); adj(dark, 0.658);
+  return {cope, nb, sat};
+})();
+function wellbeing(i) { return {sat: Math.round(WB.sat[i] * 10), cope: WB.cope[i], notBurden: WB.nb[i]}; }
+
+/* ============ persistence ============ */
+const KEY = 'whoShares.v1';
+let S = {pos:{deck:'main', idx:0}, visited:{}, last:{}, origin:{}, ans:{}, teacher:false};
+function load() { try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); if (o && o.pos) S = Object.assign(S, o); } } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function resetAll() { try { localStorage.removeItem(KEY); } catch (e) {} S = {pos:{deck:'main', idx:0}, visited:{}, last:{}, origin:{}, ans:{}, teacher:S.teacher}; }
+
+/* ============ tiny helpers ============ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+function say(msg) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = msg; }, 30); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function seg(name, options, current) {
+  return `<div class="seg" role="group" aria-label="${esc(name)}">` + options.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${v === current}">${l}</button>`).join('') + `</div>`;
+}
+function bindSeg(root, onPick) {
+  $$('.seg button', root).forEach(b => b.addEventListener('click', () => {
+    $$('button', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    onPick(b.dataset.v, b);
+  }));
+}
+const isWide = () => window.matchMedia('(min-width: 721px)').matches;
+
+/* ============ the street ============ */
+const WW = 16, WH = 19, GX = 6, GY = 8, BPAD = 13, BW = 10 * WW + 9 * GX + 2 * BPAD, TOP = 30, BH = TOP + 10 * WH + 9 * GY + 36, BGAP = 18;
+function Street(host, opts = {}) {
+  const st = Object.assign({delta:0, world:'uk', sort:'home', mode:'share', door:'ownbank', arrears:BASE_ARREARS,
+    faded:false, selected:null, you:null, enter:false, onSelect:null, label:'Street of 400 simulated households'}, opts);
+  const wrap = document.createElement('div'); wrap.className = 'street-wrap'; host.appendChild(wrap);
+  let wide, nodes = [], svg;
+  function blockOrigin(b) {
+    if (wide) return [9 + b * (BW + BGAP), 18];
+    return [9 + (b % 2) * (BW + BGAP), 18 + Math.floor(b / 2) * (BH + 22)];
+  }
+  function slotXY(b, row, col) { const [bx, by] = blockOrigin(b); return [bx + BPAD + col * (WW + GX), by + TOP + row * (WH + GY)]; }
+  function homeXY(i) { const b = Math.floor(i / 100), k = i % 100; return slotXY(b, Math.floor(k / 10), k % 10); }
+  function rankXY(q) {
+    if (wide) { const gc = Math.floor(q / 10), row = q % 10; return slotXY(Math.floor(gc / 10), row, gc % 10); }
+    const band = q < 200 ? 0 : 1, qq = q % 200, gc = Math.floor(qq / 10), row = qq % 10;
+    return slotXY(band * 2 + Math.floor(gc / 10), row, gc % 10);
+  }
+  function build() {
+    wide = isWide();
+    const W = wide ? 4 * BW + 3 * BGAP + 18 : 2 * BW + BGAP + 18;
+    const Ht = wide ? BH + 30 : 2 * BH + 22 + 30;
+    let s = `<svg class="street${st.enter ? ' enter' : ''}" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="${esc(st.label)}"><defs>
+      <pattern id="shutter" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#222c3b"/><rect width="3" height="6" fill="#3a4a63"/></pattern></defs>`;
+    for (let b = 0; b < 4; b++) {
+      const [bx, by] = blockOrigin(b);
+      s += `<g aria-hidden="true"><rect x="${bx + 30}" y="${by - 12}" width="16" height="14" fill="${'#6d3326'}"/><rect x="${bx + BW - 46}" y="${by - 12}" width="16" height="14" fill="#6d3326"/>
+        <rect x="${bx}" y="${by}" width="${BW}" height="${BH}" rx="2" fill="var(--stone)"/>
+        <rect x="${bx - 3}" y="${by}" width="${BW + 6}" height="9" fill="var(--stone-d)"/>
+        <rect x="${bx}" y="${by + TOP + 4 * (WH + GY) - 5}" width="${BW}" height="2" fill="var(--stone-d)" opacity=".7"/>
+        <path d="M${bx + BW / 2 - 13} ${by + BH} v-20 a13 13 0 0 1 26 0 v20 z" fill="#3a1d16"/>
+        <text x="${bx + BW / 2}" y="${by + BH - 24}" text-anchor="middle" font-size="9" fill="#e7c9a9" font-family="var(--display)">${b + 1}${['', '', '', ''][b]}</text></g>`;
+    }
+    s += `<rect x="0" y="${wide ? BH + 18 : 2 * BH + 40}" width="${W}" height="8" fill="#0e141e" aria-hidden="true"/>`;
+    for (let i = 0; i < N; i++) {
+      const d = ((i % 10) * 25 + Math.floor((i % 100) / 10) * 45 + Math.floor(i / 100) * 120 + (H.u[i] * 200 | 0));
+      s += `<g class="win" data-i="${i}" style="--d:${d}ms"><rect class="pane" width="${WW}" height="${WH}" rx="1.5"/><path class="sash" d="M0 ${WH / 2}H${WW}M${WW / 2} 0V${WH}"/><g class="env"><rect x="${WW - 6}" y="${WH - 5}" width="10" height="7.5" rx=".8"/><path d="M${WW - 6} ${WH - 5}l5 4 5-4"/></g></g>`;
+    }
+    s += `</svg>`;
+    wrap.innerHTML = s;
+    svg = $('svg', wrap);
+    nodes = $$('.win', svg);
+    svg.addEventListener('click', e => { const g = e.target.closest('.win'); if (g) select(+g.dataset.i, true); });
+    update();
+  }
+  function update() {
+    let order = null;
+    if (st.sort === 'risk') order = [...Array(N).keys()].sort((a, b) => (effR(a, st) - effR(b, st)) || (a - b));
+    if (st.sort === 'arrears') order = [...Array(N).keys()].sort((a, b) => ((isMissed(b, st) ? 1 : 0) - (isMissed(a, st) ? 1 : 0)) || (a - b));
+    const rankOf = new Array(N);
+    if (order) order.forEach((i, q) => { rankOf[i] = q; });
+    for (let i = 0; i < N; i++) {
+      const g = nodes[i];
+      const [x, y] = order ? rankXY(rankOf[i]) : homeXY(i);
+      g.style.transform = `translate(${x}px,${y}px)`;
+      const M = isMissed(i, st);
+      const lit = st.mode === 'share' && isLit(i, st);
+      g.classList.toggle('lit', lit);
+      g.classList.toggle('miss', M);
+      g.classList.toggle('shut', st.mode === 'share' && st.world === 'sig' && M);
+      g.classList.toggle('faded', !!st.faded && !lit);
+      g.classList.toggle('sel', st.selected === i);
+      g.classList.toggle('you', st.you === i);
+      const pane = g.firstChild;
+      if (st.mode === 'door') { g.classList.add('door'); pane.style.fillOpacity = (0.06 + 0.94 * hhWilling(i, st, st.door, true)).toFixed(3); }
+      else { g.classList.remove('door'); pane.style.fillOpacity = ''; }
+    }
+    label();
+  }
+  function label() {
+    let lit = 0, miss = 0; for (let i = 0; i < N; i++) { if (isLit(i, st)) lit++; if (isMissed(i, st)) miss++; }
+    const parts = [st.label + '.'];
+    if (st.mode === 'door') parts.push(`Window brightness shows willingness to let ${DOOR[st.door].name.toLowerCase()} in.`);
+    else parts.push(`${lit} of 400 windows lit.`);
+    parts.push(`${miss} households with missed payments.`);
+    if (st.world === 'sig') parts.push('Signalling world.');
+    if (st.sort === 'risk') parts.push('Sorted by risk dial, boldest first.'); else if (st.sort === 'arrears') parts.push('Sorted with missed payments first.');
+    if (st.delta) parts.push(`Everyone's dial shifted by ${st.delta > 0 ? '+' : ''}${st.delta}.`);
+    if (st.faded) parts.push('Only lit windows shown.');
+    svg.setAttribute('aria-label', parts.join(' '));
+  }
+  function select(i, fromClick) { st.selected = i; update(); if (st.onSelect) st.onSelect(i, fromClick); }
+  build();
+  let rt; const onResize = () => { clearTimeout(rt); rt = setTimeout(() => { if (isWide() !== wide) { st.enter = false; build(); } }, 150); };
+  window.addEventListener('resize', onResize);
+  return {st, set(o) { Object.assign(st, o); update(); }, select, destroy() { window.removeEventListener('resize', onResize); }};
+}
+function legend(opts = {}) {
+  return `<div class="street-legend" aria-hidden="true">
+    <span class="lg"><span class="sw lit"></span>Lit: shares data (credit-type)</span>
+    <span class="lg"><span class="sw"></span>Dark: does not share</span>
+    <span class="lg"><span class="sw env"></span>Letter: missed payments</span>
+    ${opts.shut ? '<span class="lg"><span class="sw shut"></span>Shutters: hiding (signalling world)</span>' : ''}
+    ${opts.you ? '<span class="lg"><span class="sw you"></span>Dashed outline: a household like you</span>' : ''}</div>
+    <div class="simlabel">Simulated households, built to match the paper's published results. Not real survey responses.</div>`;
+}
+function axisHtml() {
+  return isWide()
+    ? `<div class="axis" aria-hidden="true"><span>← most willing to take risks</span><span>most risk-averse →</span></div>`
+    : `<div class="axis" aria-hidden="true"><span>Sorted: top blocks most willing to take risks, bottom blocks most risk-averse</span></div>`;
+}
+
+/* household card */
+function cardHtml(i, st, extra = {}) {
+  if (i == null) return `<div class="card"><h3>Pick a window</h3><p class="small muted">Click or tap any window to meet the household inside. Or type a number below.</p></div>`;
+  const r = effR(i, st), M = isMissed(i, st), L = isLit(i, st);
+  const wb = extra.wellbeing ? wellbeing(i) : null;
+  const worries = WORRIES.filter((w, k) => H.wu[i][k] < worryP(w, H.r[i], H.m0[i])).map(w => w.name.split(',')[0].toLowerCase());
+  const ownb = Math.round(hhWilling(i, st, 'ownbank', true) * 10);
+  return `<div class="card"><h3>Household ${i + 1}</h3><dl>
+    <dt>Risk dial</dt><dd>${r} / 10 <span class="small muted">(${r <= 3 ? 'happy to take risks' : r >= 8 ? 'very cautious' : 'in between'})</span></dd>
+    <dt>Missed payments</dt><dd>${M ? 'Yes, for 3 months or more' : 'No'}</dd>
+    <dt>Shares data</dt><dd>${L ? 'Yes, for a credit-type service' : (st.world === 'sig' && M ? 'No (hiding)' : 'No')}</dd>
+    ${extra.showWilling ? `<dt>Would let own bank in</dt><dd>${ownb} / 10</dd>` : ''}
+    ${extra.showWorries ? `<dt>Worried about</dt><dd>${worries.length ? worries.join('; ') : 'nothing listed'}</dd>` : ''}
+    ${wb ? `<dt>Satisfied with finances</dt><dd>${wb.sat} / 10</dd><dt>Could cope 6 months without income</dt><dd>${wb.cope ? 'Yes' : 'No'}</dd><dt>Bills and credit a burden</dt><dd>${wb.notBurden ? 'No' : 'Yes'}</dd>` : ''}
+    </dl></div>`;
+}
+function pickerHtml(litBtn) {
+  return `<div class="pick"><label>Household no. <input type="number" min="1" max="${N}" class="hhno" inputmode="numeric"></label><button type="button" class="btn ghost hhgo" style="padding:.3rem .9rem">Show</button>${litBtn ? '<button type="button" class="btn ghost hhnext" style="padding:.3rem .9rem">Next lit window →</button>' : ''}</div>`;
+}
+function bindPicker(root, street) {
+  const inp = $('.hhno', root), go = $('.hhgo', root), nx = $('.hhnext', root);
+  const f = () => { const v = parseInt(inp.value, 10); if (v >= 1 && v <= N) street.select(v - 1, false); };
+  go.addEventListener('click', f); inp.addEventListener('keydown', e => { if (e.key === 'Enter') f(); });
+  if (nx) nx.addEventListener('click', () => { const s0 = street.st.selected == null ? -1 : street.st.selected; for (let k = 1; k <= N; k++) { const i = (s0 + k) % N; if (isLit(i, street.st)) { inp.value = i + 1; street.select(i, false); return; } } });
+}
+/* render a household card and announce its contents */
+function showCard(box, i, st, extra) { box.innerHTML = cardHtml(i, st, extra); const c = $('.card', box); if (c) say(c.innerText.replace(/\n+/g, '. ')); }
+function youIndex(dial) { if (dial == null) return null; for (let i = 0; i < N; i++) if (H.r[i] === dial && !isLit(i, BASE_ST)) return i; return null; }
+
+/* door svg */
+function doorSvg(o, id) {
+  const ow = clamp(o, 0, 1);
+  const leafW = 38 * (1 - ow * 0.82), skew = 10 * ow;
+  return `<svg viewBox="0 0 62 84" aria-hidden="true"><rect x="6" y="4" width="50" height="78" rx="2" fill="#3a1d16"/>
+    <rect x="12" y="10" width="38" height="72" fill="var(--amber)" opacity="${(0.15 + 0.85 * ow).toFixed(2)}"/>
+    <path class="leaf" d="M12 10 L${12 + leafW} ${10 + skew} L${12 + leafW} ${82 - skew} L12 82 Z" fill="var(--stone)" stroke="#5a2a1f" stroke-width="1.5"/>
+    <circle class="leaf" cx="${12 + leafW - 5}" cy="48" r="2" fill="#e7c9a9" opacity="${leafW > 12 ? 1 : 0}"/></svg>`;
+}
+
+/* ============ slides ============ */
+const SL = {};
+function def(o) { SL[o.id] = o; }
+const U = {};   // per-render scratch (street refs etc.)
+function dialLabel(v) { v = +v; return v === 0 ? '0 (no change)' : (v > 0 ? `+${v} (everyone ${v} step${v > 1 ? 's' : ''} more cautious)` : `${v} (everyone ${-v} step${v < -1 ? 's' : ''} bolder)`); }
+
+/* ---------- Act 1 ---------- */
+def({id:'s1', title:'The knock at the door', cls:'center',
+  teacher:'Hook. Students commit to a choice with no prior knowledge. The answer is stored and reappears in the sandbox (S18) and the seminar summary (S20). Open banking is defined here in one line.',
+  render(el) {
+    const a = S.ans.door;
+    el.innerHTML = `
+    <svg class="hero-door" viewBox="0 0 240 190" aria-hidden="true">
+      <rect x="0" y="0" width="240" height="170" fill="var(--stone)"/><rect x="0" y="0" width="240" height="10" fill="var(--stone-d)"/>
+      <rect x="22" y="30" width="34" height="44" rx="2" fill="var(--pane)"/><rect x="184" y="30" width="34" height="44" rx="2" fill="var(--amber)"/>
+      <path d="M84 170 V92 a36 36 0 0 1 72 0 V170 Z" fill="#3a1d16"/>
+      <path d="M90 170 V94 a30 30 0 0 1 60 0 V170 Z" fill="var(--amber)"/>
+      <path d="M90 94 L112 100 L112 170 L90 170 Z" fill="var(--stone-l)" stroke="#5a2a1f" stroke-width="2"/>
+      <path d="M90 170 L150 170 L196 190 L44 190 Z" fill="var(--amber)" opacity=".28"/>
+      <path d="M184 52 h34 M201 30 v44" stroke="#8a5a12" stroke-width="2"/><path d="M22 52 h34 M39 30 v44" stroke="#1a2230" stroke-width="2"/>
+    </svg>
+    <div class="eyebrow">Late 2019, somewhere in the UK</div>
+    <h1>Who lets the lender in?</h1>
+    <p class="lede">An app offers you a cheaper loan. All you have to do is let a lender look through your bank transactions.</p>
+    <p class="lede"><strong>Do you let them in?</strong></p>
+    <div class="choice" style="justify-content:center">
+      <button type="button" class="btn pick2" data-a="in" aria-pressed="${a === 'in'}">Let them in</button>
+      <button type="button" class="btn pick2" data-a="shut" aria-pressed="${a === 'shut'}">Keep the door shut</button>
+    </div>
+    <p class="muted" id="s1r" aria-live="polite">${a ? 'Saved. We will show you your answer again at the end.' : ''}</p>
+    <p class="small muted">This is <strong>open banking</strong>: you choose to let a firm securely see the data in your bank account, usually through an app.</p>
+    <p class="tiny">An explorable of Tetteh, Bowden &amp; Cummins (2026), <em>The European Journal of Finance</em>. Move with the buttons below or the ← → keys. Press M for the map.</p>`;
+    $$('[data-a]', el).forEach(b => b.addEventListener('click', () => {
+      S.ans.door = b.dataset.a; save();
+      $$('[data-a]', el).forEach(x => x.setAttribute('aria-pressed', x === b));
+      $('#s1r', el).textContent = 'Saved. We will show you your answer again at the end.';
+    }));
+  }});
+
+function dialSvg(v) {
+  const ang = -90 + v * 18, rad = ang * Math.PI / 180;
+  const x = 120 + 82 * Math.sin(rad), y = 120 - 82 * Math.cos(rad);
+  let ticks = '';
+  for (let t = 0; t <= 10; t++) { const a = (-90 + t * 18) * Math.PI / 180; ticks += `<line x1="${120 + 92 * Math.sin(a)}" y1="${120 - 92 * Math.cos(a)}" x2="${120 + 104 * Math.sin(a)}" y2="${120 - 104 * Math.cos(a)}" stroke="var(--mist)" stroke-width="${t % 5 ? 1.5 : 3}"/>`; }
+  return `<svg viewBox="0 0 240 150" style="width:min(320px,80vw)" role="img" aria-label="Risk dial at ${v} out of 10">
+    <path d="M18 120 A102 102 0 0 1 222 120" fill="none" stroke="var(--sky3)" stroke-width="16"/>
+    <path d="M18 120 A102 102 0 0 1 222 120" fill="none" stroke="url(#dg)" stroke-width="16" stroke-dasharray="${(v / 10 * 320.4).toFixed(1)} 400"/>
+    <defs><linearGradient id="dg"><stop offset="0" stop-color="var(--amber)"/><stop offset="1" stop-color="var(--stone-l)"/></linearGradient></defs>
+    ${ticks}<line x1="120" y1="120" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--cream)" stroke-width="4" stroke-linecap="round" style="transition:all .3s"/>
+    <circle cx="120" cy="120" r="8" fill="var(--cream)"/>
+    <text x="14" y="145" fill="var(--mist)" font-size="13">0 = bold</text><text x="226" y="145" fill="var(--mist)" font-size="13" text-anchor="end">10 = cautious</text></svg>`;
+}
+def({id:'s2', title:'Your risk dial',
+  teacher:'Introduces the key variable with the survey wording (Table 1) and the reversal: the paper inverts the scale so higher = more risk-averse. The student\'s dial reappears in S9 and S18.',
+  render(el) {
+    const ans = S.ans.answer ?? 5;
+    el.innerHTML = `<div class="split">
+      <div><div class="eyebrow">Your risk dial</div><h2>How do you feel about risk?</h2>
+        <p>The UK's Financial Lives survey, run by the Financial Conduct Authority (FCA, the UK regulator for financial firms), asked thousands of adults one question:</p>
+        <p class="note"><strong>"Are you a person who is generally willing to take risks?"</strong><br>0 = not at all willing &nbsp;·&nbsp; 10 = very willing</p>
+        <div class="ctrl"><label for="s2a">Your answer to the survey question: <span id="s2v">${ans}</span></label>
+          <input type="range" id="s2a" min="0" max="10" step="1" value="${ans}">
+          <div class="ends"><span>0 · not at all willing</span><span>10 · very willing</span></div></div>
+      </div>
+      <div class="center" style="display:flex;flex-direction:column">
+        <p class="note" style="text-align:left"><strong>The paper turns the answer around.</strong> It uses 10 minus your answer, so a <strong>higher number means more cautious</strong>. Economists call this <strong>risk aversion</strong>: disliking uncertainty, even when it might pay off. We call it the <strong>risk dial</strong>.</p>
+        <div id="s2d">${dialSvg(10 - ans)}</div>
+        <p class="lede" style="margin-top:.3rem">Your risk dial: <span id="s2r" style="color:var(--amber);font-weight:700">${10 - ans}</span> / 10</p>
+      </div></div>`;
+    const s = $('#s2a', el);
+    s.addEventListener('input', () => {
+      const v = +s.value; S.ans.answer = v; S.ans.dial = 10 - v; save();
+      $('#s2v', el).textContent = v; $('#s2r', el).textContent = 10 - v; $('#s2d', el).innerHTML = dialSvg(10 - v);
+    });
+    s.addEventListener('change', () => say(`Your risk dial is ${10 - s.value} out of 10.`));
+  }});
+
+def({id:'s3', title:'How many said yes?',
+  teacher:'Prediction. Most students overestimate. Figures: Table 2 (CreditOB 0.055, AdviceOB 0.086, OB 0.124). Branch B1 explains the two kinds of open banking (Babina et al. 2025 distinction).',
+  render(el) {
+    const g = S.ans.bet3;
+    el.innerHTML = `<div class="eyebrow">Make a prediction</div><h2>How many people had let a firm in?</h2>
+      <p>In the survey, 4,310 adults with a day-to-day bank account were asked about open banking. What share had let a bank, a credit reference agency (a firm that keeps people's credit records) or a price comparison website see their account data, to get a personalised deal or a credit check?</p>
+      <div class="row" style="align-items:flex-end">
+        <div class="ctrl" style="max-width:420px"><label for="s3g">My guess: <span id="s3v">${g ?? 25}%</span></label>
+          <input type="range" id="s3g" min="0" max="60" value="${g ?? 25}"><div class="ends"><span>0%</span><span>60%</span></div></div>
+        <div><button type="button" class="btn" id="s3lock">Lock in my guess</button> <button type="button" class="linkish" id="s3skip">Just show me</button></div>
+      </div>
+      <div id="s3out" aria-live="polite"></div>`;
+    const s = $('#s3g', el), out = $('#s3out', el);
+    s.addEventListener('input', () => { $('#s3v', el).textContent = s.value + '%'; });
+    function reveal(guess) {
+      out.innerHTML = `<div class="reveal" style="margin-top:1rem"><div class="bars" style="max-width:700px">
+        ${guess != null ? `<div class="bar"><span class="bl">Your guess</span><div class="track"><div class="fill alt" style="width:${guess / 60 * 100}%"></div></div><span class="val">${guess}%</span></div>` : ''}
+        <div class="bar"><span class="bl"><strong>The answer</strong> (credit-type sharing)</span><div class="track"><div class="fill" style="width:${5.5 / 60 * 100}%"></div></div><span class="val">5.5%</span></div></div>
+        <p class="lede" style="margin-top:.8rem">About <strong>1 in 18</strong>. So few. <strong>Who are they, and what holds everyone else back?</strong> That is the question this paper asks.</p>
+        <p class="small">For comparison: 8.6% used an app that shows all their accounts in one place, and 12.4% had done at least one of the two. There are <button type="button" class="branch" data-b="b1">two kinds of open banking</button>.</p>
+        <p class="tiny">Source: FCA Financial Lives 2020 survey (fieldwork August 2019 to February 2020), via Table 2 of the paper.</p></div>`;
+      bindBranches(out);
+    }
+    if (g != null || S.ans.s3seen) reveal(g ?? null);
+    $('#s3lock', el).addEventListener('click', () => { S.ans.bet3 = +s.value; save(); reveal(+s.value); say('Revealed: 5.5 per cent had shared data for a credit-type service.'); });
+    $('#s3skip', el).addEventListener('click', () => { S.ans.s3seen = true; save(); reveal(S.ans.bet3 ?? null); });
+  }});
+
+/* ---------- Act 2: the signal ---------- */
+def({id:'s4', title:'Meet the street', cls:'top-align',
+  teacher:'Introduces the simulated street (400 households) that carries the rest of the argument. Emphasise that it is simulated, calibrated to the published estimates; the FLS microdata cannot be shared (CDRC licence). MissedPayment = fallen behind on, or missed, payments for 3 or more months in the last 6 months (Table 1).',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Meet the street</div><h2>Four tenement blocks, 400 households</h2>
+      <p>Each window is one household. A <strong>lit window</strong> means the household shares its data for a credit-type service. A small <strong>letter</strong> marks a household that has <strong>missed payments</strong>: in the last six months it fell behind on bills or credit for three months or more.</p>
+      <div id="s4st"></div>${legend()}
+      <div class="under"><div><div id="s4card">${cardHtml(null, BASE_ST)}</div>${pickerHtml()}</div>
+        <div class="ro"><div class="n">23</div><div class="l">lit windows (5.75%). In the survey, 5.5% shared.</div></div>
+        <div class="ro"><div class="n">30</div><div class="l">households with missed payments (7.5%), as in the survey.</div></div></div>`;
+    const street = Street($('#s4st', el), {enter: !S.visited.s4x, label:'Street of 400 simulated households', onSelect(i) { showCard($('#s4card', el), i, street.st); }});
+    S.visited.s4x = true;
+    bindPicker(el, street); U.street = street;
+  }});
+
+def({id:'s5', title:'Theory 1: the signal',
+  teacher:'He, Huang & Zhou (2023, JFE): borrowers own their data; high types share to signal; non-sharing is read as a bad signal (unravelling). Simplified: in the model low types\' data give a noisier signal. Student plays the lender: Ben and Cal cannot be told apart, so they must get the same rate. Names are fictional.',
+  render(el) {
+    const A = S.ans.s5 || {};
+    el.innerHTML = `<div class="eyebrow">Theory 1 · The signal</div><h2>You are the lender</h2>
+      <p>He, Huang and Zhou (2023) model open banking as a market where borrowers own their data. A <strong>high-type</strong> borrower always repays a loan. A <strong>low-type</strong> borrower often does not. Only the borrower knows their type, but sharing data gives the lender a much clearer picture.</p>
+      <p>Choose an <strong>interest rate</strong> (the price of the loan) for each borrower. A low rate on a borrower who doesn't repay loses you money.</p>
+      <div class="lender">
+        <div class="person" style="cursor:default"><strong style="font-size:1.1rem">Ana</strong><span class="say">Shares her data. It shows she always repays.</span>
+          <div class="choice" style="margin:.2rem 0">${['low', 'high'].map(v => `<button type="button" class="opt" data-w="ana" data-v="${v}" aria-pressed="${A.ana === v}">${v === 'low' ? 'Low rate' : 'High rate'}</button>`).join('')}</div><span class="small" id="s5ana" aria-live="polite"></span></div>
+        <div class="person" style="cursor:default;grid-column:span 2"><strong style="font-size:1.1rem">Ben and Cal</strong><span class="say">Neither shares any data. One always repays, one often doesn't. <strong>To you, they look identical</strong>, so they must get the same rate.</span>
+          <div class="choice" style="margin:.2rem 0">${['low', 'high'].map(v => `<button type="button" class="opt" data-w="bc" data-v="${v}" aria-pressed="${A.bc === v}">${v === 'low' ? 'Low rate for both' : 'High rate for both'}</button>`).join('')}</div><span class="small" id="s5bc" aria-live="polite"></span></div>
+      </div>
+      <div id="s5out" aria-live="polite"></div>`;
+    const FB = {ana:{low:'Good call. Her data prove she is safe.', high:'You could, but a rival lender will offer her a low rate and win her business.'},
+      bc:{low:'Ouch. Cal often doesn\'t repay, so you lose money on him.', high:'Safe for you. But Ben, who always repays, is now paying a high rate for nothing.'}};
+    const draw = () => {
+      if (A.ana) $('#s5ana', el).textContent = FB.ana[A.ana];
+      if (A.bc) $('#s5bc', el).textContent = FB.bc[A.bc];
+      if (A.ana && A.bc) $('#s5out', el).innerHTML = `<div class="reveal note" style="margin-top:1rem"><p style="margin:.2rem 0">See the problem? Ben's best move is to <strong>share his data</strong> and prove he is safe. When good borrowers share, staying silent starts to look bad. So the theory predicts that sharing is <strong>sorted by credit quality</strong>: good borrowers share, weaker borrowers keep quiet.</p></div>`;
+    };
+    $$('.opt', el).forEach(b => b.addEventListener('click', () => {
+      A[b.dataset.w] = b.dataset.v; S.ans.s5 = A; save();
+      $$(`.opt[data-w="${b.dataset.w}"]`, el).forEach(x => x.setAttribute('aria-pressed', x === b));
+      draw();
+    }));
+    draw();
+  }});
+
+def({id:'s6', title:'If the theory is right…', cls:'top-align',
+  teacher:'Prediction before reveal. Signalling world: missed-payment households never share; the same total number of windows (23) is lit so only the pattern changes, not the level. (Full unravelling would predict far more sharing by good borrowers; say so if asked.)',
+  render(el) {
+    const bet = S.ans.bet6;
+    el.innerHTML = `<div class="eyebrow">Theory 1 · Make a prediction</div><h2>If the theory is right, which windows light up?</h2>
+      <p>Imagine our street in a <strong>signalling world</strong>, where people share data only to prove they are good borrowers. To compare fairly, the same number of windows (23) will be lit. Only <em>who</em> is behind them can change.</p>
+      <div class="choice" role="group" aria-label="Your prediction">
+        <button type="button" class="opt" data-v="clean" aria-pressed="${bet === 'clean'}">Mostly households <strong>without</strong> missed payments</button>
+        <button type="button" class="opt" data-v="letter" aria-pressed="${bet === 'letter'}">Mostly households <strong>with</strong> missed payments</button>
+        <button type="button" class="opt" data-v="same" aria-pressed="${bet === 'same'}">No difference</button></div>
+      <div id="s6st"></div>${legend({shut:true})}
+      <div id="s6out" aria-live="polite"></div>`;
+    const street = Street($('#s6st', el), {world: bet ? 'sig' : 'off', label:'Street'});
+    U.street = street;
+    const out = $('#s6out', el);
+    function show(v) {
+      street.set({world:'sig'});
+      const s = streetStats(street.st);
+      const fb = v === 'clean' ? 'Right.' : 'Not quite.';
+      out.innerHTML = `<div class="reveal"><div class="readouts"><div class="ro"><div class="n">${s.litM} of ${s.nM}</div><div class="l">households with missed payments share (${pct(s.rateM)})</div></div><div class="ro"><div class="n">${s.litC} of ${s.nC}</div><div class="l">households without missed payments share (${pct(s.rateC, 1)})</div></div></div>
+        <p><strong>${fb}</strong> In a signalling world, households with missed payments keep their data hidden (shown as closed shutters). Sharing sorts people by credit quality.</p></div>`;
+      say(`${fb} In the signalling world, ${s.litM} of ${s.nM} households with missed payments share.`);
+    }
+    $$('.opt', el).forEach(b => b.addEventListener('click', () => {
+      $$('.opt', el).forEach(x => x.setAttribute('aria-pressed', x === b)); S.ans.bet6 = b.dataset.v; save(); show(b.dataset.v);
+    }));
+    if (bet) show(bet);
+  }});
+
+def({id:'s7', title:'What the UK data shows', cls:'top-align',
+  teacher:'Table 3: MissedPayment on CreditOB 0.017 (SE 0.016, n.s.). The simulated street shows 2 of 30 vs 21 of 370; the gap is noise.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Theory 1 · The test</div><h2>What the UK data shows</h2>
+      <p>Switch between the two worlds. Then put the households with missed payments first and look at where the lit windows are.</p>
+      <div class="row" style="gap:1rem;margin-bottom:.4rem">${seg('World', [['sig', 'Signalling world'], ['uk', 'UK data']], 'uk')}${seg('Sort', [['home', 'As they live'], ['arrears', 'Missed payments first']], 'home')}</div>
+      <div id="s7st"></div>${legend({shut:true})}
+      <div class="split" style="align-items:start;margin-top:.4rem"><div><div class="readouts" id="s7ro" style="margin-top:0"></div>
+        <p class="small muted" style="margin:0">With only 30 households, one window more or less moves the percentage a lot. The small gap here is just chance.</p></div>
+      <div><p style="margin-top:0">The neat pattern disappears: lit windows are spread across both groups. In the paper too, missed payments made <strong>no statistically significant difference</strong> to credit-type sharing.</p>
+      <details><summary class="small" style="cursor:pointer;color:var(--amber)">What does "statistically significant" mean?</summary><p class="small">If there were really no effect, a result as big as this would turn up by chance less than 1 time in 100 (the "1% level"), 1 in 20 (5%) or 1 in 10 (10%). "Not significant" means the data cannot rule out chance. It does not prove there is no effect.</p></details></div></div>`;
+    const street = Street($('#s7st', el), {world:'uk', label:'Street'}); U.street = street;
+    const ro = () => { const s = streetStats(street.st); $('#s7ro', el).innerHTML = `<div class="ro"><div class="n">${s.litM} of ${s.nM}</div><div class="l">with missed payments share (${pct(s.rateM, 1)})</div></div><div class="ro"><div class="n">${s.litC} of ${s.nC}</div><div class="l">without missed payments share (${pct(s.rateC, 1)})</div></div>`; };
+    ro();
+    bindSeg(el, (v) => { if (v === 'sig' || v === 'uk') street.set({world:v}); else street.set({sort:v}); ro(); say(v === 'uk' ? 'UK data: lit windows are spread across both groups.' : v === 'sig' ? 'Signalling world: households with missed payments hide.' : v === 'arrears' ? 'Households with missed payments moved to the left.' : 'Back to where they live.'); });
+  }});
+
+def({id:'s7b', title:'No sign of the signal',
+  teacher:'Table 3: CreditOB 0.017 (n.s.); AdviceOB 0.036 (10% level), n.s. in Table 5 (0.093). The paper\'s wording: "no support" for signalling. A null result: the measure captures serious arrears only (7.5% of the sample) and there is no credit-score variable, so higher credit quality raising sharing cannot be tested directly. Nam (2023): riskier German fintech applicants more likely to share.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Theory 1 · The verdict</div><h2>No sign of the signal</h2>
+      <p>What the evidence says about missed payments and sharing:</p>
+      <div class="cols3">
+        <div class="stat"><h3>Credit-type sharing</h3><span class="big">+1.7</span><p class="small" style="margin:.3rem 0 0">percentage points for people with missed payments. Not statistically significant.</p></div>
+        <div class="stat"><h3>Advice-type apps</h3><span class="big">+3.6</span><p class="small" style="margin:.3rem 0 0">percentage points. Weak: significant only at the 10% level, and not in the paper's robustness model.</p></div>
+        <div class="stat"><h3>Germany</h3><span class="big">More</span><p class="small" style="margin:.3rem 0 0">At a German fintech lender, applicants with <em>lower</em> credit scores were more likely to share (Nam 2023).</p></div></div>
+      <p class="small" style="margin-top:.7rem">A <strong>percentage point</strong> is the simple gap between two percentages: from 5.5% to 7.2% is 1.7 percentage points.</p>
+      <p>None of this backs the signalling theory. If anything, the signs point the other way. One caution: "no significant effect" is not proof of no effect. The survey only records serious arrears and has no credit scores.</p>
+      <p class="lede"><strong>So if it isn't credit history, what is lighting the windows?</strong></p>`;
+  }});
+
+/* ---------- the dial ---------- */
+def({id:'s8', title:'Turn the dial', cls:'top-align',
+  teacher:'Theory 2 (privacy/risk). Table 3 col 1: RiskAversion AME −0.062 (1%) on CreditOB; robust in Table 5 (−0.067). For AdviceOB, RiskAversion is −0.028, n.s. (Table 3 col 2). Pseudo-R² is low (0.057): risk aversion predicts, it does not fully separate. Thirds are fixed by each household\'s own dial. The shift slider moves every dial together (a thought experiment).',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Theory 2 · Risk</div><h2>Turn the dial</h2>
+      <p><strong>Theory 2:</strong> sharing your data feels risky. It could be misused, leaked or stolen. So people who dislike risk should share less, whatever their credit history.</p>
+      <div class="row" style="align-items:flex-end;gap:1.2rem">${seg('Sort', [['home', 'As they live'], ['risk', 'By risk dial']], 'home')}
+        <div class="ctrl"><label for="s8d">What if everyone became more cautious, say after a big data leak in the news? Shift everyone's risk dial: <span id="s8v">${dialLabel(0)}</span></label><input type="range" id="s8d" min="-5" max="5" step="1" value="0"><div class="ends"><span>everyone bolder</span><span>everyone more cautious</span></div></div></div>
+      <div id="s8st"></div><div id="s8ax"></div>${legend()}
+      <div class="readouts" id="s8ro"></div>
+      <p id="s8msg"></p>`;
+    const street = Street($('#s8st', el), {label:'Street'}); U.street = street;
+    let touched = false;
+    const ro = () => {
+      const s = streetStats(street.st);
+      $('#s8ro', el).innerHTML = `<div class="ro"><div class="n">${s.lit} of 400</div><div class="l">households share (${pct(s.rate, 1)})</div></div>
+        <div class="ro"><div class="n">${pct(s.rateLo, 1)}</div><div class="l">share, among the boldest third (lowest dials)</div></div>
+        <div class="ro"><div class="n">${pct(s.rateHi, 1)}</div><div class="l">share, among the most cautious third (highest dials)</div></div>`;
+      if (touched) $('#s8msg', el).innerHTML = `<span class="lede">For credit-type sharing, <strong>risk aversion, not missed payments, predicts who shares</strong>.</span> The effect is statistically significant at the 1% level and survives the robustness checks. It is a tendency, not a rule: some cautious households still share. And for advice-type apps, risk aversion made no significant difference.`;
+    };
+    ro();
+    bindSeg(el, v => { street.set({sort:v}); $('#s8ax', el).innerHTML = v === 'risk' ? axisHtml() : ''; touched = true; ro(); say(v === 'risk' ? 'Sorted by risk dial, boldest on the left. More lit windows among the bolder households.' : 'Back to where they live.'); });
+    const d = $('#s8d', el);
+    d.addEventListener('input', () => { street.set({delta:+d.value}); $('#s8v', el).textContent = dialLabel(d.value); touched = true; ro(); });
+    d.addEventListener('change', () => { const s = streetStats(street.st); say(`${s.lit} of 400 households now share.`); });
+  }});
+
+function grid100(n) { let s = '<div class="grid100" aria-hidden="true">'; for (let i = 0; i < 100; i++) s += `<span class="${i < n ? 'on' : ''}"></span>`; return s + '</div>'; }
+def({id:'s9', title:'How big is the effect?',
+  teacher:'Average marginal effect −0.062 on a 0–1 scale = about 6.2 percentage points from dial 0 to dial 10, or about 0.6 points per step. Linear extrapolation to the extremes is an approximation (a probit back-calculation gives roughly 10% vs 3.3%). The paper\'s text phrases these effects as "0.06 per cent" per point; the slide warns students. Branches B2 (measurement) and B3 (endogeneity).',
+  render(el) {
+    const you = S.ans.dial ?? 5;
+    const pA = pUK(0), pB = pUK(10);
+    el.innerHTML = `<div class="eyebrow">Theory 2 · Size</div><h2>How big is the effect?</h2>
+      <div class="split" style="align-items:start"><div>
+      <p>Compare households that are alike in every way except their risk dial. The icons show how many in 100 such households would share.</p>
+      <div class="who">
+        <figure>${grid100(Math.round(pA * 100))}<span class="big">${pct(pA, 1)}</span><figcaption>Household A<br>risk dial 0 (bold)</figcaption></figure>
+        <figure>${grid100(Math.round(pB * 100))}<span class="big">${pct(pB, 1)}</span><figcaption>Household B<br>risk dial 10 (cautious)</figcaption></figure>
+        <figure id="s9you">${grid100(Math.round(pUK(you) * 100))}<span class="big">${pct(pUK(you), 1)}</span><figcaption>You<br>risk dial ${you}</figcaption></figure></div>
+      <div class="ctrl" style="max-width:360px;margin:0 auto"><label for="s9y">Your risk dial</label><input type="range" id="s9y" min="0" max="10" value="${you}"></div>
+      <p class="small muted">These are for single dial values. On the last slide, the boldest third mixed several dials, so its rate was lower.</p></div>
+      <div><p class="lede">From dial 0 to dial 10, the chance of sharing falls by about <strong>6 percentage points</strong>. When only 5 or 6 in 100 share at all, that is a big gap: Household A is about three times as likely to share. (This stretches the paper's average effect across the whole dial, so treat it as an approximation.)</p>
+      <div class="note"><p style="margin:.2rem 0"><strong>Check yourself.</strong> The paper's results table reports <strong>−0.062</strong> for risk aversion. That is the change in the <em>chance</em> of sharing (0.062 = 6.2 percentage points) for a move across the paper's whole risk scale, from 0 (dial 0) to 1 (dial 10). So what does <em>one step</em> on the dial do?</p>
+        <div class="choice" id="s9q">${[['a', 'About 0.06 per cent'], ['b', 'About 0.6 percentage points'], ['c', 'About 6 percentage points'], ['d', 'About 62 per cent']].map(([k, t]) => `<button type="button" class="opt" data-k="${k}" aria-pressed="${S.ans.s9 === k}">${t}</button>`).join('')}</div>
+        <p id="s9fb" aria-live="polite" class="small"></p></div>
+      <p class="small">Want more? <button type="button" class="branch" data-b="b2">Measuring risk, and percent versus percentage points</button> &nbsp;·&nbsp; <button type="button" class="branch" data-b="b3">Couldn't something hidden explain this?</button></p></div></div>`;
+    const FB = {a:'Not quite. The right answer is about 0.6 percentage points. Careful: the paper\'s own text sometimes says "0.06 per cent" here, but the table values are changes in probability, so 0.062 means 6.2 percentage points across the whole scale.',
+      b:'Right. 6.2 percentage points across the whole scale, divided into ten steps, is about 0.6 percentage points per step.',
+      c:'Close, but that is the change across the whole scale, from dial 0 to dial 10. The right answer is about 0.6 percentage points per step.',
+      d:'No. The effect is a change in the chance of sharing, and it is much smaller. The right answer is about 0.6 percentage points per step.'};
+    const q = $('#s9q', el), fb = $('#s9fb', el);
+    const mark = k => { $$('.opt', q).forEach(b => { b.setAttribute('aria-pressed', b.dataset.k === k); b.classList.toggle('right', b.dataset.k === 'b' && !!k); b.classList.toggle('wrong', b.dataset.k === k && k !== 'b'); }); fb.textContent = FB[k]; };
+    if (S.ans.s9) mark(S.ans.s9);
+    $$('.opt', q).forEach(b => b.addEventListener('click', () => { S.ans.s9 = b.dataset.k; save(); mark(b.dataset.k); }));
+    const y = $('#s9y', el);
+    y.addEventListener('input', () => { const v = +y.value; S.ans.dial = v; S.ans.answer = 10 - v; save(); const p = pUK(v);
+      $('#s9you', el).innerHTML = `${grid100(Math.round(p * 100))}<span class="big">${pct(p, 1)}</span><figcaption>You<br>risk dial ${v}</figcaption>`; });
+    y.addEventListener('change', () => say(`At risk dial ${y.value}, the chance of sharing is ${pct(pUK(+y.value), 1)}.`));
+  }});
+
+/* ---------- ten doors ---------- */
+function doorsGrid(cellFn) {
+  let s = '<div class="doors">', g = '';
+  DOORS.forEach(d => {
+    if (d.grp !== g) { g = d.grp; s += `<div class="grpname">${g}</div>`; }
+    s += `<div class="doorcard" data-k="${d.k}"><div class="nm">${d.name}</div>${cellFn(d)}</div>`;
+  });
+  return s + '</div>';
+}
+function streetDoorAvg(doorKey, delta, missOverride) {
+  let t = 0;
+  for (let i = 0; i < N; i++) { const r = clamp(H.r[i] + delta, 0, 10); t += willing(DOOR[doorKey], r, missOverride == null ? H.m0[i] : missOverride); }
+  return t / N;
+}
+
+def({id:'s10', title:'Ten doors',
+  teacher:'Switch of outcome: from actual sharing (behaviour) to stated willingness (intention). Table 2 means for the ten willingness indices (0–1, shown on the survey\'s 0–10 scale). Own bank highest (0.366); unknown bank lowest (0.080).',
+  render(el) {
+    const mine = S.ans.doors || {};
+    const shown = !!S.ans.s10;
+    el.innerHTML = `<div class="eyebrow">Ten doors</div><h2>Who would you let in?</h2>
+      <p><strong>A change of view:</strong> so far, lit windows showed what people <em>did</em>. From here on we look at what people <em>say</em>. The survey asked how willing they would be to let ten kinds of firm securely see their banking information, from 0 (not at all) to 10 (very willing). Each door below is one kind of firm. Rate each one yourself first.</p>
+      ${doorsGrid(d => { const v = mine[d.k] ?? 5; return `<div class="dsvg">${doorSvg(shown ? d.mean : v / 10)}</div>
+        <input type="range" min="0" max="10" value="${v}" aria-label="Your willingness to let ${esc(d.name.toLowerCase())} in, 0 to 10">
+        <div class="v">You: <span class="mv">${v}</span>${shown ? ` · <span style="color:var(--amber)">UK: ${fmt1(d.mean * 10)}</span>` : ''}</div>`; })}
+      <div class="row" style="margin-top:.8rem"><button type="button" class="btn" id="s10c">${shown ? 'Compared with the UK' : 'Compare with the UK'}</button></div>
+      <div id="s10out" aria-live="polite"></div>`;
+    const out = $('#s10out', el);
+    const msg = () => { out.innerHTML = `<p class="reveal lede" style="margin-top:.6rem">The doors now show UK averages. People's <strong>own bank</strong> is the most trusted, but even that averages only 3.7 out of 10. A bank people have <strong>never heard of</strong> averages 0.8. Most doors barely open.</p>`; };
+    if (shown) msg();
+    $$('.doorcard', el).forEach(c => {
+      const k = c.dataset.k, inp = $('input', c);
+      inp.addEventListener('input', () => { mine[k] = +inp.value; S.ans.doors = mine; save(); $('.mv', c).textContent = inp.value; if (!S.ans.s10) $('.dsvg', c).innerHTML = doorSvg(+inp.value / 10); });
+    });
+    $('#s10c', el).addEventListener('click', () => {
+      S.ans.s10 = true; save();
+      $$('.doorcard', el).forEach(c => { const d = DOOR[c.dataset.k]; $('.dsvg', c).innerHTML = doorSvg(d.mean); $('.v', c).innerHTML = `You: <span class="mv">${mine[d.k] ?? 5}</span> · <span style="color:var(--amber)">UK: ${fmt1(d.mean * 10)}</span>`; });
+      $('#s10c', el).textContent = 'Compared with the UK'; msg(); say('UK averages shown. Own bank 3.7 out of 10; a bank never heard of 0.8.');
+    });
+  }});
+
+def({id:'s11', title:'Risk aversion closes every door',
+  teacher:'Table 4 RiskAversion AMEs: −0.085 (unknown bank) to −0.138 (bank you know), all at 1%. Robust in Table 6. Same population slider as S8 (consistent mechanic). Effects are small in absolute terms because willingness is low to begin with.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Ten doors · Risk</div><h2>Risk aversion closes every door</h2>
+      <div class="split"><div class="ctrl"><label for="s11d">Shift everyone's risk dial: <span id="s11v">${dialLabel(0)}</span></label><input type="range" id="s11d" min="-5" max="5" value="0"><div class="ends"><span>everyone bolder</span><span>everyone more cautious</span></div></div>
+      <p id="s11m" style="margin:0">The numbers show the street's average willingness for each door. As people become more cautious, <strong>every number falls</strong>: banks and fintech firms alike. In the paper, all ten effects are negative and significant at the 1% level. The changes are small because willingness is low to begin with.</p></div>
+      <div id="s11g" style="margin-top:.6rem"></div>`;
+    const g = $('#s11g', el), d = $('#s11d', el);
+    const draw = () => { const dl = +d.value;
+      g.innerHTML = doorsGrid(x => { const v = streetDoorAvg(x.k, dl); const b = streetDoorAvg(x.k, 0); return `${doorSvg(v)}<div class="v">${fmt1(v * 10)} <small>/ 10</small></div><div class="badge">${dl === 0 ? '&nbsp;' : (v - b >= 0 ? '+' : '−') + fmt1(Math.abs(v - b) * 10)}</div>`; }); };
+    draw();
+    d.addEventListener('input', () => { $('#s11v', el).textContent = dialLabel(d.value); draw(); });
+    d.addEventListener('change', () => say(`Own bank now ${fmt1(streetDoorAvg('ownbank', +d.value) * 10)} out of 10; a bank never heard of ${fmt1(streetDoorAvg('unknownbank', +d.value) * 10)}.`));
+  }});
+
+def({id:'s12', title:'Missed payments: mixed signals',
+  teacher:'Table 4 MissedPayment AMEs: own bank −0.088 (1%), adviser −0.045 (5%), online retailer +0.028 (10%), phone provider +0.024 (10%); the rest n.s. (shown unchanged). Not robust: in Table 6 own bank weakens to −0.196 (10%), adviser n.s., mobile app +0.080 (10%), phone +0.098 (5%). The paper calls the evidence mixed. Branch B4: four explanations (shame, strategic avoidance, lower stakes, relationship breakdown).',
+  render(el) {
+    const on = !!S.ans.s12;
+    el.innerHTML = `<div class="eyebrow">Ten doors · Missed payments</div><h2>Missed payments: some doors close, a few open slightly</h2>
+      <div class="split"><div><p style="margin-top:0">Take a typical household with a risk dial of 6. Now give it missed payments and watch the highlighted doors.</p>
+      <label class="toggle"><input type="checkbox" id="s12t" ${on ? 'checked' : ''}> This household has missed payments</label></div>
+      <div><p class="small" style="margin:0">The two biggest changes are for <strong>your own bank</strong> and a <strong>financial adviser</strong>: both fall. The small rises are weak (10% level only). The evidence is mixed: in the paper's robustness model some of these effects weaken or change.</p>
+      <p class="small" style="margin:.3rem 0 0">Stars: *** significant at 1%, ** 5%, * 10% only. Doors without a number did not change significantly, so they stay put.</p></div></div>
+      <div id="s12g" style="margin-top:.6rem"></div>
+      <p class="lede">Why might someone in difficulty avoid <strong>their own bank</strong>? <button type="button" class="branch" data-b="b4">Imagine you are that person</button></p>`;
+    const g = $('#s12g', el), t = $('#s12t', el);
+    const draw = () => { const m = t.checked ? 1 : 0;
+      g.innerHTML = doorsGrid(x => { const v = willing(x, 6, m), b = willing(x, 6, 0), ch = m && x.miss !== 0;
+        return `${doorSvg(v)}<div class="v">${fmt1(v * 10)} <small>/ 10</small></div><div class="badge">${ch ? `${x.miss > 0 ? '+' : '−'}${fmt1(Math.abs(v - b) * 10)} ${x.ms}` : '&nbsp;'}</div>`; });
+      $$('.doorcard', g).forEach(c => { const x = DOOR[c.dataset.k]; c.classList.toggle('changed', !!(m && x.miss !== 0)); }); };
+    draw();
+    t.addEventListener('change', () => { S.ans.s12 = t.checked; save(); draw(); say(t.checked ? 'Own bank falls by 0.9 and financial adviser by 0.5. Online retailer and phone provider rise by 0.3 and 0.2.' : 'Missed payments removed.'); });
+  }});
+
+/* ---------- why people hold back ---------- */
+def({id:'s13', title:'Cautious people worry more',
+  teacher:'Table 2 shares concerned (~95% for four concerns; 67% credit score). Table 9: RiskAversion raises each concern (0.043–0.102, 5% level); MissedPayment raises credit-score concern by 0.256 (1%). Association only; there is no mediation analysis. Whether the worries are well-founded is left open (seminar Q1).',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Why people hold back</div><h2>Cautious people worry more</h2>
+      <p>The survey asked what would worry people about sharing their data. Start with a typical household (dial 6, no missed payments). Then change it.</p>
+      <div class="row" style="align-items:flex-end"><div class="ctrl" style="max-width:420px"><label for="s13d">Risk dial: <span id="s13v">6</span></label><input type="range" id="s13d" min="0" max="10" value="6"><div class="ends"><span>0 = bold</span><span>10 = cautious</span></div></div>
+      <label class="toggle"><input type="checkbox" id="s13t"> Has missed payments</label></div>
+      <div class="gauges" id="s13g" style="margin-top:.9rem"></div>
+      <p style="margin-top:.8rem">Worry is almost universal, and <strong>more risk-averse people report every worry more often</strong>. For people with missed payments, the big one is their <strong>credit score</strong>. Are these worries well-founded, or do cautious people overestimate the risks? The data cannot say. Keep that question for the seminar.</p>`;
+    const g = $('#s13g', el), d = $('#s13d', el), t = $('#s13t', el);
+    const draw = () => { const r = +d.value, m = t.checked ? 1 : 0;
+      g.innerHTML = WORRIES.map(w => { const p = worryP(w, r, m), b = worryP(w, 6, 0); const dd = (p - b) * 100;
+        return `<div class="gauge"><span class="gl">${w.name}</span><div class="track" role="img" aria-label="${Math.round(p * 100)} in 100 worried"><div class="fill" style="width:${p * 100}%"></div></div><span class="val">${Math.round(p * 100)} in 100<br><span class="delta">${Math.abs(dd) < 0.5 ? 'starting point' : (dd > 0 ? '+' : '−') + Math.abs(dd).toFixed(0) + ' vs start'}</span></span></div>`; }).join(''); };
+    draw();
+    const ann = () => say(`Credit score worry ${Math.round(worryP(WORRIES[1], +d.value, t.checked ? 1 : 0) * 100)} in 100; identity theft ${Math.round(worryP(WORRIES[4], +d.value, t.checked ? 1 : 0) * 100)} in 100.`);
+    d.addEventListener('input', () => { $('#s13v', el).textContent = d.value; draw(); });
+    d.addEventListener('change', ann);
+    t.addEventListener('change', () => { draw(); ann(); });
+  }});
+
+def({id:'s14', title:'Do people mean it?',
+  teacher:'Privacy paradox (Acquisti et al. 2015). Table 4: OB raises willingness for all ten doors (0.033–0.127, 1% level), so H3 rejected. Bars are illustrative constructions (mean − 0.124×AME for non-users, mean + 0.876×AME for users), not observed group means. Reverse causality possible. Table 7: risk AME among adopters −0.253 vs −0.122 (n = 362 adopters with complete data); no formal test of the difference.',
+  render(el) {
+    const bet = S.ans.bet14;
+    el.innerHTML = `<div class="eyebrow">Why people hold back · Make a prediction</div><h2>Do people mean what they say?</h2>
+      <p>The <strong>privacy paradox</strong>: people say they care about privacy, but then share their data anyway. Their words and their actions don't match.</p>
+      <p>Here is a test. Take people who <strong>actually use</strong> open banking. Compared with people who don't, do they <strong>say</strong> they are more willing to share?</p>
+      <div class="choice" role="group" aria-label="Your prediction">
+        <button type="button" class="opt" data-v="more" aria-pressed="${bet === 'more'}">Yes: users say they are <strong>more</strong> willing</button>
+        <button type="button" class="opt" data-v="same" aria-pressed="${bet === 'same'}">No: users say about the <strong>same</strong></button>
+        <button type="button" class="opt" data-v="less" aria-pressed="${bet === 'less'}">Users say they are <strong>less</strong> willing</button></div>
+      <div id="s14out" aria-live="polite"></div>`;
+    const out = $('#s14out', el);
+    const show = v => {
+      out.innerHTML = `<div class="reveal"><p><strong>${v === 'more' ? 'Right.' : 'Not quite.'}</strong> Users say they are more willing to share with all ten kinds of firm. What they say matches what they do, so there is <strong>no sign of a privacy paradox</strong> here. (It is a correlation: using open banking might itself make people more comfortable sharing.)</p>
+        <div class="bars" style="max-width:760px">${DOORS.map(d => { const a = (d.mean - 0.124 * d.ob) * 10, b = (d.mean + 0.876 * d.ob) * 10;
+          return `<div class="bar"><span class="bl small">${d.name}</span><div><div class="track" style="height:9px;margin-bottom:3px"><div class="fill alt" style="width:${a * 10}%"></div></div><div class="track" style="height:9px"><div class="fill" style="width:${b * 10}%"></div></div></div><span class="val small">${fmt1(a)} → ${fmt1(b)}</span></div>`; }).join('')}</div>
+        <p class="small" style="margin-top:.3rem">Grey bar and first number: non-users. Amber bar and second number: users. Willingness out of 10. Illustrative: built from the paper's estimates, not raw survey averages.</p>
+        <p class="note small">Even among users, more cautious people are less willing to share. The effect even looks larger among users, but only 362 users had complete data, so treat that with care.</p></div>`;
+    };
+    $$('.opt', el).forEach(b => b.addEventListener('click', () => { $$('.opt', el).forEach(x => x.setAttribute('aria-pressed', x === b)); S.ans.bet14 = b.dataset.v; save(); show(b.dataset.v); say('Users say they are more willing to share. No sign of a privacy paradox.'); }));
+    if (bet) show(bet);
+  }});
+
+/* ---------- Act 3 ---------- */
+def({id:'s15', title:"Who's behind the lit windows?", cls:'top-align small-street',
+  teacher:'Table 11 cols 4–6 (CreditOB): Satisfaction −0.041 (5%), Cope −0.114 (1%), NotBurden −0.081 (5%); AdviceOB similar (−0.043, −0.073, −0.098). Association only. Table 11 does not control for risk aversion or missed payments; risk-tolerant people also tend to borrow more (Brown et al. 2013), so this may partly reflect who adopts. The simulated cards are assigned to reproduce these gaps.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Act 3 · The twist</div><h2>Who is behind the lit windows?</h2>
+      <p>Only the sharers' windows are bright now. Click one, or use "Next lit window", to see how that household is doing.</p>
+      <div id="s15st"></div>${legend()}
+      <div class="under" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.45fr) minmax(0,.95fr)">
+        <div><div id="s15card">${cardHtml(null, BASE_ST)}</div>${pickerHtml(true)}</div>
+        <div><p class="small" style="margin-top:0">After allowing for age, income and other factors, credit-type sharers are:</p>
+          <div class="cols3 tight" style="grid-template-columns:1fr">
+            <div class="stat compact"><span class="big">11 points</span> <span class="small">less likely to say they could cope for six months without income</span></div>
+            <div class="stat compact"><span class="big">8 points</span> <span class="small">more likely to find keeping up with bills and credit a burden</span></div>
+            <div class="stat compact"><span class="big">0.4 lower</span> <span class="small">satisfaction with their finances, out of 10 (average about 6.6)</span></div></div>
+          <p class="small muted">Points are percentage points. Advice-type users look similar.</p></div>
+        <div><p class="lede" style="margin-top:0">Open banking seems to be used more by people <strong>under financial pressure</strong>.</p><p class="small">This is an association, not proof that open banking causes it. Note that it is a different measure from the missed payments you saw earlier. But it changes the question: <strong>who is open banking serving?</strong></p></div></div>`;
+    const street = Street($('#s15st', el), {faded:true, label:'Street', onSelect(i) { showCard($('#s15card', el), i, street.st, {wellbeing:true}); }});
+    U.street = street; bindPicker(el, street);
+  }});
+
+def({id:'s16', title:"You're the regulator",
+  teacher:'Role play with no single right answer. Paper\'s position (Section 5.5, Conclusion): prioritise safeguarding (possibly vulnerable) users rather than primarily expanding adoption; also build confidence through education and consultation, and use RegTech to identify vulnerable users; links to the FCA Consumer Duty. Students\' splits are saved for S20 and seminar Q2.',
+  render(el) {
+    const v = S.ans.split16 ?? 50;
+    el.innerHTML = `<div class="eyebrow">Act 3 · Role play</div><h2>You're the regulator</h2>
+      <p>You have one year and a fixed team. Split their effort between two jobs, then compare your view with the authors'.</p>
+      <div class="ctrl" style="max-width:640px"><label for="s16s">Effort split: <span id="s16v"></span></label><input type="range" id="s16s" min="0" max="100" step="10" value="${v}">
+        <div class="ends"><span>All on growing adoption</span><span>All on protecting users</span></div></div>
+      <div class="cols3" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.8rem" id="s16o"></div>
+      <div style="margin-top:.8rem"><button type="button" class="btn ghost" id="s16r">Compare with the authors</button></div>
+      <div id="s16p" aria-live="polite"></div>`;
+    const s = $('#s16s', el), o = $('#s16o', el);
+    let grow = '', prot = '';
+    const draw = () => { const x = +s.value; $('#s16v', el).textContent = `${100 - x}% growing adoption, ${x}% protecting users`;
+      grow = x <= 30 ? 'Campaigns and reassurance reach many cautious households. More of them may try open banking and benefit.' : x <= 60 ? 'Some outreach to cautious households. Adoption grows a little.' : 'Little outreach. Cautious households mostly stay out, so fewer people get the benefits of competition.';
+      prot = x >= 70 ? 'Firms are checked on how they treat users under financial pressure. Problems are spotted early, and fewer users are exposed to harm.' : x >= 40 ? 'Some checks on how firms treat users under pressure.' : 'Little extra protection. Users, who appear more likely than others to be under financial pressure, are more exposed.';
+      o.innerHTML = `<div class="stat"><h3>Growing adoption</h3><p class="small" style="margin:0">${grow}</p></div><div class="stat"><h3>Protecting current users</h3><p class="small" style="margin:0">${prot}</p></div>`; };
+    draw();
+    s.addEventListener('input', () => { S.ans.split16 = +s.value; save(); draw(); });
+    s.addEventListener('change', () => say(`Growing adoption: ${grow} Protecting users: ${prot}`));
+    const showP = () => { $('#s16p', el).innerHTML = `<div class="note reveal" style="margin-top:.8rem"><p style="margin:.2rem 0">The authors lean towards <strong>protection</strong>. If people in financial difficulty turn to open banking for help with tight budgets or credit, they may need extra protection from bad practice. So the priority should be <strong>safeguarding these users</strong>, rather than mainly pushing adoption among people who stay away.</p><p style="margin:.4rem 0 .2rem">They also suggest building confidence among cautious people through public education and consultation, and say firms could use RegTech (technology for regulation and compliance) to spot vulnerable users and step in.</p></div>`; S.ans.s16p = true; save(); };
+    $('#s16r', el).addEventListener('click', showP);
+    if (S.ans.s16p) showP();
+  }});
+
+def({id:'s17', title:'Since 2020',
+  teacher:'Context; check for newer figures before teaching. OBL (13 January 2026): more than 16.5 million user connections (16.56m, November 2025). Data (Use and Access) Act 2025. FCA open finance roadmap (14 April 2026): 2026 priorities SME lending and consumer access to mortgages; phases 2026 prioritisation, 2027 design, 2028–30 delivery. Future Entity: industry-led design process from July 2026, steering-group chair appointed 10 September 2026, blueprint due end 2026.',
+  render(el) {
+    el.innerHTML = `<div class="split rev"><div><div class="eyebrow">Act 3 · Since 2020</div><h2>Open banking has grown since 2020</h2>
+      <ul class="tl">
+        <li><span class="when">January 2018</span><br>Open banking goes live in the UK, after an order from the Competition and Markets Authority (CMA), the UK's competition regulator.</li>
+        <li class="here"><span class="when">August 2019 to February 2020</span><br>The FCA's Financial Lives survey is in the field. <strong>This paper's data.</strong></li>
+        <li><span class="when">2025</span><br>The Data (Use and Access) Act 2025 lets the government create "smart data" schemes: rules that let customers share their data securely in other sectors too.</li>
+        <li><span class="when">November 2025</span><br>Open Banking Limited (OBL), the body that set up open banking's technical standards, reports more than 16.5 million user connections. One person can count more than once.</li>
+        <li><span class="when">14 April 2026</span><br>The FCA publishes its roadmap for <strong>open finance</strong>: taking the same idea beyond bank accounts. Its first priorities are lending to small businesses and access to mortgages.</li>
+        <li><span class="when">Now</span><br>The industry is designing a new "Future Entity" to run open banking's shared infrastructure, with a plan due by the end of 2026.</li></ul></div>
+      <div><p class="lede">Many more people use open banking now than when the survey was done.</p><p class="lede"><strong>Would the same kinds of people be behind the lit windows today?</strong></p><p class="muted">Keep this question for the seminar. Growth alone does not tell us <em>who</em> has joined, or whether cautious people have come in.</p></div></div>`;
+  }});
+
+def({id:'s18', title:'Sandbox', cls:'top-align small-street',
+  teacher:'Open sandbox exposing all parameters. In UK-data mode missed payments do not change sharing (the paper finds no significant effect); in the signalling world the dial does nothing and more arrears means fewer sharers. The dashed window is a household with the student\'s dial. Willingness view shows stated willingness (brightness) for any of the ten firms.',
+  render(el) {
+    const dial = S.ans.dial, door = S.ans.door;
+    const you = youIndex(dial);
+    el.innerHTML = `<div class="eyebrow">Your turn</div><h2>Sandbox: run the street</h2>
+      <p class="note small" style="max-width:none"><strong>Try this:</strong> in <em>UK data</em>, try to make households with missed payments share less than everyone else. Can you? Then switch to the <em>signalling world</em> and move the same sliders. What changes, and why? ${door ? `At the start you chose to <strong>${door === 'in' ? 'let the lender in' : 'keep the door shut'}</strong>${dial != null ? `. The dashed window is a household with your risk dial (${dial})` : ''}.` : ''}</p>
+      <div class="row" style="gap:.8rem;align-items:flex-end">
+        ${seg('World', [['sig', 'Signalling world'], ['uk', 'UK data']], 'uk')}
+        ${seg('Show', [['share', 'Who shares'], ['door', 'Willingness to let in…']], 'share')}
+        <select id="s18door" aria-label="Which firm is knocking" disabled>${DOORS.map(d => `<option value="${d.k}">${d.name}</option>`).join('')}</select>
+        ${seg('Sort', [['home', 'As they live'], ['risk', 'By risk dial'], ['arrears', 'Missed payments first']], 'home')}</div>
+      <div class="row" style="gap:1.2rem;margin-top:.3rem">
+        <div class="ctrl"><label for="s18d">Shift everyone's risk dial: <span id="s18dv">${dialLabel(0)}</span></label><input type="range" id="s18d" min="-5" max="5" value="0"></div>
+        <div class="ctrl"><label for="s18a">Households with missed payments: <span id="s18av">30</span> of 400</label><input type="range" id="s18a" min="0" max="120" step="5" value="30"></div></div>
+      <p class="small" id="s18hint" aria-live="polite" style="margin:.2rem 0"></p>
+      <div id="s18st"></div><div id="s18ax"></div>${legend({shut:true, you: you != null})}
+      <div class="readouts" id="s18ro"></div>
+      <div class="split" style="align-items:start"><div id="s18card">${cardHtml(null, BASE_ST)}</div><div>${pickerHtml(true)}</div></div>`;
+    const street = Street($('#s18st', el), {label:'Sandbox street', you, onSelect(i) { showCard($('#s18card', el), i, street.st, {showWilling:true}); }});
+    U.street = street; bindPicker(el, street);
+    const hint = () => { const st = street.st;
+      $('#s18hint', el).textContent = st.mode === 'door' ? 'Brighter windows: more willing to let this firm in. This shows what people say, not what they do.'
+        : st.world === 'uk' ? 'UK data: only the risk dial changes who shares. Missed payments add letters but change no lights, because the paper finds no significant effect.'
+        : 'Signalling world: only credit history matters. Everyone with missed payments hides, so more missed payments means fewer sharers, and the risk dial does nothing.'; };
+    const ro = () => { const s = streetStats(street.st);
+      $('#s18ro', el).innerHTML = street.st.mode === 'share'
+        ? `<div class="ro"><div class="n">${pct(s.rate, 1)}</div><div class="l">share (${s.lit} of 400)</div></div><div class="ro"><div class="n">${s.nM ? pct(s.rateM, 1) : 'n/a'}</div><div class="l">share, among those with missed payments</div></div><div class="ro"><div class="n">${pct(s.rateC, 1)}</div><div class="l">share, among those without</div></div><div class="ro"><div class="n">${pct(s.rateLo, 1)} / ${pct(s.rateHi, 1)}</div><div class="l">share: boldest third / most cautious third</div></div>`
+        : `<div class="ro"><div class="n">${fmt1(s.wAvg * 10)}</div><div class="l">average willingness / 10</div></div><div class="ro"><div class="n">${s.wM == null ? 'n/a' : fmt1(s.wM * 10)} / ${fmt1(s.wC * 10)}</div><div class="l">with / without missed payments</div></div><div class="ro"><div class="n">${fmt1(s.wLo * 10)} / ${fmt1(s.wHi * 10)}</div><div class="l">boldest third / most cautious third</div></div>`; };
+    const annRo = () => { const s = streetStats(street.st); say(street.st.mode === 'share' ? `${s.lit} of 400 households share. With missed payments: ${s.nM ? pct(s.rateM, 1) : 'none'}. Without: ${pct(s.rateC, 1)}.` : `Average willingness ${fmt1(s.wAvg * 10)} out of 10.`); };
+    hint(); ro();
+    const sel = $('#s18door', el);
+    bindSeg(el, v => {
+      if (v === 'uk' || v === 'sig') street.set({world:v});
+      else if (v === 'share' || v === 'door') { street.set({mode:v}); sel.disabled = v !== 'door'; }
+      else { street.set({sort:v}); $('#s18ax', el).innerHTML = v === 'risk' ? axisHtml() : ''; }
+      hint(); ro(); annRo();
+    });
+    sel.addEventListener('change', () => { street.set({door:sel.value}); ro(); annRo(); });
+    const d = $('#s18d', el), a = $('#s18a', el);
+    d.addEventListener('input', () => { street.set({delta:+d.value}); $('#s18dv', el).textContent = dialLabel(d.value); ro(); });
+    a.addEventListener('input', () => { street.set({arrears:+a.value}); $('#s18av', el).textContent = a.value; ro(); });
+    [d, a].forEach(x => x.addEventListener('change', annRo));
+  }});
+
+def({id:'s19', title:'What this model leaves out',
+  teacher:'Honesty slide. Ask students which simplification matters most for the conclusions.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Wrap-up</div><h2>What this model leaves out</h2>
+      <p>The street is a teaching model. It is useful because it is simple, but you should know where it differs from the real data.</p>
+      <ul style="max-width:72ch;line-height:1.6">
+        <li><strong>The households are simulated.</strong> They are built to match the paper's published averages and effects. The real survey data cannot be shared. Individual details on the household cards (for example a household's own willingness score) include made-up variation.</li>
+        <li><strong>Effects are straight lines.</strong> The paper reports average effects. The model stretches them across the whole dial, which is only an approximation at the extremes.</li>
+        <li><strong>Other factors are left out.</strong> The paper also allows for age, income, employment, education, trust and financial knowledge. Age matters a lot: older people are less willing to share.</li>
+        <li><strong>Small or uncertain effects are set to zero.</strong> Where the paper finds no significant effect of missed payments, the street shows none.</li>
+        <li><strong>The signalling world is invented</strong> to show the theory's pattern. It keeps 23 sharers for a fair comparison; the full theory would predict more.</li>
+        <li><strong>Who was asked.</strong> Only adults with a day-to-day bank account. The main estimates use about 2,650 people with complete answers, and only 362 open banking users.</li>
+        <li><strong>Willingness is what people say</strong>, not what they do. <strong>One country, one moment:</strong> UK adults, surveyed in 2019 and 2020.</li></ul>`;
+  }});
+
+def({id:'s20', title:'For the seminar',
+  teacher:'Seminar questions; each is self-contained. Students\' saved answers are summarised for discussion.',
+  render(el) {
+    const A = S.ans;
+    const mine = [];
+    if (A.door) mine.push(`Opening choice: <strong>${A.door === 'in' ? 'let the lender in' : 'keep the door shut'}</strong>${A.dial != null ? `, with a risk dial of ${A.dial}` : ''}.`);
+    if (A.split16 != null) mine.push(`Regulator split: <strong>${100 - A.split16}% growing adoption, ${A.split16}% protecting users</strong>.`);
+    if (A.b4) mine.push(`Explanation you found most likely for avoiding the bank: <strong>${B4OPTS.find(o => o[0] === A.b4)[1]}</strong>.`);
+    el.innerHTML = `<div class="eyebrow">Wrap-up</div><h2>Questions for the seminar</h2>
+      <ol style="max-width:72ch;line-height:1.6">
+        <li>Are cautious people who stay out of open banking making a sensible choice, or missing out because they overestimate the risks? What should policy do in each case?</li>
+        <li>If open banking attracts people under financial pressure, should the FCA put growing adoption or protecting users first? Use your split from the regulator role play.</li>
+        <li>Like Nam (2023) in Germany, the UK data run against simple credit signalling. Why might people with weaker credit be just as likely, or more likely, to share? People with missed payments were less willing to let their <em>own bank</em> in. Four possible reasons are shame, strategy (fear the data will be used against them), lower stakes with other firms, and a damaged relationship with the bank. Design a study that could tell these apart.</li></ol>
+      ${mine.length ? `<div class="note"><p style="margin:.2rem 0"><strong>Your answers so far</strong></p><ul class="small" style="margin:.2rem 0">${mine.map(x => `<li>${x}</li>`).join('')}</ul>${A.b4text ? `<p class="small" style="margin:.4rem 0 .2rem"><strong>Your study idea:</strong> ${esc(A.b4text)}</p>` : ''}</div>` : ''}`;
+  }});
+
+def({id:'s21', title:'Sources',
+  teacher:'Full references. The paper is open access (CC BY 4.0).',
+  render(el) {
+    const cite = 'Tetteh, G. K., Bowden, J. and Cummins, M. (2026) "Who shares? Credit quality and risk aversion effects on open banking adoption behaviours and intentions", The European Journal of Finance, 32(9), pp. 1170–1195. doi:10.1080/1351847X.2026.2663938';
+    el.innerHTML = `<div class="eyebrow">Wrap-up</div><h2>Sources</h2>
+      <p class="cite" id="s21c">${esc(cite)}</p>
+      <div class="row" style="gap:.8rem"><a class="btn" href="https://doi.org/10.1080/1351847X.2026.2663938" target="_blank" rel="noopener">Read the paper (open access)</a><button type="button" class="btn ghost" id="s21b">Copy citation</button><span id="s21m" class="small muted" aria-live="polite"></span></div>
+      <p class="small" style="margin-top:.8rem">Reading tip: where the paper's text says "per cent" for a marginal effect, read the table value as a change in probability (for example, 0.062 = 6.2 percentage points).</p>
+      <ul class="refs" style="max-width:80ch">
+        <li>He, Z., Huang, J. and Zhou, J. (2023) "Open banking: credit market competition when borrowers own the data", <em>Journal of Financial Economics</em>, 147(2), 449–474.</li>
+        <li>Nam, R. J. (2023) "Open banking and customer data sharing: implications for fintech borrowers", SAFE Working Paper No. 364.</li>
+        <li>Babina, T. et al. (2025) "Customer data access and fintech entry: early evidence from open banking", <em>Journal of Financial Economics</em>, 169, 103950.</li>
+        <li>Dohmen, T. et al. (2011) "Individual risk attitudes: measurement, determinants, and behavioral consequences", <em>Journal of the European Economic Association</em>, 9(3), 522–550.</li>
+        <li>Acquisti, A., Brandimarte, L. and Loewenstein, G. (2015) "Privacy and human behavior in the age of information", <em>Science</em>, 347(6221), 509–514.</li>
+        <li>Financial Conduct Authority, <a href="https://www.fca.org.uk/financial-lives/financial-lives-2020-survey" target="_blank" rel="noopener">Financial Lives 2020 survey</a>.</li>
+        <li>Open Banking Limited (13 January 2026) <a href="https://www.openbanking.org.uk/news/open-banking-limited-marks-8-years-of-transforming-the-uks-financial-landscape/" target="_blank" rel="noopener">Open Banking Limited marks 8 years of transforming the UK's financial landscape</a>.</li>
+        <li>Financial Conduct Authority (14 April 2026) <a href="https://www.fca.org.uk/publications/corporate-documents/open-finance-roadmap" target="_blank" rel="noopener">Open finance roadmap</a>; Open Banking Limited (10 September 2026) <a href="https://www.openbanking.org.uk/news/future-entity-design-steering-group-appoints-ez-britton-mbe-as-independent-chair/" target="_blank" rel="noopener">Future Entity design steering group appoints independent chair</a>; Data (Use and Access) Act 2025.</li></ul>
+      <p class="tiny">The street is a simulation built from the paper's published estimates (Tables 2, 3, 4, 9 and 11). Explorable built for AG945 Fintech Innovations, Strathclyde Business School.</p>`;
+    $('#s21b', el).addEventListener('click', async () => { try { await navigator.clipboard.writeText(cite); $('#s21m', el).textContent = 'Copied.'; } catch (e) { const r = document.createRange(); r.selectNodeContents($('#s21c', el)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('#s21m', el).textContent = 'Selected: press Ctrl+C or ⌘C to copy.'; } });
+  }});
+
+def({id:'s22', title:'Where next',
+  teacher:'Three doors back to jwbowden.com: industry and policy, academics, students.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Where next</div><h2>Three ways in</h2>
+      <p>You have played with the evidence. Here is where to take it, depending on who you are.</p>
+      <div class="ways">
+        <div class="way"><h3>Industry and policy</h3><p>Designing an open finance product, or deciding how to grow adoption safely? The cautious customers are the ones you are missing. I work with banks, fintechs and regulators on questions like this.</p><a class="btn" href="/knowledge-exchange/">Work with me</a></div>
+        <div class="way"><h3>Researchers</h3><p>The paper is open access in <em>The European Journal of Finance</em>, with the full models, robustness checks and the survey data source.</p><a class="btn" href="https://doi.org/10.1080/1351847X.2026.2663938" target="_blank" rel="noopener">Read the paper</a></div>
+        <div class="way"><h3>Students</h3><p>This explorable was built for AG945 Fintech Innovations, where each week takes one technology changing finance and asks how it works and what can go wrong.</p><a class="btn" href="/teaching/#modules">See the modules</a></div>
+      </div>
+      <p class="small muted" style="margin-top:1rem"><a href="/explore/">More explainers</a> · <a href="/">jwbowden.com</a></p>`;
+  }});
+
+/* ---------- branches ---------- */
+def({id:'b1a', title:'Two kinds of open banking',
+  teacher:'Babina et al. (2025) distinction; CreditOB and AdviceOB definitions from Table 1.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Two kinds of open banking</div><h2>Not all sharing is the same</h2>
+      <div class="cols3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="stat"><span class="big">5.5%</span><h3 style="margin-top:.4rem">Credit-type</h3><p class="small" style="margin:0">Letting a bank, a credit reference agency or a price comparison website see your account data for a personalised offer, or for a credit or affordability check.</p></div>
+        <div class="stat"><span class="big">8.6%</span><h3 style="margin-top:.4rem">Advice-type</h3><p class="small" style="margin:0">Using an app or website to see all your bank accounts in one place, or to save automatically by watching your current account.</p></div></div>
+      <p style="margin-top:.8rem">About 12.4% had done at least one of the two. The paper follows Babina et al. (2025) in keeping them apart.</p>`;
+  }});
+def({id:'b1b', title:'Why the difference matters',
+  teacher:'The paper argues signalling applies mainly to credit-type adoption.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Two kinds of open banking</div><h2>Why the difference matters</h2>
+      <p class="lede">Shortly you will meet a theory about <strong>lenders</strong>: people share data to prove to a lender that they are good borrowers.</p>
+      <p>A budgeting app that shows all your accounts in one place tells no lender anything. So if that theory works anywhere, it should show up in <strong>credit-type</strong> sharing, not advice-type.</p>
+      <p>Advice-type use is more likely to depend on convenience, on needing help with money, and on how comfortable people are sharing data at all. You will see the two kinds behave differently when the paper's results come in.</p>`;
+  }});
+
+def({id:'b2a', title:'One question, one number',
+  teacher:'RiskAversion = (10 − answer)/10 (Table 1).',
+  render(el) {
+    const a = S.ans.answer ?? 5;
+    el.innerHTML = `<div class="eyebrow">Side path · Measuring risk aversion</div><h2>One question becomes one number</h2>
+      <p>The paper turns the survey answer into a risk aversion score in two steps. Move the answer and follow it through.</p>
+      <div class="ctrl" style="max-width:460px"><label for="b2s">Survey answer ("willing to take risks"): <span id="b2v">${a}</span></label><input type="range" id="b2s" min="0" max="10" value="${a}"><div class="ends"><span>0 not at all willing</span><span>10 very willing</span></div></div>
+      <div class="cols3" style="margin-top:.8rem" id="b2o"></div>
+      <p class="small muted">Higher now always means more cautious. The paper's results use the 0 to 1 version.</p>`;
+    const s = $('#b2s', el);
+    const draw = () => { const v = +s.value; $('#b2v', el).textContent = v;
+      $('#b2o', el).innerHTML = `<div class="stat"><p class="small" style="margin:0">Survey answer</p><span class="big">${v}</span></div><div class="stat"><p class="small" style="margin:0">Step 1: flip it (10 − answer)</p><span class="big">${10 - v}</span><p class="small" style="margin:0">our risk dial</p></div><div class="stat"><p class="small" style="margin:0">Step 2: divide by 10</p><span class="big">${((10 - v) / 10).toFixed(1)}</span><p class="small" style="margin:0">the paper's RiskAversion score</p></div>`; };
+    draw(); s.addEventListener('input', draw); s.addEventListener('change', () => say(`Answer ${s.value} becomes risk dial ${10 - s.value} and score ${((10 - s.value) / 10).toFixed(1)}.`));
+  }});
+def({id:'b2b', title:'Does one question work?',
+  teacher:'Dohmen et al. (2011): general risk question predicts actual risk-taking. Babina et al. (2025): binary, score ≤ 3 on the willingness scale (= dial ≥ 7), no significant effect. The paper suggests measurement may explain the difference but does not re-estimate with the binary; Table A1 (0–10 version) is a linear rescale, not an independent check.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Measuring risk aversion</div><h2>Does one question really work?</h2>
+      <p>Self-reported attitudes can be unreliable. But a large study by Dohmen et al. (2011) found that this kind of general risk question does predict how people actually behave with risk, including in experiments with real money.</p>
+      <p><strong>How you use the answer may matter too.</strong> Another study, Babina et al. (2025), used a yes/no version: "risk-averse" if the survey answer was 3 or below, which is a dial of 7 or more. They found no effect of risk aversion on credit-type sharing. This paper uses the full scale and finds one, and suggests the measure may be part of the reason.</p>
+      <div class="ctrl" style="max-width:460px"><label for="b2c">Call a household "risk-averse" if its dial is at least <span id="b2cv">7</span></label><input type="range" id="b2c" min="1" max="10" value="7"></div>
+      <div class="readouts" id="b2ro"></div>
+      <p class="small muted">Move the cut-off. A yes/no measure treats a dial of 7 and a dial of 10 as identical, and a dial of 6 as the opposite. That throws information away.</p>`;
+    const s = $('#b2c', el);
+    s.addEventListener('change', () => { let n = 0; for (let i = 0; i < N; i++) if (H.r[i] >= +s.value) n++; say(`${n} households called risk-averse.`); });
+    const draw = () => { const c = +s.value; $('#b2cv', el).textContent = c; let n = 0; for (let i = 0; i < N; i++) if (H.r[i] >= c) n++;
+      $('#b2ro', el).innerHTML = `<div class="ro"><div class="n">${n}</div><div class="l">households called "risk-averse"</div></div><div class="ro"><div class="n">${N - n}</div><div class="l">households called "not risk-averse"</div></div><div class="ro"><div class="n">${c === 10 ? '1 value' : (10 - c + 1) + ' values'}</div><div class="l">of the dial merged into "yes"</div></div>`; };
+    draw(); s.addEventListener('input', draw);
+  }});
+def({id:'b2c', title:'Percent or percentage points?',
+  teacher:'Worked example of percentage points versus percent, using the dial 0 vs dial 10 comparison.',
+  render(el) {
+    const a = pUK(0) * 100, b = pUK(10) * 100;
+    el.innerHTML = `<div class="eyebrow">Side path · Measuring risk aversion</div><h2>Percent, or percentage points?</h2>
+      <p>The bold household shares with a chance of <strong>${a.toFixed(1)}%</strong>. The cautious household: <strong>${b.toFixed(1)}%</strong>.</p>
+      <div class="cols3">
+        <div class="stat"><span class="big">${(a - b).toFixed(1)}</span><p class="small" style="margin:.3rem 0 0"><strong>percentage points</strong> lower: the simple difference between the two percentages.</p></div>
+        <div class="stat"><span class="big">${((a - b) / a * 100).toFixed(0)}%</span><p class="small" style="margin:.3rem 0 0">lower <strong>in relative terms</strong>: the cautious household's chance is about a third of the bold one's.</p></div>
+        <div class="stat"><span class="big">0.06%</span><p class="small" style="margin:.3rem 0 0">would be a tiny effect. It is <strong>not</strong> what −0.062 means: that number is a change in probability, 0.062 = 6.2 percentage points.</p></div></div>
+      <p style="margin-top:.8rem">When you read a results table, always ask: <strong>what scale is this variable on, and what is the starting level?</strong></p>
+      <p class="small">Careful: the paper's own text sometimes says "per cent" for these effects (for example "0.06 per cent"). Read the table values as changes in probability: 0.062 means 6.2 percentage points.</p>`;
+  }});
+
+def({id:'b3a', title:'The worry: a hidden cause',
+  teacher:'Endogeneity: unobserved factors (e.g. personality) may drive risk aversion, credit quality and adoption simultaneously.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Correlation and causation</div><h2>Could something hidden be behind all three?</h2>
+      <p>Maybe a hidden trait, such as personality, makes people cautious <em>and</em> less likely to get into debt <em>and</em> less likely to share. Then risk aversion might look important when it isn't.</p>
+      <label class="toggle"><input type="checkbox" id="b3t" ${S.ans.b3t ? 'checked' : ''}> Show the hidden trait</label>
+      <svg class="diagram" viewBox="0 0 640 260" role="img" id="b3svg" aria-label="${S.ans.b3t ? 'Diagram: risk dial and missed payments both point to sharing. A hidden trait points to all three.' : 'Diagram: risk dial and missed payments both point to sharing.'}">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker><marker id="ahw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--warn)"/></marker></defs>
+        <rect class="box" x="20" y="40" width="170" height="54" rx="10"/><text x="105" y="73" text-anchor="middle">Risk dial</text>
+        <rect class="box" x="20" y="170" width="170" height="54" rx="10"/><text x="105" y="203" text-anchor="middle">Missed payments</text>
+        <rect class="box" x="450" y="105" width="170" height="54" rx="10"/><text x="535" y="138" text-anchor="middle">Shares data?</text>
+        <path class="arr" d="M190 70 L446 125"/><path class="arr" d="M190 195 L446 142"/>
+        <g class="fade" id="b3h" style="opacity:${S.ans.b3t ? 1 : 0}"><rect class="box hidden-trait" x="240" y="0" width="170" height="44" rx="10"/><text x="325" y="28" text-anchor="middle">Hidden trait?</text>
+          <path class="arr warn" d="M260 44 L170 46"/><path class="arr warn" d="M300 44 L150 166"/><path class="arr warn" d="M400 36 L470 102"/></g></svg>`;
+    $('#b3t', el).addEventListener('change', e => { const on = e.target.checked; S.ans.b3t = on; save(); $('#b3h', el).style.opacity = on ? 1 : 0;
+      $('#b3svg', el).setAttribute('aria-label', on ? 'Diagram: risk dial and missed payments both point to sharing. A hidden trait points to all three.' : 'Diagram: risk dial and missed payments both point to sharing.');
+      say(on ? 'Hidden trait shown, with arrows to the risk dial, missed payments and sharing.' : 'Hidden trait hidden.'); });
+  }});
+def({id:'b3b', title:'The fix: look at the neighbours',
+  teacher:'Recursive simultaneous equations (Greene 1998; Roodman 2011 cmp). Exclusion restrictions: local-authority average risk aversion (AvgRiskIndex, 0.768 on own risk aversion) and local share with missed payments (0.756). Caveats: the exclusion restriction is an assumption (area could affect sharing directly); the error correlation between risk aversion and CreditOB is −0.003, n.s., so the joint model is close to the simple probit and the −0.062 vs −0.067 similarity is weak evidence.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Correlation and causation</div><h2>The fix: look at the neighbours</h2>
+      <p>The paper writes down three equations: one explaining your risk dial, one explaining missed payments, and one explaining sharing. It estimates them <strong>together</strong>, which lets hidden factors that affect all three be taken into account.</p>
+      <p>To help pull them apart, it uses the <strong>average risk aversion of people in your local area</strong>. The idea: your neighbours' attitudes rub off on yours (peer influence). The key <strong>assumption</strong> is that they affect your sharing <em>only</em> through your own attitude. A similar trick uses the local share of people with missed payments.</p>
+      <svg class="diagram" viewBox="0 0 640 140" role="img" aria-label="Diagram: neighbours' average risk aversion affects your risk dial, which affects sharing; no direct arrow from neighbours to sharing">
+        <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs>
+        <rect class="box" x="10" y="40" width="180" height="60" rx="10"/><text x="100" y="66" text-anchor="middle">Neighbours'</text><text x="100" y="86" text-anchor="middle">average dial</text>
+        <rect class="box" x="235" y="40" width="170" height="60" rx="10"/><text x="320" y="76" text-anchor="middle">Your risk dial</text>
+        <rect class="box" x="450" y="40" width="180" height="60" rx="10"/><text x="540" y="76" text-anchor="middle">Shares data?</text>
+        <path d="M190 70 L231 70" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#ah2)"/><path d="M405 70 L446 70" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#ah2)"/>
+        <path d="M100 100 Q320 150 540 100" stroke="var(--dim)" stroke-width="2" stroke-dasharray="5 5" fill="none"/><text x="320" y="135" text-anchor="middle" font-size="13" fill="var(--dim)">assumed: no direct link</text></svg>
+      <p class="small muted">The local average does strongly predict a person's own risk aversion, which is what makes it useful. Whether the assumption holds is open to debate: your area might affect sharing in other ways, for example through local incomes.</p>`;
+  }});
+def({id:'b3c', title:'The result survives',
+  teacher:'Table 5 col 3: RiskAversion −0.067 (1%), MissedPayment −0.037 (n.s.). Table 6: willingness effects −0.085 to −0.143. Also Lewbel (2012) internal instruments in the online appendix.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Correlation and causation</div><h2>The result survives</h2>
+      <div class="cols3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="stat"><p class="small" style="margin:0">Effect of risk aversion on credit-type sharing, simple model</p><span class="big">−0.062</span></div>
+        <div class="stat"><p class="small" style="margin:0">Same effect, three equations estimated together</p><span class="big">−0.067</span></div></div>
+      <p style="margin-top:.8rem">Missed payments still make no significant difference. The willingness-to-share results hold up too, and the paper reports further checks in an online appendix.</p>
+      <p class="note small">Honest caveat: this supports the risk aversion story, but it is evidence, not proof. It rests on the assumption about neighbours from the last slide.</p>`;
+  }});
+
+const B4OPTS = [
+  ['shame', 'Shame', '"They already know I\'ve struggled. I don\'t want them judging me even more."'],
+  ['strategy', 'Strategy', '"If they see everything, they could use it against me next time I need credit."'],
+  ['stakes', 'Low stakes', '"A phone company or a shop can\'t hurt me much. My bank can."'],
+  ['relationship', 'Relationship', '"After the missed payments, things with my bank aren\'t good any more."']];
+def({id:'b4a', title:"You've fallen behind",
+  teacher:'Role play of the four explanations the paper offers for institution-type heterogeneity: shame or stigma, strategic avoidance, lower perceived stakes, relationship breakdown.',
+  render(el) {
+    const pick = S.ans.b4;
+    el.innerHTML = `<div class="eyebrow">Side path · Role play</div><h2>You've fallen behind on your payments</h2>
+      <p class="lede">Your bank sends a message: <em>"Let us securely see all your account data, and we can offer you better products."</em></p>
+      <p>Which thought is closest to what goes through your head?</p>
+      <div class="choice" role="group" aria-label="Your thought">${B4OPTS.map(o => `<button type="button" class="opt" data-v="${o[0]}" aria-pressed="${pick === o[0]}"><strong>${o[1]}</strong><br><span class="small">${o[2]}</span></button>`).join('')}</div>
+      <div id="b4out" aria-live="polite"></div>`;
+    const out = $('#b4out', el);
+    const show = () => { out.innerHTML = `<p class="note reveal">The paper offers <strong>all four</strong> as possible explanations, and says plainly that its data <strong>cannot tell them apart</strong>.</p>`; };
+    $$('.opt', el).forEach(b => b.addEventListener('click', () => { $$('.opt', el).forEach(x => x.setAttribute('aria-pressed', x === b)); S.ans.b4 = b.dataset.v; save(); show(); }));
+    if (pick) show();
+  }});
+def({id:'b4b', title:'How would you find out?',
+  teacher:'Leads into seminar question 3. The text box is saved in the browser only and shown on S20.',
+  render(el) {
+    el.innerHTML = `<div class="eyebrow">Side path · Role play</div><h2>How would you find out?</h2>
+      <p>Each explanation predicts something different. For example, if <strong>shame</strong> is the reason, people might share more readily with a bank that has never seen their history. If <strong>strategy</strong> is the reason, a promise that the data won't be used for credit decisions should help.</p>
+      <label for="b4t"><strong>Sketch a study that could tell the four explanations apart.</strong> What would you measure, and what would you compare?</label>
+      <textarea id="b4t" placeholder="For example: a survey experiment that randomly varies who is asking…">${esc(S.ans.b4text || '')}</textarea>
+      <p class="tiny">Saved in this browser only. It appears on the seminar slide.</p>`;
+    const t = $('#b4t', el); t.addEventListener('input', () => { S.ans.b4text = t.value; save(); });
+  }});
+
+/* ============ navigation ============ */
+const DECKS = {
+  main: ['s1','s2','s3','s4','s5','s6','s7','s7b','s8','s9','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19','s20','s21','s22'],
+  b1: ['b1a','b1b'], b2: ['b2a','b2b','b2c'], b3: ['b3a','b3b','b3c'], b4: ['b4a','b4b']
+};
+const BRANCH = {
+  b1: {title:'Two kinds of open banking', from:'s3'},
+  b2: {title:'Measuring risk aversion', from:'s9'},
+  b3: {title:'Correlation and causation', from:'s9'},
+  b4: {title:'You\'ve fallen behind', from:'s12'}
+};
+const SECTIONS = [
+  {name:'Act 1 · The question', ids:['s1','s2','s3']},
+  {name:'Act 2 · Testing the signal', ids:['s4','s5','s6','s7','s7b']},
+  {name:'Act 2 · The risk dial', ids:['s8','s9']},
+  {name:'Act 2 · Ten doors', ids:['s10','s11','s12']},
+  {name:'Act 2 · Why people hold back', ids:['s13','s14']},
+  {name:'Act 3 · Who is behind the windows?', ids:['s15','s16','s17']},
+  {name:'Your turn', ids:['s18']},
+  {name:'Wrap-up', ids:['s19','s20','s21','s22']}
+];
+const secOf = id => SECTIONS.find(s => s.ids.includes(id));
+let firstRender = true;
+function curId() { return DECKS[S.pos.deck][S.pos.idx]; }
+function reached(id) {
+  if (S.teacher || S.visited[id]) return true;
+  for (const [b, info] of Object.entries(BRANCH)) if (DECKS[b][0] === id && S.visited[info.from]) return true;
+  return false;
+}
+function go(deck, idx) {
+  if (!DECKS[deck] || idx < 0 || idx >= DECKS[deck].length) { deck = 'main'; idx = 0; }
+  S.pos = {deck, idx}; S.last[deck] = idx; S.visited[DECKS[deck][idx]] = true; save(); render();
+}
+function goId(id) { for (const [d, ids] of Object.entries(DECKS)) { const k = ids.indexOf(id); if (k >= 0) { if (d !== 'main' && !S.origin[d]) S.origin[d] = BRANCH[d].from; go(d, k); return; } } }
+function enterBranch(b) {
+  S.origin[b] = curId();
+  const all = DECKS[b].every(id => S.visited[id]);
+  go(b, all ? (S.last[b] ?? DECKS[b].length - 1) : 0);
+}
+function leaveBranch() { const d = S.pos.deck; const o = S.origin[d] || BRANCH[d].from; go('main', DECKS.main.indexOf(o)); }
+function next() { const d = DECKS[S.pos.deck]; if (S.pos.idx < d.length - 1) go(S.pos.deck, S.pos.idx + 1); else if (S.pos.deck !== 'main') leaveBranch(); }
+function prev() { if (S.pos.idx > 0) go(S.pos.deck, S.pos.idx - 1); else if (S.pos.deck !== 'main') leaveBranch(); }
+function bindBranches(root) { $$('.branch[data-b]', root).forEach(b => b.addEventListener('click', () => enterBranch(b.dataset.b))); }
+
+function render() {
+  if (U.street) { U.street.destroy(); U.street = null; }
+  const id = curId(), d = SL[id];
+  const el = $('#slide');
+  el.className = 'slide ' + (d.cls || '');
+  void el.offsetWidth; el.classList.add('enter');
+  el.innerHTML = '';
+  d.render(el);
+  if (!$('h1', el)) { const h2 = $('h2', el); if (h2) { const h1 = document.createElement('h1'); h1.className = 'as-h2'; h1.innerHTML = h2.innerHTML; h2.replaceWith(h1); } }
+  bindBranches(el);
+  // header
+  const inBranch = S.pos.deck !== 'main';
+  const ids = inBranch ? DECKS[S.pos.deck] : secOf(id).ids;
+  const secName = inBranch ? 'Side path: ' + BRANCH[S.pos.deck].title : secOf(id).name;
+  $('#dots').innerHTML = `<span class="secname">${esc(secName)}</span>` + ids.map((x, k) => `<button type="button" class="dot ${x === id ? 'cur' : S.visited[x] ? 'seen' : ''}" data-id="${x}" aria-label="${esc(SL[x].title)}${x === id ? ' (current)' : S.visited[x] ? ' (visited)' : ''}" ${reached(x) ? '' : 'disabled'}></button>`).join('');
+  $$('#dots .dot').forEach(b => b.addEventListener('click', () => goId(b.dataset.id)));
+  // footer
+  const n = DECKS[S.pos.deck].length, k = S.pos.idx;
+  $('#where').innerHTML = `<span class="long">${esc(inBranch ? `Side path: ${BRANCH[S.pos.deck].title} · ${k + 1} of ${n}` : `${secOf(id).name} · slide ${k + 1} of ${n}`)}</span><span class="short">${inBranch ? 'Side path ' : ''}${k + 1} / ${n}</span>`;
+  const nb = $('#next'), pb = $('#prev');
+  pb.disabled = !inBranch && k === 0;
+  pb.textContent = inBranch && k === 0 ? '← Main path' : '← Back';
+  if (inBranch && k === n - 1) { nb.textContent = 'Back to main path →'; nb.disabled = false; }
+  else if (!inBranch && k === n - 1) { nb.textContent = 'The end'; nb.disabled = true; }
+  else { nb.textContent = 'Next →'; nb.disabled = false; }
+  nb.classList.toggle('primary', !nb.disabled);
+  document.title = `${d.title} · Who lets the lender in?`;
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  if (!firstRender) { const h = $('h1, h2', el); if (h) { h.setAttribute('tabindex', '-1'); h.focus({preventScroll:true}); } $('main').scrollTop = 0; }
+  firstRender = false;
+  if (!$('#mapDlg').hidden) drawMap();
+  if (!$('#teachDlg').hidden) drawTeacher();
+  $('#tflag').hidden = !S.teacher;
+}
+
+/* ============ map ============ */
+function mnode(id, br) {
+  const c = curId() === id;
+  return `<button type="button" class="mnode ${br ? 'br' : ''} ${S.visited[id] ? 'seen' : ''}" data-id="${id}" ${c ? 'aria-current="step"' : ''} ${reached(id) ? '' : 'disabled'}>${esc(SL[id].title)}</button>`;
+}
+function drawMap() {
+  let s = '';
+  SECTIONS.forEach(sec => {
+    s += `<div class="mapsec"><h3>${esc(sec.name)}</h3><div class="mapnodes">`;
+    sec.ids.forEach(id => {
+      s += mnode(id);
+      Object.entries(BRANCH).filter(([, b]) => b.from === id).forEach(([bk, b]) => {
+        s += `<div class="mbranch"><span class="lbl">↘ side path: ${esc(b.title)}</span>${DECKS[bk].map(x => mnode(x, true)).join('')}</div>`;
+      });
+    });
+    s += `</div></div>`;
+  });
+  const seen = Object.keys(SL).filter(id => S.visited[id]).length;
+  $('#mapBody').innerHTML = `<p class="small muted">You have seen ${seen} of ${Object.keys(SL).length} slides. Side paths are optional. ${S.teacher ? 'Teacher view is on: every slide is unlocked.' : 'You can jump to any slide you have reached.'}</p>` + s;
+  $$('#mapBody .mnode').forEach(b => b.addEventListener('click', () => { closeDlg('mapDlg'); goId(b.dataset.id); }));
+}
+let lastFocus = null;
+function openDlg(id) {
+  $$('.dlg').forEach(d => { if (!d.hidden && d.id !== id) d.hidden = true; });
+  if (!lastFocus || !document.body.contains(lastFocus) || lastFocus.closest('.dlg')) lastFocus = document.activeElement && !document.activeElement.closest('.dlg') ? document.activeElement : $('#mapBtn');
+  $('#' + id).hidden = false; $('.app').inert = true; $('#tflag').inert = true;
+  (id === 'mapDlg' ? drawMap : drawTeacher)();
+  const f = id === 'mapDlg' ? ($('#mapBody .mnode[aria-current]') || $('#' + id + ' .panel button')) : $('#' + id + ' .panel button');
+  if (f) f.focus();
+}
+function closeDlg(id) { $('#' + id).hidden = true; if ($$('.dlg').every(d => d.hidden)) { $('.app').inert = false; $('#tflag').inert = false; if (lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus = null; } }
+function trapFocus(e) {
+  const d = $$('.dlg').find(x => !x.hidden); if (!d || e.key !== 'Tab') return;
+  const f = $$('button:not([disabled]), input, select, textarea, a[href], summary', d).filter(x => x.offsetParent !== null);
+  if (!f.length) return;
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  else if (!d.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+}
+
+/* ============ teacher view ============ */
+function drawTeacher() {
+  const id = curId();
+  $('#teachBody').innerHTML = `
+    <label class="toggle" style="margin:0 0 .6rem"><input type="checkbox" id="kmode" ${S.keys === false ? '' : 'checked'}> Single-key shortcuts (M for map, T for notes)</label>
+    <p><strong>Learning outcome.</strong> By the end, students can explain why UK consumers' credit-type open banking sharing is better explained by risk aversion and privacy concerns than by credit signalling, interpret the paper's main estimates correctly, and discuss what the "vulnerable adopters" finding means for regulation.</p>
+    <p><strong>Suggested timing.</strong> Act 1: 5 minutes. Act 2: 15 to 20 minutes. Act 3 and sandbox: 8 to 10 minutes. Side paths add 2 to 4 minutes each. Use before or at the start of the open banking seminar.</p>
+    <p><strong>In class.</strong> Ask for a show of hands on the S1 choice and compare with the 5.5% figure. Use students' regulator splits (S16) to open seminar question 2.</p>
+    <p class="note"><strong>This slide (${esc(SL[id].title)}):</strong> ${SL[id].teacher || ''}</p>
+    <label class="toggle" style="margin:.4rem 0 .8rem"><input type="checkbox" id="tmode" ${S.teacher ? 'checked' : ''}> Unlock every slide in the map (teacher preview)</label>
+    <details><summary style="cursor:pointer;color:var(--amber)">Notes for every slide</summary>
+    <table><tbody>${Object.values(SL).map(x => `<tr><th scope="row">${esc(x.title)}</th><td>${x.teacher || ''}</td></tr>`).join('')}</tbody></table></details>`;
+  $('#tmode').addEventListener('change', e => { S.teacher = e.target.checked; save(); render(); drawTeacher(); });
+  $('#kmode').addEventListener('change', e => { S.keys = e.target.checked; save(); });
+}
+
+/* ============ boot ============ */
+function boot() {
+  load();
+  const h = (location.hash || '').slice(1);
+  if (h && SL[h] && (reached(h) || S.teacher)) { for (const [d, ids] of Object.entries(DECKS)) { const k = ids.indexOf(h); if (k >= 0) { S.pos = {deck:d, idx:k}; if (d !== 'main' && !S.origin[d]) S.origin[d] = BRANCH[d].from; } } }
+  if (!DECKS[S.pos.deck] || !DECKS[S.pos.deck][S.pos.idx]) S.pos = {deck:'main', idx:0};
+  S.visited[curId()] = true;
+  $('#next').addEventListener('click', next);
+  $('#prev').addEventListener('click', prev);
+  $('#mapBtn').addEventListener('click', () => openDlg('mapDlg'));
+  $('#teachBtn').addEventListener('click', () => openDlg('teachDlg'));
+  document.addEventListener('keydown', trapFocus);
+  $$('[data-close]').forEach(b => b.addEventListener('click', () => closeDlg(b.dataset.close)));
+  $$('.dlg').forEach(d => d.addEventListener('click', e => { if (e.target === d) closeDlg(d.id); }));
+  let armed = false;
+  $('#resetBtn').addEventListener('click', e => {
+    if (!armed) { armed = true; e.target.textContent = 'Click again to confirm reset'; setTimeout(() => { armed = false; e.target.textContent = 'Reset my progress'; }, 4000); return; }
+    resetAll(); armed = false; e.target.textContent = 'Reset my progress'; closeDlg('mapDlg'); S.visited.s1 = true; render(); say('Progress reset.');
+  });
+  document.addEventListener('keydown', e => {
+    const t = e.target, tag = (t.tagName || '').toLowerCase();
+    const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
+    if (e.key === 'Escape') { const d = $$('.dlg').find(x => !x.hidden); if (d) closeDlg(d.id); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (S.keys !== false && (e.key === 'm' || e.key === 'M')) { e.preventDefault(); $('#mapDlg').hidden ? openDlg('mapDlg') : closeDlg('mapDlg'); return; }
+    if (S.keys !== false && (e.key === 't' || e.key === 'T')) { e.preventDefault(); $('#teachDlg').hidden ? openDlg('teachDlg') : closeDlg('teachDlg'); return; }
+    if (!$$('.dlg').every(d => d.hidden)) return;
+    if (tag === 'input' && t.type === 'range') return;
+    if (e.key === 'ArrowRight' && !$('#next').disabled) { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' && !$('#prev').disabled) { e.preventDefault(); prev(); }
+  });
+  save();
+  render();
+}
+boot();
+
+</script>
+</body>
+</html>

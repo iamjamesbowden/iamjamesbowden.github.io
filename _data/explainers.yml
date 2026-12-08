@@ -1,0 +1,28 @@
+# Interactive explainers shown on the Explore page. Newest first.
+#   title    - the question or hook shown on the card
+#   kind     - "Paper explainer" or "Module taster"
+#   url      - where the explainer lives
+#   source   - the paper or module it comes from
+#   blurb    - one or two sentences on what the visitor does
+#   minutes  - rough play time
+#   for      - audiences it suits (industry, policy, researchers, students)
+
+- title: "Who lets the lender in?"
+  kind: Paper explainer
+  url: /explore/who-shares/
+  source: "Tetteh, Bowden and Cummins (2026), The European Journal of Finance"
+  blurb: >-
+    Decide whether to open your bank data to a lender, then walk a street of UK
+    households to find out who really shares. Spoiler: it is not about credit scores.
+  minutes: 15
+  for: [industry, policy, researchers, students]
+
+- title: "Fool the dictionary"
+  kind: Module taster
+  url: /teaching/ag952/
+  source: "AG952 / AG983 Textual Analytics for Accounting and Finance"
+  blurb: >-
+    Guess how a word-count sentiment model scores an earnings call, then write
+    sentences that trick it.
+  minutes: 2
+  for: [students, industry]
