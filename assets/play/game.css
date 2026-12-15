@@ -319,3 +319,8 @@ input.lg-input { font: inherit; padding: 0.45rem 0.6rem; border: 2px solid var(-
   .lg-game .lg-card-foot { background: #10162e; }
   .lg-cert .lg-card-foot { background: #fffaf0; }
 }
+
+/* Gull Run (bonus game on James's computer) */
+.lg-arcade { width: 100%; height: auto; image-rendering: pixelated; border: 2px solid var(--lg-edge); display: block; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lg-arcade:focus-visible { outline: 3px solid var(--lg-gold); outline-offset: 2px; }
+.lg-check { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0.4rem 0; cursor: pointer; }

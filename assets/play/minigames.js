@@ -832,6 +832,15 @@
         g.strokeStyle = s[1]; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 34, 0, 6.29); g.stroke();
         g.fillStyle = s[1]; g.font = '30px "Jersey 10", monospace'; g.fillText(s[0], 0, 10); g.restore();
       });
+      if (G.flag && G.flag('goldGull')) {
+        var sx = 640, sy = 680; g.save(); g.translate(sx, sy); g.rotate(-0.08);
+        g.fillStyle = '#b88a12'; g.beginPath(); for (var a = 0; a < 24; a++) { var rr = a % 2 ? 46 : 53, an = a / 24 * 6.283; g.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } g.closePath(); g.fill();
+        g.fillStyle = '#f1c232'; g.beginPath(); g.arc(0, 0, 42, 0, 6.29); g.fill();
+        g.fillStyle = '#ffe27a'; g.fillRect(-22, -6, 30, 14); g.fillRect(4, -18, 16, 16); g.fillStyle = '#b88a12'; g.fillRect(-22, -6, 14, 5); g.fillRect(14, -12, 3, 3);
+        g.fillStyle = '#e8742c'; g.fillRect(20, -10, 10, 4);
+        g.fillStyle = '#6b4a08'; g.font = '18px "Jersey 10", monospace'; g.fillText('GOLDEN', 0, 24); g.fillText('SEAGULL', 0, 37);
+        g.restore();
+      }
       g.fillStyle = '#17222a'; g.font = 'italic 44px "Brush Script MT", "Segoe Script", cursive'; g.fillText('J. Bowden', W - 300, 712);
       g.fillStyle = '#17222a'; g.fillRect(W - 440, 728, 280, 2);
       g.font = '20px Georgia, serif'; g.fillText('Dr James Bowden, Senior Lecturer', W - 300, 756);
@@ -932,6 +941,189 @@
     }
     intro();
     return null;
+  };
+
+  /* =========================================================
+     11. Gull Run (bonus, on James's computer): the seagull's side of the story
+     ========================================================= */
+  games.gullrun = function (root, close, G) {
+    var W = 320, H = 180, GROUND = 164, TARGET = 40, LENGTH = 60;
+    var raf = 0, running = false, ended = false, holding = false, slow = false, last = 0;
+    var gull, obs, snacks, pops, score, lives, clock, hurtT, spawnO, spawnS, speed, combo;
+    var best = 0; try { best = +localStorage.getItem('ooh-gullrun-best') || 0; } catch (e) { /* ignore */ }
+    var SNACK = { chips: { pts: 1, name: 'chips' }, wafer: { pts: 3, name: 'caramel wafer' }, bru: { pts: 5, name: 'Irn-Bru' } };
+    var rnd = A.rng(7), sky = [];
+    for (var i = 0; i < 26; i++) sky.push({ x: i * 14, h: 18 + Math.floor(rnd() * 26), w: 10 + Math.floor(rnd() * 6), lit: rnd() });
+    var far = []; for (var j = 0; j < 20; j++) far.push({ x: j * 18, h: 8 + Math.floor(rnd() * 22) });
+
+    function intro() {
+      cancelAnimationFrame(raf); running = false;
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'James\'s computer · bonus_level.exe'));
+      var h = el('h2', null, 'Gull Run'); root.appendChild(h);
+      root.appendChild(el('p', null, 'You have heard James\'s side of the USB story. This is the seagull\'s. Fly over the Glasgow rooftops at teatime, grab every snack going, and keep clear of the chimneys and the crane hooks on the Clyde.'));
+      root.appendChild(el('ol', 'lg-howto', '<p class="lg-howto-h">How to play</p>' +
+        '<li><strong>Hold</strong> the mouse, a finger on the screen, Space or the Up arrow to fly up. Let go to glide down.</li>' +
+        '<li>Chips are worth 1, caramel wafers 3 and cans of Irn-Bru 5.</li>' +
+        '<li>Chimneys and crane hooks cost a feather. Skimming the river is fine. You have three feathers and ' + LENGTH + ' seconds. Score <strong>' + TARGET + '</strong> for the Golden Seagull.</li>'));
+      var lab = el('label', 'lg-check'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = slow;
+      cb.addEventListener('change', function () { slow = cb.checked; });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' Slower game (same prize)')); root.appendChild(lab);
+      if (best) root.appendChild(el('p', 'lg-plume-stat', 'Your best: ' + best));
+      var f = el('p', 'lg-card-foot'); var b = btn('Fly'); f.appendChild(b); root.appendChild(f);
+      b.addEventListener('click', start);
+      h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+    }
+
+    var cv, stat;
+    function start() {
+      gull = { y: 80, vy: 0, flap: 0 }; obs = []; snacks = []; pops = [];
+      score = 0; lives = 3; clock = 0; hurtT = -9; spawnO = 1.2; spawnS = 0.4; combo = 0; ended = false; holding = false;
+      root.innerHTML = '';
+      root.appendChild(el('p', 'lg-kicker', 'bonus_level.exe · hold to fly up, let go to glide'));
+      cv = el('canvas', 'lg-arcade'); cv.width = W; cv.height = H; cv.tabIndex = 0;
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Gull Run. Hold Space, the Up arrow, the mouse button or a finger on the screen to fly up.');
+      root.appendChild(cv);
+      stat = el('p', 'lg-sr'); stat.setAttribute('aria-live', 'polite'); root.appendChild(stat);
+      cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); holding = true; try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } });
+      cv.addEventListener('pointerup', function () { holding = false; });
+      cv.addEventListener('pointercancel', function () { holding = false; });
+      cv.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+      cv.focus({ preventScroll: true });
+      running = true; last = performance.now();
+      G.track('gullrun-start', 'Gull Run started');
+      raf = requestAnimationFrame(tick);
+    }
+    function onKey(ev) {
+      if (!running) return;
+      if (ev.key === ' ' || ev.key === 'ArrowUp' || ev.key === 'w' || ev.key === 'W') { ev.preventDefault(); holding = ev.type === 'keydown'; }
+    }
+    document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKey);
+
+    function spawnObstacle() {
+      var top = Math.random() < 0.45;
+      if (top) obs.push({ kind: 'hook', x: W + 10, w: 12, y0: 0, y1: 34 + Math.random() * 58 });
+      else { var hgt = 34 + Math.random() * 62; obs.push({ kind: 'chimney', x: W + 10, w: 16, y0: GROUND - hgt, y1: GROUND }); }
+    }
+    function spawnSnack() {
+      var r = Math.random(), k = r < 0.08 ? 'bru' : r < 0.32 ? 'wafer' : 'chips';
+      for (var tries = 0; tries < 8; tries++) {
+        var y = 18 + Math.random() * (GROUND - 34);
+        var clash = obs.some(function (o) { return o.x > W - 30 && y + 6 > o.y0 - 6 && y - 6 < o.y1 + 6; });
+        if (!clash) { snacks.push({ k: k, x: W + 8, y: y, ph: Math.random() * 6 }); return; }
+      }
+    }
+    function hit(o) { return 60 + 7 > o.x && 60 - 7 < o.x + o.w && gull.y + 4 > o.y0 && gull.y - 4 < o.y1; }
+
+    function tick(now) {
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      if (running && !ended) update(dt * (slow ? 0.7 : 1), dt);
+      draw(now);
+      if (running) raf = requestAnimationFrame(tick);
+    }
+    function update(dt, realDt) {
+      clock += realDt;
+      speed = 70 + Math.min(1, clock / LENGTH) * 45;
+      gull.vy += (holding ? -430 : 260) * dt; gull.vy = Math.max(-110, Math.min(120, gull.vy));
+      gull.y += gull.vy * dt; gull.flap += dt * (holding ? 14 : 5);
+      if (gull.y < 8) { gull.y = 8; gull.vy = 0; }
+      if (gull.y > GROUND - 6) { gull.y = GROUND - 6; gull.vy = 0; }
+      spawnO -= dt; if (spawnO <= 0) { spawnObstacle(); spawnO = 1.25 + Math.random() * 0.8 - Math.min(0.4, clock / 150); }
+      spawnS -= dt; if (spawnS <= 0) { spawnSnack(); spawnS = 0.45 + Math.random() * 0.45; }
+      obs.forEach(function (o) { o.x -= speed * dt; if (!o.done && hit(o)) { o.done = true; ouch(); } });
+      snacks.forEach(function (s) {
+        s.x -= speed * dt;
+        if (!s.got && Math.abs(s.x - 62) < 9 && Math.abs(s.y - gull.y) < 9) {
+          s.got = true; var p = SNACK[s.k].pts; score += p; combo++;
+          pops.push({ x: s.x, y: s.y, t: 0, txt: '+' + p });
+          G.sfx(s.k === 'chips' ? 'blip' : 'pickup');
+        }
+      });
+      pops.forEach(function (p) { p.t += dt; p.y -= 14 * dt; });
+      obs = obs.filter(function (o) { return o.x > -30; });
+      snacks = snacks.filter(function (s) { return s.x > -10 && !s.got; });
+      pops = pops.filter(function (p) { return p.t < 0.8; });
+      if (clock >= LENGTH || lives <= 0) end();
+    }
+    function ouch() {
+      if (clock - hurtT < 1.3) return;
+      hurtT = clock; lives--; combo = 0; G.sfx('nope');
+      stat.textContent = lives > 0 ? 'Ouch. ' + lives + ' feather' + (lives > 1 ? 's' : '') + ' left.' : 'Out of feathers.';
+    }
+
+    function drawGull(g, x, y, t, blink) {
+      if (blink && Math.floor(t / 90) % 2) return;
+      var OL = '#0b0f14', up = Math.sin(gull.flap) > 0;
+      A.R(g, OL, x - 8, y - 3, 15, 7); A.R(g, C.white, x - 7, y - 2, 13, 5);
+      A.R(g, C.greyL, x - 7, y - 2, 6, 2); A.R(g, OL, x - 10, y - 1, 3, 3);
+      A.R(g, OL, x + 5, y - 6, 6, 6); A.R(g, C.white, x + 6, y - 5, 4, 4); A.P(g, OL, x + 8, y - 4);
+      A.R(g, C.yellow, x + 10, y - 3, 4, 1); A.P(g, C.red, x + 12, y - 3);
+      if (up) { A.R(g, OL, x - 4, y - 10, 8, 8); A.R(g, C.greyL, x - 3, y - 9, 6, 7); A.R(g, C.greyD, x - 3, y - 9, 6, 2); }
+      else { A.R(g, OL, x - 4, y + 2, 8, 7); A.R(g, C.greyL, x - 3, y + 2, 6, 6); A.R(g, C.greyD, x - 3, y + 7, 6, 1); }
+    }
+    function drawSnack(g, s, t) {
+      var x = s.x | 0, y = (s.y + Math.sin(t / 250 + s.ph) * 1.5) | 0;
+      if (s.k === 'chips') { A.R(g, C.ink, x - 4, y - 2, 9, 7); A.R(g, C.paper, x - 3, y - 1, 7, 5); A.R(g, C.yellow, x - 3, y - 5, 1, 4); A.R(g, C.yellow, x - 1, y - 6, 1, 5); A.R(g, C.yellow, x + 1, y - 5, 1, 4); A.R(g, C.yellowL, x + 3, y - 4, 1, 3); }
+      else if (s.k === 'wafer') { A.R(g, C.ink, x - 6, y - 3, 13, 7); A.R(g, C.red, x - 5, y - 2, 11, 5); A.R(g, C.yellow, x - 5, y, 11, 1); A.R(g, C.paper, x - 2, y - 2, 4, 2); }
+      else { A.R(g, C.ink, x - 3, y - 6, 7, 12); A.R(g, C.orange, x - 2, y - 5, 5, 10); A.R(g, C.greyL, x - 2, y - 5, 5, 1); A.R(g, '#2c6fb0', x - 2, y - 2, 5, 3); A.R(g, C.paper, x - 1, y - 1, 3, 1); }
+    }
+    function draw(t) {
+      if (!cv) return;
+      var g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      var off = clock * 70;
+      var grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#24305f'); grd.addColorStop(0.6, '#b35a5a'); grd.addColorStop(1, '#f0a25a');
+      g.fillStyle = grd; g.fillRect(0, 0, W, H);
+      A.Disc(g, 'rgba(255,230,170,0.85)', 236, 46, 7);
+      far.forEach(function (b) { var x = ((b.x - off * 0.2) % (W + 40) + W + 40) % (W + 40) - 20; A.R(g, '#5a3a5e', x, GROUND - 30 - b.h, 18, b.h + 30); });
+      sky.forEach(function (b) {
+        var x = ((b.x - off * 0.45) % (W + 40) + W + 40) % (W + 40) - 20;
+        A.R(g, '#2c2440', x, GROUND - 14 - b.h, b.w, b.h + 14);
+        if (b.lit > 0.4) A.R(g, C.glass, x + 3, GROUND - 6 - b.h, 2, 2);
+        if (b.lit > 0.7) A.R(g, C.glass, x + 3, GROUND - b.h + 2, 2, 2);
+      });
+      A.R(g, '#1d4d6b', 0, GROUND, W, H - GROUND);
+      for (var k = 0; k < 16; k++) A.R(g, '#3b7ea3', ((k * 29 - off) % W + W) % W, GROUND + 4 + (k % 4) * 4, 6, 1);
+      obs.forEach(function (o) {
+        var x = o.x | 0;
+        if (o.kind === 'chimney') {
+          A.R(g, C.ink, x - 1, o.y0 - 1, o.w + 2, o.y1 - o.y0 + 1); A.R(g, C.red, x, o.y0, o.w, o.y1 - o.y0);
+          for (var yy = o.y0 + 4; yy < o.y1; yy += 5) A.R(g, C.redD, x, yy, o.w, 1);
+          A.R(g, C.ink, x - 2, o.y0 - 4, o.w + 4, 4); A.R(g, C.stoneD, x + 3, o.y0 - 8, 4, 4); A.R(g, C.stoneD, x + 9, o.y0 - 7, 4, 3);
+        } else {
+          A.R(g, C.greyD, x + o.w / 2 - 1, 0, 2, o.y1 - 8);
+          A.R(g, C.ink, x - 1, o.y1 - 10, o.w + 2, 10); A.R(g, C.yellow, x, o.y1 - 9, o.w, 8); A.R(g, C.ink, x + 2, o.y1 - 6, o.w - 4, 2);
+        }
+      });
+      snacks.forEach(function (s) { drawSnack(g, s, t); });
+      if (gull) drawGull(g, 60, gull.y | 0, t, clock - hurtT < 1.3);
+      pops.forEach(function (p) { A.Text(g, C.yellowL, p.txt, p.x | 0, p.y | 0); });
+      if (!G_reduce()) for (var r = 0; r < 26; r++) { var rx = (r * 47 + t / 6) % W, ry = (r * 61 + t / 3) % GROUND; A.R(g, 'rgba(200,220,255,0.35)', W - rx, ry, 1, 3); }
+      A.R(g, 'rgba(7,10,28,0.65)', 0, 0, W, 12);
+      A.Text(g, C.yellowL, 'SCORE ' + (score || 0) + ' / ' + TARGET, 4, 3);
+      A.Text(g, C.paper, 'TIME ' + Math.max(0, Math.ceil(LENGTH - (clock || 0))), 140, 3);
+      for (var f = 0; f < 3; f++) A.R(g, f < lives ? C.paper : C.greyD, 250 + f * 12, 3, 8, 5);
+    }
+    function G_reduce() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+    function end() {
+      ended = true; holding = false;
+      var win = score >= TARGET, newBest = score > best;
+      if (newBest) { best = score; try { localStorage.setItem('ooh-gullrun-best', String(best)); } catch (e) { /* ignore */ } }
+      G.sfx(win ? 'win' : 'nope');
+      setTimeout(function () {
+        running = false; cancelAnimationFrame(raf);
+        finish(G, root, close, win, win ? 'The Golden Seagull is yours' : (lives <= 0 ? 'Grounded' : 'Time\'s up'),
+          '<p>You scored <strong>' + score + '</strong>' + (newBest ? ', a new personal best' : ' (your best is ' + best + ')') + '. ' +
+          (win ? 'That is more snacks than any seagull on Sauchiehall Street has managed, and they have been training for years.</p><p>James has a golden prize for you, and your certificate now carries the Golden Seagull seal.' :
+            'The Golden Seagull needs ' + TARGET + '. Tip: stay low between chimneys, and go out of your way for the Irn-Bru.') + '</p>',
+          []);
+        var foot = root.querySelector('.lg-card-foot');
+        if (foot && !win) { var again = btn('Fly again', 'lg-btn-ghost'); again.addEventListener('click', intro); foot.insertBefore(again, foot.firstChild); }
+      }, 700);
+    }
+
+    intro();
+    return function () { running = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKey); };
   };
 
   window.LedgerGames = games;

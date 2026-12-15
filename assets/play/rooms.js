@@ -28,6 +28,8 @@
       icon: function (g) { A.R(g, C.ink, 3, 5, 10, 6); A.R(g, C.tealL, 4, 6, 8, 4); A.R(g, C.greyL, 13, 6, 3, 4); A.R(g, C.paper, 5, 7, 4, 1); } },
     thesis: { name: 'Signed PhD thesis', desc: 'Dr J. Bowden\'s PhD thesis, hardback, signed. Weighs about as much as a small dog. Excellent door stop.',
       icon: function (g) { A.R(g, C.ink, 2, 1, 12, 14); A.R(g, C.navyL, 3, 2, 10, 12); A.R(g, C.yellow, 5, 4, 6, 1); A.R(g, C.yellow, 5, 6, 6, 1); A.R(g, C.paper, 12, 2, 1, 12); } },
+    goldgull: { name: 'Golden Seagull', desc: 'A small gold seagull on a wooden plinth. The engraving reads "Gull Run: champion". It is looking at your lunch.',
+      icon: function (g) { A.R(g, C.woodD, 3, 12, 10, 3); A.R(g, C.wood, 4, 12, 8, 2); A.R(g, C.yellowD, 3, 6, 9, 5); A.R(g, C.yellow, 4, 7, 7, 3); A.R(g, C.yellowD, 9, 3, 4, 4); A.R(g, C.yellowL, 10, 4, 2, 2); A.R(g, C.orange, 13, 5, 2, 1); A.R(g, C.yellowL, 5, 7, 3, 1); } },
     certificate: { name: 'Fellowship certificate', desc: 'Honorary Fellow of the Third Floor. Suitable for framing, or for a LinkedIn post.',
       icon: function (g) { A.Box(g, C.paper, C.yellowD, 1, 2, 14, 12); A.R(g, C.teal, 3, 4, 10, 1); A.R(g, C.greyD, 3, 7, 10, 1); A.R(g, C.greyD, 3, 9, 7, 1); A.Disc(g, C.red, 11, 11, 2); } }
   };
@@ -747,10 +749,13 @@
         verbs: {
           use: async function (G) {
             if (G.has('usb')) { await usbSecret(G); return; }
-            if (G.flag('usbReturned')) { await G.say('player', 'collaborate.txt is still open on the screen. Subtle.'); return; }
+            if (G.flag('usbReturned')) { await gullRun(G); return; }
             await G.say('player', 'The screen says "Training model... 3% complete". I\'m not touching that.');
           },
-          look: async function (G) { await G.say('player', 'A screen full of Python. There\'s a sticky note on it: "Has anyone seen my USB stick with my lecture slides? Possibly a seagull."'); }
+          look: async function (G) {
+            if (G.flag('usbReturned')) { await G.say('player', 'bonus_level.exe is still open on the screen. A pixel seagull is flapping on the spot, waiting for me.'); return; }
+            await G.say('player', 'A screen full of Python. There\'s a sticky note on it: "Has anyone seen my USB stick with my lecture slides? Possibly a seagull."');
+          }
         },
         useItem: { usb: function (G) { return usbSecret(G); } } },
       { id: 'awards', name: 'Award shelf', rect: [70, 24, 52, 36], at: [96, 150], face: 'up',
@@ -758,7 +763,8 @@
           return G.card({ kicker: 'Award shelf', title: 'A modest shelf of shiny things', html: '<ul>' +
             '<li><strong>2026: Stephen Young Entrepreneurship Award</strong> for an Outstanding Business Idea Research Paper, University of Strathclyde, for a multimodal AI project.</li>' +
             '<li><strong>2025: RegTech Innovation award</strong>, Scottish FinTech Awards, won by the Financial Regulation Innovation Lab, a project James worked on.</li>' +
-            '<li><strong>2021 and 2022:</strong> shortlisted for Best in Faculty (Business), Strathclyde Teaching Excellence Awards.</li></ul>',
+            '<li><strong>2021 and 2022:</strong> shortlisted for Best in Faculty (Business), Strathclyde Teaching Excellence Awards.</li>' +
+            (G.flag('goldGull') ? '<li><strong>Today: the Golden Seagull</strong>, Gull Run champion. Awarded to you, not James. He is still a bit sore about it.</li>' : '') + '</ul>',
             links: [{ text: 'Knowledge exchange and awards', href: '/knowledge-exchange/#awards' }] });
         } } },
       { id: 'photo', name: 'Satellite photo', rect: [124, 22, 34, 50], at: [140, 150], face: 'up',
@@ -823,6 +829,7 @@
         '<li>📄 <strong>AG952_week3_how_to_fool_a_dictionary.pptx</strong></li>' +
         '<li>📊 <strong>half_marathon_training_plan (aspirational).xlsx</strong></li>' +
         '<li>📚 <strong>reading_list (far too long).docx</strong></li>' +
+        '<li>🎮 <strong>bonus_level.exe</strong></li>' +
         '<li>📝 <strong>collaborate.txt</strong></li></ul>' +
         '<blockquote class="lg-quote">collaborate.txt: Got messy, unstructured data, such as text, audio, images, video or satellite imagery, and a problem in financial services or markets it might help with? Get in touch. Happy to chat, coffee on me (not from the boardroom machine).</blockquote>',
       links: contactLinks() });
@@ -830,6 +837,23 @@
     G.give('thesis');
     await G.say('player', '...That\'s underwhelming.');
     await G.say('james', 'It makes an excellent door stop. Three hundred pages of pure, load-bearing econometrics.');
+    await G.say('james', 'Oh, and you\'ll have spotted bonus_level.exe. I made it for the last lecture of term. It\'s that seagull\'s side of the story.');
+    await G.say('james', 'Score forty and there\'s a proper prize in it. A golden one. Not a thesis, I promise.');
+    var c = await G.choose([{ text: 'Go on then, load it up.', value: 'play' }, { text: 'Maybe later.', value: 'later' }], 'Play Gull Run?');
+    if (c === 'play') await gullRun(G);
+    else await G.say('james', 'It\'ll be on my computer whenever you want it. I\'m not going anywhere. I\'ve got marking.');
+  }
+
+  async function gullRun(G) {
+    var res = await G.minigame('gullrun');
+    if (!res || !res.win) return;
+    if (G.flag('goldGull')) { await G.say('james', 'Another forty? Show-off.'); return; }
+    G.flag('goldGull', true); G.track('quest-goldgull', 'Bonus: Golden Seagull won');
+    G.confetti();
+    await G.say('james', 'Forty! I\'ve been stuck on thirty-two since freshers\' week.');
+    G.give('goldgull');
+    await G.say('james', 'The Golden Seagull. Solid brass, gold paint, slightly judgemental. It\'s going on my award shelf in spirit.');
+    if (G.flag('certified')) await G.say('james', 'And your certificate gets the gold seal now. Download it again and you\'ll see.');
   }
 
   async function jamesTalk(G) {
@@ -917,6 +941,7 @@
       if (!S.flags.usbDropped) return 'Seagulls only deal in snacks.';
       return 'James would like his USB stick back. Give it to him, or try it on his computer.';
     }
+    if (!S.flags.goldGull) return 'Bonus: play Gull Run on James\'s computer. Score 40 for the Golden Seagull.';
     if (!S.flags.fedJames) {
       if (!S.flags.poundFound) return 'Bonus: James might appreciate an Irn-Bru. The squeaky third row in Lecture 1 might be hiding some change.';
       if (!S.flags.gotChoc) return 'A pound buys a can of Irn-Bru from the vending machine.';
