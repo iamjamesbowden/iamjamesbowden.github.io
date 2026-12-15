@@ -823,7 +823,6 @@
         '<li>📄 <strong>AG952_week3_how_to_fool_a_dictionary.pptx</strong></li>' +
         '<li>📊 <strong>half_marathon_training_plan (aspirational).xlsx</strong></li>' +
         '<li>📚 <strong>reading_list (far too long).docx</strong></li>' +
-        '<li>📁 <strong>pipeline (do not open)/</strong>: three folders, labelled "multimodal AI", "explainable AI" and "trade finance". Each has a note: "Going through Strathclyde\'s commercialisation process. More details to follow."</li>' +
         '<li>📝 <strong>collaborate.txt</strong></li></ul>' +
         '<blockquote class="lg-quote">collaborate.txt: Got messy, unstructured data, such as text, audio, images, video or satellite imagery, and a problem in financial services or markets it might help with? Get in touch. Happy to chat, coffee on me (not from the boardroom machine).</blockquote>',
       links: contactLinks() });

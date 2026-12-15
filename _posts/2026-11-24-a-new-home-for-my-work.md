@@ -3,7 +3,7 @@ title: A new home for my work
 description: Why I have rebuilt this site, and what I plan to write about here.
 ---
 
-This site sat as a placeholder for longer than I would like to admit. It now has an up-to-date list of my publications, the projects I am working on, my teaching, and the knowledge exchange and commercialisation side of my job, which has grown a lot over the last couple of years.
+This site sat as a placeholder for longer than I would like to admit. It now has an up-to-date list of my publications, the projects I am working on, my teaching, and the knowledge exchange side of my job, which has grown a lot over the last couple of years.
 
 <!--more-->
 
